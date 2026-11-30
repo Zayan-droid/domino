@@ -1,0 +1,30 @@
+/* Main level board only; the grid's dimensions and pointer mapping stay intact. */
+.app--game .pond.pond--mosskip {
+  background: linear-gradient(135deg,#fff9e7,#f0dbb6 68%,#e1c499);
+  box-shadow: inset 0 2px 2px #fffef4,inset 0 -3px 3px #c7a77b70,0 5px 0 #d5bb97,0 9px 16px #72533320;
+  border-radius: clamp(16px,3vw,28px);
+}
+.pond--mosskip .board { isolation:isolate; border-radius:12px; background:#decbb0; }
+.mosskip-regions,.mosskip-bridges {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.mosskip-regions {z-index:0;overflow:visible;}
+.mosskip-bridges {z-index:1;overflow:visible;fill:none;stroke-linecap:round;}
+.mosskip-bridges__shadow {stroke:#dba12a;stroke-width:.29;transform:translateY(.035px);}
+.mosskip-bridges__body {stroke:#ffd252;stroke-width:.25;}
+.mosskip-bridges__shine {stroke:#ffe77e;stroke-width:.12;transform:translateY(-.025px);}
+.pond.pond--mosskip .cell {z-index:2;border:0;background:transparent;border-radius:0;box-shadow:none;overflow:visible;}
+.mosskip-cell-surface {position:absolute;inset:5%;border-radius:17%;pointer-events:none;border:1px solid #fff5;background:linear-gradient(145deg,#fff1,#fff0 60%,#5c355307);box-shadow:inset 0 1px 1px #fff2;}
+.pond--mosskip .cell--dry .mosskip-cell-surface {display:none;}
+.pond--mosskip .cell--dim .mosskip-cell-surface {background:#fffc;}
+.pond.pond--mosskip .cell--dim {opacity:1;}
+/* Mosskip, not his tile, sits above the joins: a join into his cell runs over
+   the tile and slips under him. A raised tile would cover the join instead. */
+.pond.pond--mosskip .cell:has(.frog--mosskip),.pond.pond--mosskip .cell--drumming {z-index:auto;}
+.pond.pond--mosskip .cell__art--rider.frog--mosskip,.pond.pond--mosskip .cell__art--drummer.drummer--mosskip {z-index:6;}
+.pond.pond--mosskip .cell--sinking .mosskip-cell-surface {background:#ee646b99;border-color:#b3374e;}
+.pond--mosskip .cell:focus-visible .mosskip-cell-surface {outline:3px solid #406550;outline-offset:-3px;}
+.pond.pond--mosskip .cell:focus-visible {outline:none;box-shadow:none;}
+.pond--mosskip .mosskip-piece.cell__art--pad {width:110%;height:110%;position:relative;z-index:1;}
+.pond--mosskip .mosskip-piece.cell__art--bloom {width:110%;height:110%;top:-5%;left:-5%;z-index:2;}
+.pond--mosskip .cell__art--rider {z-index:3;}
+.pond--mosskip .cell .mark:not(.mark--wrong) {color:#657a68;filter:none;position:relative;z-index:2;}
+.pond--mosskip .lock-dot {z-index:4;}

@@ -1,0 +1,38 @@
+{
+  "name": "domino-path",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A cozy logic puzzle — guide Mosskip across the pond, one lilypad hop at a time. React + Vite, installable PWA, fully offline.",
+  "author": "Enablers",
+  "license": "UNLICENSED",
+  "keywords": [
+    "puzzle",
+    "game",
+    "logic-puzzle",
+    "react",
+    "vite",
+    "pwa"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^7.6.9",
+    "@capacitor/haptics": "^7.0.5",
+    "@vercel/blob": "^1.1.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11",
+    "vite-plugin-pwa": "^1.3.0"
+  }
+}

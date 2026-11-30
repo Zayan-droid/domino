@@ -1,0 +1,45 @@
+/* Mosskip's postcard home: candy enamel, leaf greens and plush character art.
+   Keep the adventure painting unobstructed and the controls in stable rows. */
+.home {
+  --chrome-ink: #163f44;
+}
+.home__scene::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, #123e5126, transparent 18%, transparent 72%, #123e514d);
+}
+.home__avatar {
+  background: linear-gradient(145deg, #fff4a1, #efaf34);
+  box-shadow: 0 4px 0 #8e651d, 0 7px 14px #163d4733;
+}
+.home__avatarface { background: #c3f4b0; }
+.home__avatarface .cell__art { width: 100%; height: 100%; object-fit: contain; }
+.home__stat {
+  background: linear-gradient(#fff3c2, #ffda78);
+  border-color: #fff3bf;
+}
+.home__gear {
+  background: linear-gradient(#63e5ce, #21ac9f);
+  box-shadow: inset 0 2px 0 #cbfff3, 0 4px 0 #166e69, 0 7px 14px #163d4733;
+  border: 2px solid #a4f6de;
+}
+.home__playbtn {
+  background: linear-gradient(#c9f96d, #87d637 55%, #6fc22a);
+  border-color: #e1ff9e; border-radius: 28px;
+  box-shadow: inset 0 3px 0 #f0ffc5, inset 0 -4px 0 #5cae2a66, 0 6px 0 #377b31, 0 12px 24px #173f4755;
+}
+.home__playbtn small { font-size: 12px; letter-spacing: .09em; }
+.homenav {
+  background: linear-gradient(#245f67, #173c4a);
+  border: 2px solid #98e1cc; border-bottom: 0;
+  box-shadow: inset 0 3px 0 #c0ffe633, 0 -4px 20px #12364033;
+}
+.homenav__slot--on::before {
+  background: linear-gradient(#579c7e, #32695f);
+  box-shadow: inset 0 2px 0 #cbffaf99;
+}
+.homenav__label { color: #efffe7; font-size: max(12px, calc(32 * var(--tb))); text-shadow: 0 2px 0 #123941; }
+.homenav__slot--on .homenav__label { color: #e4ff9f; }
+.homenav__btn .glyph--face { object-fit: contain; }
+@media (prefers-reduced-motion: reduce) {
+  .home *, .home *::before, .home *::after { animation: none !important; transition: none !important; }
+}

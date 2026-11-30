@@ -1,0 +1,127 @@
+{
+  "tool": "Built-in image_gen",
+  "scope": "White-background PNG image pack only; no game code or runtime assets changed.",
+  "reference": "src/assets/mosskip/mosskip-board-idle.png",
+  "pad": "Existing mosskip-pad.png retained; no replacement generated.",
+  "frames": [
+    {
+      "file": "body-master.png",
+      "reference": "src/assets/mosskip/mosskip-board-idle.png",
+      "prompt": "Edit the reference. Remove ONLY the round lime starting pad under the character, leaving clean white background where it was. Turn the pupils to look straight at the viewer: each pupil in the centre of its eye white. Keep everything else exactly as it is: the squat pear-shaped turquoise body wider than tall, cream belly, big cream eye domes bulging above the top outline, small open smile with pink tongue, pink blush and three dark teal spots on the viewer's left, two yellow crescents on the viewer's right cheek, one lime leaf curling to the viewer's right, lime pea toes at the front. Same size, same position, same camera; the toes stay on the line where they rested on the pad. Soft polished 3D vinyl-toy render, light from the top-left, no outlines. Plain flat pure white background, no pad, no floor, no shadow, no text."
+    },
+    {
+      "file": "look-n.png",
+      "reference": "body-master.png",
+      "prompt": "Edit the reference. Change only the pupils: the character looks toward the top of the screen. Both pupils move about two-thirds of the way to the top edge of their eye whites, centred left to right, parallel, not crossed. Everything else stays exactly as in the reference: body, outline, eye whites, mouth, leaf, toes, markings, canvas, size, position, camera. Plain flat pure white background, no pad, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "look-ne.png",
+      "reference": "body-master.png",
+      "prompt": "Edit the reference. Change only the pupils: the character looks toward the top-right corner of the screen. Both pupils move about two-thirds of the way to the upper-right edge of their eye whites, parallel, not crossed. Everything else stays exactly as in the reference: body, outline, eye whites, mouth, leaf, toes, markings, canvas, size, position, camera. Plain flat pure white background, no pad, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "look-e.png",
+      "reference": "body-master.png",
+      "prompt": "Edit the reference. Change only the pupils: the character looks toward the right side of the screen. Both pupils move about two-thirds of the way to the right edge of their eye whites, centred top to bottom, parallel, not crossed. Everything else stays exactly as in the reference: body, outline, eye whites, mouth, leaf, toes, markings, canvas, size, position, camera. Plain flat pure white background, no pad, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "look-se.png",
+      "reference": "body-master.png",
+      "prompt": "Edit the reference. Change only the pupils: the character looks toward the bottom-right corner of the screen. Both pupils move about two-thirds of the way to the lower-right edge of their eye whites, parallel, not crossed. Everything else stays exactly as in the reference: body, outline, eye whites, mouth, leaf, toes, markings, canvas, size, position, camera. Plain flat pure white background, no pad, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "look-s.png",
+      "reference": "body-master.png",
+      "prompt": "Edit the reference. Change only the pupils: the character looks down toward the bottom of the screen, at the ground just in front of it. Both pupils move about two-thirds of the way to the bottom edge of their eye whites, centred left to right, parallel, not crossed. Everything else stays exactly as in the reference: body, outline, eye whites, mouth, leaf, toes, markings, canvas, size, position, camera. Plain flat pure white background, no pad, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "look-sw.png",
+      "reference": "body-master.png",
+      "prompt": "Edit the reference. Change only the pupils: the character looks toward the bottom-left corner of the screen. Both pupils move about two-thirds of the way to the lower-left edge of their eye whites, parallel, not crossed. Everything else stays exactly as in the reference: body, outline, eye whites, mouth, leaf, toes, markings, canvas, size, position, camera. Plain flat pure white background, no pad, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "look-w.png",
+      "reference": "body-master.png",
+      "prompt": "Edit the reference. Change only the pupils: the character looks toward the left side of the screen. Both pupils move about two-thirds of the way to the left edge of their eye whites, centred top to bottom, parallel, not crossed. Everything else stays exactly as in the reference: body, outline, eye whites, mouth, leaf, toes, markings, canvas, size, position, camera. Plain flat pure white background, no pad, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "look-nw.png",
+      "reference": "body-master.png",
+      "prompt": "Edit the reference. Change only the pupils: the character looks toward the top-left corner of the screen. Both pupils move about two-thirds of the way to the upper-left edge of their eye whites, parallel, not crossed. Everything else stays exactly as in the reference: body, outline, eye whites, mouth, leaf, toes, markings, canvas, size, position, camera. Plain flat pure white background, no pad, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "blink.png",
+      "reference": "body-master.png",
+      "prompt": "Edit the reference. Change only the eyes: both eyes gently closed in a calm, ordinary blink. The eye domes keep exactly their size, shape and bulge above the outline; smooth turquoise eyelids cover them, and each closed eye shows as a soft dark-brown line curving gently downward. A relaxed closed eye, NOT happy upward arcs, NOT a squint. The mouth stays exactly the same small smile; do not open it wider. Everything else stays exactly as in the reference. Plain flat pure white background, no pad, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "blink-half.png",
+      "reference": "body-master.png",
+      "prompt": "Edit the reference. Change only the eyelids: both eyes half closed, in the middle of a blink. Smooth turquoise eyelids cover the top half of each eye dome with a soft straight lower edge; the lower half of each pupil still shows, looking at the viewer. The eye domes keep their size and shape. The mouth stays exactly the same. Everything else stays exactly as in the reference. Plain flat pure white background, no pad, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "happy.png",
+      "reference": "body-master.png",
+      "prompt": "Edit the reference. Change only the face: delighted. The pupils stay centred, looking at the viewer, a little larger and shinier, each with a small white four-point star sparkle; the mouth opens into a big happy grin showing the pink tongue; the cheeks lift slightly. Still seated; the body, outline, leaf, toes and markings do not change, and nothing moves on the canvas. Plain flat pure white background, no pad, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "worried.png",
+      "reference": "body-master.png",
+      "prompt": "Edit the reference. Change only the face: worried. The pupils stay centred on the viewer, slightly smaller; two small turquoise brows appear above the eyes, raised and tilted up in the middle; the mouth becomes a small round \"oh\". No tears, no sweat drops. The body, outline, leaf, toes and markings do not change, and nothing moves on the canvas. Plain flat pure white background, no pad, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "cheer.png",
+      "reference": "body-master.png",
+      "prompt": "Edit the reference. The character celebrates a win while staying seated: eyes squeezed shut into happy upward arcs, mouth wide open and beaming with the pink tongue showing, two tiny rounded turquoise paws raised out to the sides at shoulder height, no higher than the tops of the eyes. The body keeps its shape, the toes stay on the same line, and the leaf and markings are unchanged. Same canvas, size, position and camera. Plain flat pure white background, no pad, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "shield.png",
+      "reference": "body-master.png",
+      "prompt": "Edit the reference. The character holds a small leaf-shaped green shield with a cream rim in front of the lower half of its belly, gripped by two tiny rounded turquoise paws. Pupils centred on the viewer, a brave small closed-mouth smile. The face, leaf and every marking stay visible; the toes stay on the same line. Same canvas, size, position and camera. Plain flat pure white background, no pad, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "drum-a.png",
+      "reference": "body-master.png",
+      "prompt": "Edit the reference. The character plays a small warm-brown wooden hand drum with a cream drumhead and cream rope lacing. The drum stands on the ground in front of the belly, its base on the same line as the toes, covering only the lower belly. Eyes squeezed shut into happy arcs, mouth open singing. The paw on the viewer's left is raised beside the cheek, lower than the tops of the eyes; the paw on the viewer's right is down on the drumhead. Same canvas, size, position and camera. Plain flat pure white background, no pad, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "drum-b.png",
+      "reference": "drum-a.png",
+      "prompt": "Exactly the same image as the reference: same character, face, drum, size, position and camera. Only the paws swap: the paw on the viewer's left is now down on the drumhead, and the paw on the viewer's right is raised beside the cheek, lower than the tops of the eyes. Do not mirror the character or the drum. Change nothing else. Plain flat pure white background, no pad, no shadow, no text."
+    },
+    {
+      "file": "crouch.png",
+      "reference": "body-master.png",
+      "prompt": "Edit the reference. The character crouches, about to jump: the body squashed about a tenth lower and a tenth wider, the toes spread a little, the leaf pressed back against the head, eyes open and eager looking at the viewer, a small closed-mouth smile. The bottoms of the toes stay on exactly the same line. Same markings, colours, canvas and camera. Plain flat pure white background, no pad, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "hop-air.png",
+      "reference": "body-master.png",
+      "prompt": "Edit the reference. The character in the middle of a happy hop: the body stretched about a tenth taller and a little narrower, the toes tucked together and dangling underneath, the leaf flicked upward, eyes wide open and bright looking at the viewer, mouth open and happy. Draw it in the same place as the reference with the toes on the same line. Same markings, colours, canvas and camera. Plain flat pure white background, no pad, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "hero.png",
+      "reference": "body-master.png",
+      "prompt": "A full-figure portrait of the character in the reference, for the shop and home screens. Same character exactly: squat pear-shaped turquoise body, cream belly, big cream eyes, pink blush and teal spots on the viewer's left, yellow crescents on the viewer's right cheek, lime leaf curling right, lime pea toes. It faces the viewer, pupils looking at the viewer, with a big happy open smile. One tiny rounded turquoise paw is raised beside the body in a little wave, not covering any face marking; the other rests on the belly. No pad. Centred with clear space around it, square. Soft polished 3D vinyl-toy render, light from the top-left, no outlines. Plain flat pure white background, no shadow, no text. Do not mirror the character."
+    },
+    {
+      "file": "leap.png",
+      "reference": "body-master.png",
+      "prompt": "The character in the reference leaping straight up for joy, mid-air, seen from the front. Same character exactly: squat pear-shaped turquoise body, cream belly, pink blush and teal spots on the viewer's left, yellow crescents on the viewer's right cheek, lime leaf, lime pea toes. Body stretched a little taller, toes dangling below, both tiny paws flung out to the sides lower than the tops of the eyes, eyes squeezed into happy arcs, mouth wide open, leaf flicked up. No pad. Centred, square, the same size as a full-figure portrait. Soft polished 3D vinyl-toy render, light from the top-left, no outlines. Plain flat pure white background, no shadow, no text. Do not mirror the character."
+    }
+  ],
+  "refinements": [
+    [
+      "hop-air.png",
+      "Correct only the leaf and baseline framing: shorten the flicked-up leaf so its tip has at least 5% canvas height of plain white clearance at top. Keep the body shape and pose, face, markings and width unchanged. Bring the lowest toes to the master baseline at 82.5% of canvas height (currently too low), by tucking the feet up slightly under the belly. Square white canvas, no pad, no shadow, no text."
+    ],
+    [
+      "leap.png",
+      "Change ONLY the two raised paw tips from lime green to turquoise matching the arms and body. Keep lime toes unchanged. Everything else remains exactly unchanged, same pose and face, markings and leaf, same white canvas and framing. No pad, shadow or text."
+    ]
+  ],
+  "drumRefinements": [
+    "Reduced oversized paws and corrected low foot placement against master.",
+    "Edit this image with one fix: move ONLY the tiny raised paw on viewer LEFT up and outward beside the left eye, so all THREE dark teal spots are visible exactly as the body-master marking (small upper oval, small lower-left oval, larger lower-right oval). Restore the hidden upper teal spot. No other changes: same feet, drum, face, leaf, body, canvas, scale, white background, no shadows. Do not mirror."
+  ]
+}

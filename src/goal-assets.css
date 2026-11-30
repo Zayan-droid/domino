@@ -1,0 +1,10 @@
+.goal-asset { overflow: hidden; pointer-events: none; }
+.pond .goal-asset.cell__art--rider { width: 110%; height: 110%; top: -5%; left: -5%; z-index: 4; }
+.goal-test { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 5px 0 8px; flex-shrink: 0; color: #42583d; font-size: 12px; }
+.goal-test button { font: inherit; font-weight: 800; color: #42583d; background: #f3f7df; border: 1px solid #b9c89e; border-radius: 12px; min-height: 36px; padding: 6px 10px; cursor: pointer; }
+.goal-test button:focus-visible { outline: 3px solid #648a42; outline-offset: 2px; }
+.goal-test__name { min-width: 0; text-align: center; font-weight: 700; }
+.pad-test { padding-top: 0; }
+.pad-test__preview { width: 30px; height: 30px; object-fit: contain; }
+.mosskip__pad.mosskip__pad--variant { width: 70%; height: 35%; align-self: end; justify-self: center; margin-bottom: 2%; object-fit: fill; }
+@media (max-width: 360px) { .goal-test { gap: 5px; font-size: 11px; } .goal-test button { padding-inline: 7px; } }

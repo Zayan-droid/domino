@@ -1,0 +1,174 @@
+/* Mosskip's main board: every cell its own raised tile on the pond's white.
+   The tile's shape and spacing are the tile board of 2026-11-23
+   (tools/cell-redesign/before/); its face is the patch's Meowdoku colour, flat
+   and unmixed, and white shows through every gap as on Meowdoku's board (Zayan,
+   2026-11-24: the cells of that board, "colors from meowdoku", and the white
+   surround). A patch reads by its colour and by the wider gap at its edges.
+   The grid and its hit boxes remain gapless; only the painted surfaces inset.
+   The joined-patch board this replaced is in legacy/joined-regions-2026-11-24/;
+   patch trays under the tiles were tried and dropped the same day
+   (legacy/tray-before-2026-11-24/). */
+/* No patch layer under the tiles: the white board is what shows between them. */
+.pond--mosskip .mosskip-regions { display: none; }
+.pond.pond--mosskip .cell {
+  /* Keep every surface and piece in the board's stacking context. Raising or
+     transforming a whole cell would trap its pieces inside that cell. */
+  z-index: auto;
+  transform: none;
+  opacity: 1;
+  filter: none;
+  animation: none;
+  --tile-deep: color-mix(in srgb, var(--tint) 48%, #233b35);
+}
+/* Gaps between columns are narrower than between rows (Zayan, 2026-11-25:
+   "reduce the horizontal spaces between the cells"): 1.5px inside a patch, 4px at
+   its edge, against 3px and 6px down a column. The tile's dark lower lip and its
+   drop shadow already narrow every row gap by eye, so equal gaps read wider
+   across than down. */
+.pond--mosskip .mosskip-cell-surface {
+  z-index: 1;
+  inset: 1.5px .75px;
+  border: 0;
+  border-radius: 15%;
+  background: var(--tint);
+  box-shadow: inset 0 1.5px 0 #fff9, inset 1px 0 0 #fff4,
+    inset 0 -2px 0 color-mix(in srgb, var(--tint) 78%, #31433c), 0 1px 1px #17372d55;
+}
+.pond--mosskip .cell--t .mosskip-cell-surface { top: 3px; }
+.pond--mosskip .cell--b .mosskip-cell-surface { bottom: 3px; }
+.pond--mosskip .cell--l .mosskip-cell-surface { left: 2px; }
+.pond--mosskip .cell--r .mosskip-cell-surface { right: 2px; }
+.pond--mosskip .mosskip-piece.cell__art--pad { z-index: 3; width: 88%; height: 88%; object-fit: contain; }
+.pond--mosskip .mosskip-piece.cell__art--bloom { z-index: 4; width: 102%; height: 102%; left: -1%; top: -1%; }
+.pond--mosskip .cell .mark:not(.mark--wrong) { color: var(--tile-deep); z-index: 4; }
+.pond--mosskip .cell .mark--wrong { z-index: 4; position: relative; }
+.pond--mosskip .cell--dim .mosskip-cell-surface {
+  background: var(--tint);
+  opacity: .45;
+}
+/* Hint light belongs on the raised surface, not behind it on the square
+   button. Keep the patch quieter than the exact tap target; art stays above
+   both layers. Only opacity animates, then settles with the cue still lit. */
+.pond.pond--mosskip .cell--focus,
+.pond.pond--mosskip .cell--spot {
+  animation: none;
+  box-shadow: none;
+}
+.pond--mosskip .cell--focus .mosskip-cell-surface::before,
+.pond--mosskip .cell--spot .mosskip-cell-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.pond--mosskip .cell--focus .mosskip-cell-surface::before {
+  background: radial-gradient(ellipse at 50% 40%, #fff4c52e, #ffd56a0a 75%);
+  box-shadow:
+    inset 0 calc(2px * var(--ft, 0)) 0 #ffe5a5b3,
+    inset 0 calc(-2px * var(--fb, 0)) 0 #ffe5a5b3,
+    inset calc(2px * var(--fl, 0)) 0 0 #ffe5a5b3,
+    inset calc(-2px * var(--fr, 0)) 0 0 #ffe5a5b3;
+}
+.pond--mosskip .cell--spot .mosskip-cell-surface::before { content: none; }
+.pond--mosskip .cell--spot .mosskip-cell-surface::after {
+  inset: 2px;
+  border: 1.5px solid #fff7d7;
+  background: radial-gradient(ellipse at 50% 45%, #fff4bf40, #ffe69b16 65%, #ffdb7929);
+  box-shadow: 0 0 3px 1px #ffe4a1b3, 0 0 9px 2px #ffc85b52,
+    inset 0 0 8px 2px #ffe4a173;
+  opacity: .82;
+  animation: mosskip-hint-breathe 1800ms ease-in-out 3 both;
+}
+@keyframes mosskip-hint-breathe {
+  0%, 100% { opacity: .82; }
+  50% { opacity: .48; }
+}
+html.lite .pond--mosskip .cell--spot .mosskip-cell-surface::after {
+  animation-iteration-count: 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pond--mosskip .cell--spot .mosskip-cell-surface::after { animation: none; }
+}
+.pond.pond--mosskip .cell--sinking .mosskip-cell-surface,
+.pond--mosskip .cell.cell--wrong .mosskip-cell-surface {
+  background: var(--tint);
+  outline: 2.5px solid #c73842;
+  outline-offset: -2px;
+}
+.pond--mosskip .cell:focus-visible .mosskip-cell-surface { outline: 3px solid #214d42; outline-offset: -3px; }
+.pond.pond--mosskip .cell__art--rider.frog--mosskip,
+.pond.pond--mosskip .cell__art--drummer.drummer--mosskip {
+  width: 144%; height: 144%; left: -22%; bottom: -8%;
+}
+.app--game .pond--dense .cell__art--rider.frog--mosskip,
+.app--game .pond--dense .cell__art--drummer.drummer--mosskip {
+  width: 132%; height: 132%; left: -16%; bottom: -6%;
+}
+
+/* Main game only: the lab and standalone tutorial keep their own chrome. */
+.app--game .shell.shell--pond {
+  width: min(100%, 560px);
+  padding: 12px 4px 8px; box-sizing: border-box;
+  --ref-text: #31584b;
+}
+.app--game .shell--pond > .mgap--top { flex: 0 0 0; }
+.app--game .shell.shell--pond > .mgap--head { flex: 0 0 12px; min-height: 12px; }
+.app--game .shell--pond > .mgap--stats { flex: 0 0 8px; }
+.app--game .shell--pond > .mgap--rules { flex: 1 1 12px; min-height: 12px; max-height: 36px; }
+.app--game .shell--pond > .mgap--board { flex: 1 1 72px; min-height: 72px; max-height: 90px; }
+.app--game .shell--pond > .mgap--bottom { flex: 1 1 12px; min-height: 12px; }
+.app--game .shell--pond .mhead {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  height: auto; padding: 0 6px;
+}
+.app--game .shell--pond .mbtn { width: 44px; height: 44px; flex: 0 0 44px; }
+.app--game .shell--pond .mhead > .mhead__stat {
+  position: static; transform: none; flex: 1; display: grid;
+  grid-template-columns: auto auto; justify-content: start; align-items: baseline; gap: 2px 5px;
+}
+.app--game .shell--pond .mhead__score { grid-column: 1 / -1; color: #526b60; font-size: 11px; line-height: 1.2; }
+.app--game .shell--pond .mhead__label,
+.app--game .shell--pond .mhead__value { color: #31584b; font-size: 22px; line-height: 1.15; }
+.app--game .shell--pond .mhead .hearts {
+  min-width: 0; height: auto; padding: 0; gap: 1px; background: none; box-shadow: none;
+}
+.app--game .shell--pond .mhead .heart { width: 24px; height: 25px; }
+.app--game .shell--pond .mbadge {
+  position: static; transform: none; width: 100%; justify-content: center;
+  white-space: normal; font-size: 11px; gap: 6px;
+}
+.app--game .shell--pond .mbadge__arc { font-size: 11px; color: #557266; letter-spacing: .06em; }
+.app--game .shell--pond .mbadge .chip { font-size: 11px; }
+.app--game .shell--pond .mstats { height: auto; min-height: 44px; gap: 8px; padding: 0 8px; flex-wrap: wrap; }
+.app--game .shell--pond .mstats .mpill { min-width: 0; height: 36px; padding: 0 10px; gap: 4px; }
+.app--game .shell--pond .mpill b { font-size: 20px; }
+.app--game .shell--pond .mpill__unit { font-size: 13px; }
+.app--game .shell--pond .mpill__frog { width: 24px; height: 24px; }
+.mosskip-help { order: 3; width: 44px; height: 44px; border: 1px solid #b6c8a5; border-radius: 50%; background: #f4f4df; color: #31584b; font: 700 20px var(--font-display); cursor: pointer; }
+.app--game .shell--pond .mrules { width: calc(100% - 12px); height: auto; padding: 6px; gap: 5px; border-radius: 14px; }
+.app--game .shell--pond .mrules .rulechip { height: auto; min-height: 48px; padding: 4px; gap: 4px; font-size: 12px; }
+.app--game .shell--pond .mrules .rulechip__glyph { width: 24px; height: 24px; flex: 0 0 24px; }
+.app--game .shell--pond .pond--mosskip {
+  --board-w: min(100%, calc(100dvh - 330px)); width: var(--board-w); padding: 5px; box-sizing: border-box;
+}
+.app--game .shell--pond:has(.mrules) .pond--mosskip { --board-w: min(100%, calc(100dvh - 390px)); }
+/* Tray buttons 72px (were 56px until 2026-11-24); the icon size is in powerup-onboarding.css. */
+.app--game .shell--pond .mtools { height: 96px; gap: clamp(24px, 8vw, 64px); }
+.app--game .shell--pond .mtool { width: 72px; height: 72px; }
+.app--game .shell--pond .mtool__name { display: block; position: absolute; top: calc(100% + 5px); left: 50%; transform: translateX(-50%); width: 90px; height: auto; overflow: visible; clip: auto; font-size: 11px; line-height: 1.2; color: #31584b; white-space: normal; }
+.app--game .shell--pond .mtool__badge { height: 23px; min-width: 23px; font-size: 15px; }
+.app--game .shell--pond > .toast {
+  width: max-content; max-width: min(420px, calc(100vw - 24px));
+  box-sizing: border-box; padding: 9px 14px; font-size: 13px;
+}
+@media (max-height: 650px) {
+  .app--game .shell.shell--pond { padding-top: 5px; }
+  .app--game .shell.shell--pond > .mgap--head { flex-basis: 4px; min-height: 4px; }
+  .app--game .shell--pond > .mgap--board { min-height: 58px; flex-basis: 58px; }
+  .app--game .shell--pond > .mgap--rules { min-height: 6px; flex-basis: 6px; }
+  .app--game .shell--pond .mhead__label, .app--game .shell--pond .mhead__value { font-size: 18px; }
+  .app--game .shell--pond .mhead { gap: 4px; }
+  .app--game .shell--pond .mhead .heart { width: 20px; height: 22px; }
+  .app--game .shell--pond .cbub--under .cbub__bubble { font-size: 13px; padding: 8px 10px; }
+}

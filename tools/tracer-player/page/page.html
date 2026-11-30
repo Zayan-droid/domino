@@ -1,0 +1,562 @@
+<title>Pond Tracer Player</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a playback deck. The pond on the left with board coordinates; on the
+   right where the solver is, what it just did, and the running dry-run log;
+   transport and detail level along the bottom. */
+:root {
+  --bg: #EEF4F2;          /* pale pond-bank */
+  --surface: #FFFFFF;
+  --ink: #17302B;         /* deep reed green, for text */
+  --muted: #5B726C;
+  --line: #D4E1DD;
+  --accent: #E8A317;      /* first supposition: amber */
+  --accent-ink: #7A5200;
+  --deep: #8A5CD6;        /* second supposition: violet */
+  --deep-ink: #4E2A8F;
+  --pad: #5DB54A;
+  --pad-dark: #2F7D2A;
+  --water: #1E4E66;
+  --break: #D93A3A;
+  --good: #2F7D2A;
+  --chip: #E3ECE9;
+  --display: "Fredoka", "Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --body: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1D1B; --surface: #172A27; --ink: #E3F0EC; --muted: #93ABA5; --line: #2A413C;
+    --accent: #F2B33A; --accent-ink: #FFD98A; --deep: #B08CF0; --deep-ink: #D9C6FF; --pad: #6CC458; --pad-dark: #3E9A38; --water: #0A2633;
+    --break: #FF6A5E; --good: #7FD36C; --chip: #20352F; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1D1B; --surface: #172A27; --ink: #E3F0EC; --muted: #93ABA5; --line: #2A413C;
+  --accent: #F2B33A; --accent-ink: #FFD98A; --deep: #B08CF0; --deep-ink: #D9C6FF; --pad: #6CC458; --pad-dark: #3E9A38; --water: #0A2633;
+  --break: #FF6A5E; --good: #7FD36C; --chip: #20352F; color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 28px;
+}
+.wrap { max-width: 1480px; margin: 0 auto; display: grid; gap: 14px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 16px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(22px, 3vw, 30px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); margin: 3px 0 0; max-width: 70ch; font-size: 13px; }
+.picker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.picker label { font: 800 11px var(--body); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+select, .btn { font: 700 13px var(--body); border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 6px 9px; }
+.btn { cursor: pointer; background: var(--chip); border: 0; min-width: 36px; }
+button:focus-visible, select:focus-visible, input:focus-visible, .ln:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 899px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+
+.boardcard { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px; display: grid; gap: 8px; min-width: 0; }
+.boardwrap { display: grid; place-items: center; min-width: 0; }
+.grid { --n: 6; display: grid; grid-template-columns: 1.1em repeat(var(--n), minmax(0, 1fr)); grid-template-rows: 1.1em repeat(var(--n), minmax(0, 1fr)); gap: 3px; width: min(100%, 560px); aspect-ratio: 1; max-width: 100%; font: 700 11px var(--mono); color: var(--muted); }
+.ax { display: grid; place-items: center; }
+.cell { position: relative; border-radius: 22%; background: var(--c); display: grid; place-items: center; min-width: 0; min-height: 0; }
+.cell > i { display: block; }
+.cell .lbl { position: absolute; top: 2px; left: 4px; font: 800 9px var(--mono); color: rgba(0,0,0,.5); }
+.cell.w { filter: saturate(.35) brightness(.72); }
+.cell.w::after, .cell.tw::after, .cell.dw::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.cell.w::after { background: repeating-linear-gradient(-35deg, color-mix(in srgb, var(--water) 55%, transparent) 0 3px, transparent 3px 8px); }
+.cell.tw::after { background: repeating-linear-gradient(-35deg, color-mix(in srgb, var(--accent) 70%, transparent) 0 3px, transparent 3px 8px); }
+.cell.dw::after { background: repeating-linear-gradient(35deg, color-mix(in srgb, var(--deep) 75%, transparent) 0 3px, transparent 3px 8px); }
+.disc { width: 72%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #A8EC8C, var(--pad) 55%, var(--pad-dark)); box-shadow: 0 2px 0 rgba(0,0,0,.18); position: relative; z-index: 1; }
+.disc.lock { box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 2px 0 rgba(0,0,0,.2); }
+.disc.ghost { background: transparent; border: 3px dashed var(--accent); box-shadow: none; }
+.disc.ghost2 { background: transparent; border: 3px dotted var(--deep); box-shadow: none; }
+.frog { width: 80%; aspect-ratio: 1; border-radius: 50% 50% 46% 46%; background: radial-gradient(circle at 50% 70%, #CFF3B9 0 28%, #49A93C 29%); position: relative; z-index: 1; box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+.frog::before, .frog::after { content: ""; position: absolute; top: -6%; width: 34%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 55% 55%, #10241F 0 30%, #fff 32%); border: 2px solid #49A93C; }
+.frog::before { left: 4%; } .frog::after { right: 4%; }
+.flower { width: 76%; aspect-ratio: 1; border-radius: 50%; position: relative; z-index: 1; background: radial-gradient(circle, #FFD54A 0 22%, transparent 23%), conic-gradient(from 18deg, #FF7FB0 0 14%, #FFB3CF 14% 20%, #FF7FB0 20% 34%, #FFB3CF 34% 40%, #FF7FB0 40% 54%, #FFB3CF 54% 60%, #FF7FB0 60% 74%, #FFB3CF 74% 80%, #FF7FB0 80% 94%, #FFB3CF 94%); box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+.cell.ref { box-shadow: 0 0 0 2px var(--ink); }
+.cell.forced::before { content: ""; position: absolute; width: 22%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); opacity: .55; z-index: 2; right: 8%; bottom: 8%; }
+.cell.new { box-shadow: 0 0 0 4px var(--ink); z-index: 3; }
+.cell.sup1 { box-shadow: 0 0 0 4px var(--accent); z-index: 2; }
+.cell.sup2 { box-shadow: 0 0 0 4px var(--deep); z-index: 2; }
+.cell.visit { animation: visit .6s ease-out; }
+.cell.ok { box-shadow: 0 0 0 4px var(--good); z-index: 3; }
+.cell.brk { box-shadow: 0 0 0 4px var(--break); z-index: 3; }
+.cell .q { position: absolute; z-index: 4; font: 800 12px var(--mono); border-radius: 6px; padding: 0 4px; bottom: -7px; background: var(--surface); }
+.cell .q.a { color: var(--accent-ink); } .cell .q.b { color: var(--deep-ink); }
+@keyframes visit { 0% { transform: scale(.82); } 60% { transform: scale(1.06); } 100% { transform: none; } }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; color: var(--muted); font-size: 11.5px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.sw { width: 13px; height: 13px; border-radius: 4px; display: inline-block; }
+.layertag { justify-self: center; font: 700 12px var(--body); border-radius: 999px; padding: 2px 12px; background: var(--chip); }
+.layertag.l1 { background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--accent-ink); }
+.layertag.l2 { background: color-mix(in srgb, var(--deep) 24%, transparent); color: var(--deep-ink); }
+
+.side { display: grid; gap: 10px; min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; display: grid; gap: 8px; min-width: 0; }
+.phase { font: 800 11px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.crumbs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font: 700 12px var(--mono); }
+.crumbs span { background: var(--chip); border-radius: 7px; padding: 2px 7px; }
+.crumbs span.a { background: color-mix(in srgb, var(--accent) 28%, var(--chip)); }
+.crumbs span.b { background: color-mix(in srgb, var(--deep) 28%, var(--chip)); }
+.crumbs i { font-style: normal; color: var(--muted); }
+.ladders { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
+.rung { border-radius: 9px; background: var(--chip); padding: 4px 6px; font: 700 11px var(--mono); text-align: center; transition: background .15s; }
+.rung small { display: block; font: 700 10px var(--body); color: var(--muted); }
+.rung.on { background: var(--accent); color: #2A1C00; } .rung.on small { color: #4A3300; }
+.rung.rule.on { background: var(--ink); color: var(--bg); } .rung.rule.on small { color: inherit; opacity: .8; }
+.rung.miss { opacity: .45; text-decoration: line-through; }
+.say { font-size: 16px; line-height: 1.45; min-height: 4.4em; margin: 0; }
+.say b { font-weight: 800; }
+.say em { font-style: normal; font-weight: 800; color: var(--accent-ink); }
+.say .v2 { font-weight: 800; color: var(--deep-ink); }
+.say strong { color: var(--break); }
+.say .ok { color: var(--good); font-weight: 800; }
+.counters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.ctr { border-radius: 10px; border: 1px solid var(--line); padding: 5px 8px; display: grid; }
+.ctr b { font: 700 18px var(--mono); font-variant-numeric: tabular-nums; }
+.ctr small { font-size: 10.5px; color: var(--muted); line-height: 1.2; }
+.ctr.L { border-color: var(--ink); }
+.logp { min-height: 0; }
+.log { font: 500 12px/1.45 var(--mono); max-height: 300px; overflow: auto; display: grid; align-content: start; border-radius: 10px; background: color-mix(in srgb, var(--chip) 55%, transparent); padding: 4px 0; }
+.ln { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); gap: 6px; padding: 1px 8px; cursor: pointer; color: var(--muted); }
+.ln > span:last-child { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ln.l1 > span:last-child { padding-left: 1.2em; border-left: 3px solid var(--accent); }
+.ln.l2 > span:last-child { padding-left: 2.4em; border-left: 3px solid var(--deep); }
+.ln.lv0 > span:last-child { font-weight: 700; }
+.ln.cur { background: var(--ink); color: var(--bg); } .ln.cur > span:last-child { color: var(--bg); }
+.ln:hover:not(.cur) { background: var(--chip); }
+.note { font-size: 12px; color: var(--muted); margin: 0; }
+.busy { font: 700 14px var(--body); color: var(--muted); text-align: center; padding: 30px 0; }
+
+.transport { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.transport button { font: 800 13px var(--body); border: 0; border-radius: 11px; padding: 7px 11px; background: var(--chip); color: var(--ink); cursor: pointer; min-width: 40px; }
+.transport button.play { background: var(--ink); color: var(--bg); min-width: 84px; }
+.scrub { flex: 1 1 240px; min-width: 0; display: grid; gap: 3px; }
+.scrub input { width: 100%; accent-color: var(--accent); }
+.ticks { position: relative; height: 9px; }
+.tick { position: absolute; top: 0; width: 2px; height: 9px; border-radius: 1px; background: var(--muted); }
+.tick.t3 { background: var(--accent); } .tick.t4, .tick.t5 { background: var(--break); }
+.pos { font: 600 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ONE SCREEN on a laptop or desktop: the page is the window's height, the board
+   takes the height that is left and stays square, the log scrolls inside. */
+@media (min-width: 900px) and (min-height: 560px) {
+  html, body { overflow: hidden; }
+  body { box-sizing: border-box; padding-block: 10px; font-size: 14px; }
+  .wrap { height: 100%; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; }
+  .stage { min-height: 0; height: 100%; grid-template-columns: minmax(0, 1fr) minmax(420px, 1.05fr); gap: 12px; align-items: stretch; }
+  .boardcard { min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .boardwrap { min-height: 0; container-type: size; }
+  .grid { width: min(100cqw, 100cqh); }
+  .side { min-height: 0; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 8px; }
+  .logp { grid-template-rows: auto minmax(0, 1fr); }
+  .log { max-height: none; min-height: 0; }
+  .say { font-size: 15px; min-height: 4.2em; }
+}
+@media (max-width: 520px) { .counters { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ladders { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Pond Tracer Player</h1>
+      <p class="sub">A complete dry run of the grader on a real pond: every rule check, every cell it settles and why, every cell it visits when stuck, every supposition and how it ends.</p>
+    </div>
+    <div class="picker">
+      <label for="cls">Pond</label>
+      <select id="cls" aria-label="Pond class"></select>
+      <button class="btn" id="pprev" aria-label="Previous pond in this class">‹</button>
+      <select id="pidx" aria-label="Pond in this class"></select>
+      <button class="btn" id="pnext" aria-label="Next pond in this class">›</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <section class="boardcard" aria-label="Pond">
+      <div class="layertag" id="layertag">Real board</div>
+      <div class="boardwrap"><div class="grid" id="grid"></div></div>
+      <div class="legend">
+        <span><span class="sw" style="background:radial-gradient(circle,#A8EC8C,#5DB54A)"></span>pad (white ring = locked)</span>
+        <span><span class="sw" style="background:repeating-linear-gradient(-35deg,#1E4E66 0 3px,#9BB 3px 8px)"></span>water</span>
+        <span><span class="sw" style="border:2px dashed var(--accent)"></span>1st supposition</span>
+        <span><span class="sw" style="border:2px dotted var(--deep)"></span>2nd supposition</span>
+        <span><span class="sw" style="box-shadow:0 0 0 2px var(--ink) inset"></span>cell just decided / evidence</span>
+        <span><span class="sw" style="box-shadow:0 0 0 2px var(--break) inset"></span>where it breaks</span>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="panel" aria-label="Where the solver is">
+        <div class="crumbs" id="crumbs"></div>
+        <div class="ladders" id="ladders">
+          <div class="rung rule" data-r="cap">Cap<small>1 hop / patch</small></div>
+          <div class="rung rule" data-r="square">Square<small>no 2×2</small></div>
+          <div class="rung rule" data-r="reach">Reach<small>paths</small></div>
+          <div class="rung rule" data-r="done">Done<small>route found</small></div>
+          <div class="rung" data-t="2">T2<small>Pairs</small></div>
+          <div class="rung" data-t="3">T3<small>Short check</small></div>
+          <div class="rung" data-t="4">T4<small>Try it</small></div>
+          <div class="rung" data-t="5">T5<small>Try twice</small></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-live="polite" aria-label="This move">
+        <div class="phase" id="phase">Loading</div>
+        <p class="say" id="say"></p>
+      </section>
+
+      <section class="panel" aria-label="Running totals">
+        <div class="counters">
+          <div class="ctr" id="c-stuck"><b>0</b><small>times stuck</small></div>
+          <div class="ctr" id="c-tries"><b>0</b><small>suppositions tried</small></div>
+          <div class="ctr L" id="c-pad"><b>0</b><small>pad waves (L)</small></div>
+          <div class="ctr" id="c-hard"><b>0</b><small>hard pad waves (H)</small></div>
+          <div class="ctr" id="c-big"><b>0%</b><small>biggest share (B)</small></div>
+          <div class="ctr" id="c-rank"><b>R1</b><small>rank so far</small></div>
+        </div>
+      </section>
+
+      <section class="panel logp" aria-label="Dry-run log">
+        <div class="phase" id="logtitle">Dry-run log</div>
+        <div class="log" id="log" role="list"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="transport" role="group" aria-label="Playback">
+    <button id="first" aria-label="Back to the start">⏮</button>
+    <button id="prev" aria-label="One move back">◀</button>
+    <button id="play" class="play">▶ Play</button>
+    <button id="next" aria-label="One move forward">▶|</button>
+    <button id="jstuck">Next stuck</button>
+    <button id="jdec">Next decision</button>
+    <label for="detail" class="pos">detail</label>
+    <select id="detail">
+      <option value="3" selected>Every cell</option>
+      <option value="2">Every rule check</option>
+      <option value="1">Every supposition</option>
+      <option value="0">Decisions only</option>
+    </select>
+    <label for="speed" class="pos">speed</label>
+    <select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="10">10×</option><option value="40">40×</option></select>
+    <div class="scrub">
+      <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Timeline">
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+    </div>
+    <span class="pos" id="pos">0 / 0</span>
+  </div>
+</div>
+
+<script>/*ENGINE*/</script>
+<script>/*PONDS*/</script>
+<script>
+const { run, CellName, PAD, WATER, UNK, routeCells } = globalThis.DryRun;
+const CLASSES = globalThis.POND_CLASSES;
+const PALETTE = ["#C3A503","#D36F8F","#997BE1","#F89BE5","#FF9957","#FFD581","#5076A5","#A5C6E7","#33A5BD","#2A8C53","#8DE18D","#A5694B","#57F3DB","#817B39","#6FB199","#ABB187","#278781","#B1A5CF","#CF9387","#936993","#759F2D","#4599FF","#51E7FF","#B79363"];
+const ORDER = [0,2,9,11,8,10,1,4,7,6,3,5,13,12,15,22,18,14,16,19,20,17,23,21];
+const TN = { 2: 'T2 Pairs', 3: 'T3 Short check', 4: 'T4 Try it', 5: 'T5 Try twice' };
+const TREACH = {
+  2: 'After each supposition it may follow 1 consequence of the easy rules, then it only looks for a break.',
+  3: 'After each supposition it may follow up to 3 consequences, then it only looks for a break.',
+  4: 'After each supposition it follows the easy rules as far as they go.',
+  5: 'After each supposition it follows the easy rules, and when they stop it makes a second supposition inside the first.',
+};
+const RULE = { cap: 'Cap', square: 'Square', reach: 'Reach', done: 'Done' };
+const RULE_LOOKS = {
+  cap: 'looks at every patch that has a pad in it',
+  square: 'looks for any cell that would complete a 2×2 of pads',
+  reach: 'traces every frog-to-flower path through cells that are not water',
+  done: 'checks whether the pads already join the frog to the flower',
+};
+const BOARD = ['real board', 'imagined board', 'second imagined board'];
+const $ = (id) => document.getElementById(id);
+const CP = 256;   // checkpoint every CP frames
+let pond, R, F, cps, vis, idx = 0, timer = null, level = 3, cache = { i: -1 };
+
+/* ---------- state rebuilding: replay ops from the nearest checkpoint */
+function apply(S, ops) {
+  for (const op of ops) {
+    if (op[0] === 'open') S[op[1]] = Int8Array.from(S[op[1] - 1]);
+    else if (op[0] === 'close') S[op[1]] = null;
+    else S[op[0]][op[1]] = op[2];
+  }
+}
+const clone = (S) => S.map((a) => (a ? Int8Array.from(a) : null));
+function prepare() {
+  const S = [Int8Array.from(R.g.st0), null, null];
+  cps = [];
+  for (let i = 0; i < F.length; i++) {
+    if (i % CP === 0) cps.push(clone(S));
+    if (F[i].ops) apply(S, F[i].ops);
+  }
+  vis = [0, 1, 2, 3].map((lv) => { const a = []; F.forEach((f, i) => { if (f.lv <= lv) a.push(i); }); return Int32Array.from(a); });
+}
+function stateAt(i) {
+  if (cache.i === i) return cache.S;
+  let S, from;
+  if (cache.i >= 0 && cache.i < i && Math.floor(cache.i / CP) === Math.floor(i / CP)) { S = clone(cache.S); from = cache.i + 1; }
+  else { S = clone(cps[Math.floor(i / CP)]); from = Math.floor(i / CP) * CP; }
+  for (let j = from; j <= i; j++) if (F[j].ops) apply(S, F[j].ops);
+  cache = { i, S };
+  return S;
+}
+
+/* ---------- words */
+const nm = (c) => CellName(pond.n, c);
+const pn = (c) => R.g.owner[c] + 1;
+const val = (v) => (v === PAD ? 'a pad' : 'water');
+const VAL = (v) => (v === PAD ? 'PAD' : 'WATER');
+const list = (cs) => cs.map(nm).join(', ');
+const BAD = {
+  three: (b) => `patch ${b.p + 1} would hold 3 pads (${list(b.cells)})`,
+  apart: (b) => `patch ${b.p + 1} would hold 2 pads that don't touch (${list(b.cells)})`,
+  '2x2': (b) => `four pads would form a 2×2 (${list(b.cells)})`,
+  cut: () => 'the frog would be cut off from the flower',
+  stranded: (b) => `${nm(b.cells[0])} would be a pad that no frog-to-flower path can use`,
+  extra: (b) => `the route would close with a pad it doesn't need (${nm(b.cells[0])})`,
+};
+const sup = (L) => (L === 2 ? 'v2' : 'em');
+function words(f) {
+  const on = BOARD[f.L ?? 0];
+  switch (f.k) {
+    case 'start': return ['Start', `The frog, the flower and the locked pads are pads (${f.locked} cells). The other <b>${f.unknown}</b> cells are unknown. The solver always uses the easiest move that settles a cell.`, `start: ${f.unknown} unknown`];
+    case 'opening': return ['Opening', 'Run the four easy rules over and over until none of them can settle anything. These moves cost no thinking.', 'opening: run the easy rules'];
+    case 'cascade': return [`After decision ${f.step}`, `Back to the easy rules on the real board. Whatever they settle now is the follow-on of decision ${f.step}.`, `follow-on of decision ${f.step}`];
+    case 'check': {
+      const lim = Number.isFinite(f.limit) ? ` (${Math.min(f.made + (f.touched ?? 0), f.limit)}/${f.limit} consequences used)` : '';
+      if (!f.count) return [`${RULE[f.rule]} · ${on}`, `<b>${RULE[f.rule]}</b> ${RULE_LOOKS[f.rule]} on the ${on}: ${f.rule === 'done' && f.open ? 'the pads do not join frog to flower yet' : 'nothing to settle'}. Next rule.`, `${RULE[f.rule]}: nothing`];
+      const w = f.count - f.pads;
+      return [`${RULE[f.rule]} · ${on}`, `<b>${RULE[f.rule]}</b> ${RULE_LOOKS[f.rule]} and settles <b>${f.count}</b> cell${f.count > 1 ? 's' : ''} on the ${on}: ${f.pads ? `${f.pads} pad${f.pads > 1 ? 's' : ''}` : ''}${f.pads && w ? ', ' : ''}${w ? `${w} water` : ''}.${lim} Then the rules start again from Cap.`, `${RULE[f.rule]}: settles ${f.count}${lim}`];
+    }
+    case 'cell': {
+      const c = nm(f.c), out = `<b>${c} → ${VAL(f.v)}</b>`;
+      const why = {
+        full: () => `Its patch (patch ${f.p + 1}) already holds its hop: ${list(f.ref)}.`,
+        far: () => `Its patch (patch ${f.p + 1}) already has a pad at ${nm(f.ref[0])}, and ${c} doesn't touch it, so it can't be that pad's partner.`,
+        square: () => `A pad here would complete a 2×2 with ${list(f.ref)}.`,
+        unreachable: () => 'No frog-to-flower path through non-water cells can use it.',
+        forced: () => 'Every frog-to-flower path has to pass through it.',
+        complete: () => 'The pads already join frog to flower, so every leftover cell is water.',
+      }[f.why]();
+      return [`${RULE[f.rule]} · cell ${f.j} of ${f.of}`, `${out} on the ${on}. ${why}`, `${c} → ${VAL(f.v)} (${RULE[f.rule]})`];
+    }
+    case 'quiet': return [`Rules stop · ${on}`, `None of the four rules can settle anything more on the ${on}.`, 'rules stop'];
+    case 'look': return [`Look only · ${on}`, `The ${f.limit} allowed consequence${f.limit > 1 ? 's are' : ' is'} used up, so it stops reasoning and only <b>looks</b>: is anything broken? ${f.bad ? `<strong>Yes:</strong> ${BAD[f.bad.why](f.bad)}.` : '<span class="ok">No.</span> Nothing is broken.'}`, f.bad ? `look: broken (${f.bad.why})` : 'look: nothing broken'];
+    case 'break': return [`Broken · ${on}`, `<strong>Broken</strong> (${RULE[f.rule]}): ${BAD[f.bad.why](f.bad)}.`, `BROKEN: ${f.bad.why}`];
+    case 'stuck': return [`Stuck #${f.step}`, `No easy rule can settle anything. <b>${f.unknown}</b> cells are still unknown. Now it tries the techniques, easiest first.`, `STUCK #${f.step}: ${f.unknown} unknown`];
+    case 'tech': return [`${TN[f.t]}`, `Try <b>${TN[f.t]}</b>. It visits every unknown cell in reading order (A1, B1, … then row 2), supposing a pad and then water. ${TREACH[f.t]}`, `try ${TN[f.t]}`];
+    case 'techfail': return [`${TN[f.t]} found nothing`, `${TN[f.t]} visited every unknown cell: <b>${f.n}</b> suppositions, and none broke the pond. Move up to the next technique.`, `${TN[f.t]}: nothing in ${f.n}`];
+    case 'try': {
+      const s = sup(f.L);
+      return [`${f.inner ? 'Inside: ' : ''}supposition #${f.n}`, f.inner
+        ? `Inside the first supposition, visit <b>${nm(f.c)}</b> and suppose it is <span class="v2">${val(f.v)}</span> (a second supposition, Try it inside).`
+        : `Visit <b>${nm(f.c)}</b> and suppose it is <${s}>${val(f.v)}</${s}>. Everything coloured is imagined; the real board is untouched.`, `#${f.n} suppose ${nm(f.c)} = ${VAL(f.v)}`];
+    }
+    case 'survive': return [`#${f.n} proves nothing`, `Nothing broke${f.t <= 3 ? ' within the allowed consequences' : ''}. ${nm(f.c)} being ${val(f.v)} is still possible, so this supposition proves nothing.`, `#${f.n} nothing broke`];
+    case 'refuted': return [`#${f.n} broke`, `It broke, so <b>${nm(f.c)} cannot be ${val(f.v)}</b>. It must be ${val(f.v === PAD ? WATER : PAD)}.`, `#${f.n} broke → ${nm(f.c)} ≠ ${VAL(f.v)}`];
+    case 'undo': return ['Undo', `Erase the ${f.L === 2 ? 'second ' : ''}supposition and go back to the ${BOARD[f.L - 1]}.`, 'undo'];
+    case 'stuckin': return ['Stuck inside', `Inside the first supposition the easy rules have stopped. Search for a <span class="v2">second supposition</span> that breaks it.`, 'stuck inside: search a 2nd supposition'];
+    case 'stuckin-none': return ['Nothing inside', `No second supposition (${f.n} tried) breaks anything, so this first supposition survives.`, `inside: nothing in ${f.n}`];
+    case 'innerdecide': return ['Decided inside', `Inside the first supposition, <b>${nm(f.c)} must be ${val(f.v)}</b>. Run the easy rules again inside it.`, `inside: ${nm(f.c)} = ${VAL(f.v)}`];
+    case 'decide': return [`Decision ${f.step}`, `<span class="ok">Decided: ${nm(f.c)} is ${val(f.v)}</span> on the real board. Proved by <b>${TN[f.t]}</b>: supposing ${val(f.bad)} broke the pond (supposition #${f.n} of that search).`, `DECIDE ${nm(f.c)} = ${VAL(f.v)} by ${TN[f.t]}`];
+    case 'wave': return [`Step ${f.step} counted`, `Decision ${f.step} and its follow-on placed <b>${f.pads} pad${f.pads === 1 ? '' : 's'}</b> and ${f.water} water. ${f.pads ? 'It placed pads, so it is a <b>pad wave</b>' : 'It placed no pads, so it is not a pad wave'}${f.pads && f.t >= 3 ? ' and, needing T3 or deeper, a <b>hard pad wave</b>.' : '.'}`, `step ${f.step}: ${f.pads} pads, ${f.water} water`];
+    case 'end': {
+      if (f.status !== 'solved') return ['Not graded', f.status === 'stall' ? 'Even Try twice settles nothing, so this pond needs more than R5.' : 'The real board broke, so the pond has no answer.', 'END'];
+      return ['Solved', `Every cell is decided${f.matches ? ' and the pads are exactly the stored route' : ''}. Hardest technique used: <b>R${f.r}</b>. Steps per technique: Basics ${f.steps[0]} patches, T2 ${f.steps[1]}, T3 ${f.steps[2]}, T4 ${f.steps[3]}, T5 ${f.steps[4]}.`, `END: R${f.r}`];
+    }
+  }
+  return ['', '', f.k];
+}
+
+/* ---------- the board */
+function buildBoard() {
+  const n = pond.n, grid = $('grid');
+  grid.style.setProperty('--n', n);
+  grid.innerHTML = '';
+  grid.append(Object.assign(document.createElement('span'), { className: 'ax' }));
+  for (let c = 0; c < n; c++) grid.append(Object.assign(document.createElement('span'), { className: 'ax', textContent: String.fromCharCode(65 + c) }));
+  const firstOf = new Map();
+  for (let i = 0; i < n * n; i++) { const p = R.g.owner[i]; if (!firstOf.has(p)) firstOf.set(p, i); }
+  for (let r = 0; r < n; r++) {
+    grid.append(Object.assign(document.createElement('span'), { className: 'ax', textContent: r + 1 }));
+    for (let c = 0; c < n; c++) {
+      const i = r * n + c, d = document.createElement('div');
+      d.className = 'cell';
+      d.style.setProperty('--c', PALETTE[ORDER[R.g.owner[i] % 24]]);
+      if (firstOf.get(R.g.owner[i]) === i) d.append(Object.assign(document.createElement('span'), { className: 'lbl', textContent: R.g.owner[i] + 1 }));
+      d.append(document.createElement('i'));
+      d.dataset.i = i;
+      grid.append(d);
+    }
+  }
+}
+function ctxChain(f) { const out = []; for (let x = f.ctx; x; x = x.up) out.unshift(x); return out; }
+
+function show() {
+  const f = F[idx], S = stateAt(idx), [real, t1, t2] = S;
+  const cells = $('grid').querySelectorAll('.cell');
+  const chain = ctxChain(f);
+  const supAt = new Map();
+  for (const x of chain) if (x.c != null && x.L) supAt.set(x.c, x.L);
+  let forced = null;
+  if (f.k === 'check' && f.rule === 'reach') { const rc = routeCells(R.g, S[f.L] ?? real); forced = rc ? rc.forced : null; }
+  const mark = new Map();   // cell -> class
+  if (f.k === 'cell') { mark.set(f.c, 'new'); (f.ref ?? []).forEach((x) => mark.has(x) || mark.set(x, 'ref')); }
+  if ((f.k === 'break' || f.k === 'look') && f.bad) f.bad.cells.forEach((x) => mark.set(x, 'brk'));
+  if (f.k === 'decide' || f.k === 'innerdecide') mark.set(f.c, 'ok');
+  if (f.k === 'refuted') mark.set(f.c, 'brk');
+  cells.forEach((el) => {
+    const i = +el.dataset.i, rv = real[i];
+    const v1 = t1 ? t1[i] : UNK, v2 = t2 ? t2[i] : UNK;
+    let cls = 'cell', inner = '';
+    if (rv === WATER) cls += ' w';
+    else if (rv === UNK && v1 === WATER) cls += ' tw';
+    else if (rv === UNK && v1 === UNK && v2 === WATER) cls += ' dw';
+    if (i === R.g.frog) inner = 'frog';
+    else if (i === R.g.flower) inner = 'flower';
+    else if (rv === PAD) inner = R.g.locked[i] ? 'disc lock' : 'disc';
+    else if (v1 === PAD) inner = 'disc ghost';
+    else if (v2 === PAD) inner = 'disc ghost2';
+    if (supAt.has(i)) cls += supAt.get(i) === 2 ? ' sup2' : ' sup1';
+    if (mark.has(i)) cls += ' ' + mark.get(i);
+    if (forced && forced.has(i) && rv !== PAD) cls += ' forced';
+    if (f.k === 'try' && f.c === i) cls += ' visit';
+    el.className = cls;
+    el.querySelector('i').className = inner;
+    const q = el.querySelector('.q'); if (q) q.remove();
+    if (supAt.has(i)) el.append(Object.assign(document.createElement('span'), { className: 'q ' + (supAt.get(i) === 2 ? 'b' : 'a'), textContent: '?' }));
+  });
+  const L = t2 ? 2 : t1 ? 1 : 0;
+  const tag = $('layertag');
+  tag.className = 'layertag' + (L ? ' l' + L : '');
+  tag.textContent = L === 2 ? 'Second supposition inside the first (violet), on top of the first (amber)' : L === 1 ? 'Inside a supposition: amber is imagined, not real' : 'Real board';
+
+  // breadcrumbs
+  const root = chain[0] ?? {};
+  const parts = [];
+  if (root.phase === 'opening') parts.push('<span>Opening</span>');
+  if (root.step) parts.push(`<span>Stuck #${root.step}</span>`);
+  if (root.t) parts.push(`<span>${TN[root.t]}</span>`);
+  chain.slice(1).forEach((x) => parts.push(`<span class="${x.L === 2 ? 'b' : 'a'}">${x.inner ? 'inside ' : ''}#${x.k} ${nm(x.c)}=${x.v === PAD ? 'pad' : 'water'}</span>`));
+  if (f.rule) parts.push(`<span>${RULE[f.rule]}</span>`);
+  $('crumbs').innerHTML = parts.join('<i>›</i>') || '<span>Start</span>';
+
+  // ladders
+  const activeT = chain.length ? (chain[chain.length - 1].t ?? root.t) : null;
+  document.querySelectorAll('.rung').forEach((r) => {
+    if (r.dataset.r) r.classList.toggle('on', f.rule === r.dataset.r);
+    else {
+      const t = +r.dataset.t;
+      r.classList.toggle('on', t === (f.t ?? activeT) && f.k !== 'techfail');
+      r.classList.toggle('miss', f.k === 'techfail' && t === f.t);
+    }
+  });
+
+  const [head, body] = words(f);
+  $('phase').textContent = `${head}`;
+  $('say').innerHTML = body;
+
+  // counters
+  const ws = R.waves.slice(0, f.w);
+  const stuck = (root.step ?? 0);
+  set('c-stuck', stuck); set('c-tries', f.tries);
+  set('c-pad', ws.filter((w) => w.pads > 0).length);
+  set('c-hard', ws.filter((w) => w.pads > 0 && w.t >= 3).length);
+  set('c-big', `${ws.length ? Math.round((100 * Math.max(...ws.map((w) => w.pads))) / R.toFind) : 0}%`);
+  set('c-rank', `R${Math.max(1, ...ws.map((w) => w.t))}`);
+
+  renderLog();
+  $('scrub').value = idx;
+  $('pos').textContent = `${(idx + 1).toLocaleString()} / ${F.length.toLocaleString()}`;
+}
+function set(id, v) { $(id).querySelector('b').textContent = v; }
+
+/* ---------- the log: visible moves around the current one */
+function pos(lv, i) { const a = vis[lv]; let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] <= i) lo = m + 1; else hi = m; } return lo - 1; }
+function renderLog() {
+  const a = vis[level], p = Math.max(0, pos(level, idx));
+  const from = Math.max(0, p - 60), to = Math.min(a.length, p + 25);
+  const out = [];
+  for (let k = from; k < to; k++) {
+    const i = a[k], f = F[i], s = words(f)[2];
+    const curHere = i === idx || (k === p && F[idx].lv > level);
+    out.push(`<div class="ln lv${f.lv} l${f.L ?? 0}${curHere ? ' cur' : ''}" role="listitem" tabindex="-1" data-i="${i}"><span>${(i + 1).toLocaleString()}</span><span>${s}</span></div>`);
+  }
+  const log = $('log');
+  log.innerHTML = out.join('');
+  const cur = log.querySelector('.cur');
+  if (cur) log.scrollTop = cur.offsetTop - log.clientHeight / 2;
+  $('logtitle').textContent = `Dry-run log · ${['decisions only', 'every supposition', 'every rule check', 'every cell'][level]} · ${a.length.toLocaleString()} moves at this detail`;
+}
+$('log').addEventListener('click', (e) => { const ln = e.target.closest('.ln'); if (ln) go(+ln.dataset.i); });
+
+/* ---------- playback */
+const DWELL = { cell: 380, check: 420, quiet: 500, look: 900, break: 1100, try: 650, survive: 650, refuted: 1100, undo: 300, tech: 1400, techfail: 1200, stuck: 1500, decide: 1700, wave: 1600, opening: 900, cascade: 900, stuckin: 900, 'stuckin-none': 900, innerdecide: 1000, start: 1200, end: 0 };
+function step(dir) {
+  const a = vis[level], p = pos(level, idx);
+  let k = dir > 0 ? (a[p] === idx ? p + 1 : p + 1) : (a[p] === idx ? p - 1 : p);
+  if (k < 0) k = 0;
+  if (k >= a.length) return false;
+  idx = a[k]; show(); return true;
+}
+function tick() { if (!step(1)) { stop(); return; } timer = setTimeout(tick, (DWELL[F[idx].k] ?? 500) / +$('speed').value); }
+function play() { if (idx >= F.length - 1) { idx = 0; show(); } $('play').textContent = '⏸ Pause'; timer = setTimeout(tick, (DWELL[F[idx].k] ?? 500) / +$('speed').value); }
+function stop() { clearTimeout(timer); timer = null; $('play').textContent = '▶ Play'; }
+function go(i) { stop(); idx = Math.max(0, Math.min(F.length - 1, i)); show(); }
+function jump(kinds) { const j = F.findIndex((f, i) => i > idx && kinds.includes(f.k)); go(j < 0 ? F.length - 1 : j); }
+$('play').onclick = () => (timer ? stop() : play());
+$('next').onclick = () => { stop(); step(1); };
+$('prev').onclick = () => { stop(); step(-1); };
+$('first').onclick = () => go(0);
+$('jstuck').onclick = () => jump(['stuck', 'end']);
+$('jdec').onclick = () => jump(['decide', 'end']);
+$('scrub').oninput = (e) => go(+e.target.value);
+$('detail').onchange = (e) => { level = +e.target.value; try { localStorage.setItem('tracer.detail', level); } catch {} show(); };
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('select, input')) return;
+  if (e.key === ' ') { e.preventDefault(); timer ? stop() : play(); }
+  if (e.key === 'ArrowRight') { stop(); step(1); }
+  if (e.key === 'ArrowLeft') { stop(); step(-1); }
+});
+
+/* ---------- picking a pond */
+function load(ci, pi) {
+  stop();
+  const cls = CLASSES[ci];
+  pond = cls.ponds[pi];
+  $('phase').textContent = 'Running the solver';
+  $('say').innerHTML = '';
+  $('log').innerHTML = '<div class="busy">Recording every move…</div>';
+  setTimeout(() => {
+    const st0 = globalThis.DryRun.setup(pond).st;
+    R = run(pond);
+    R.g.st0 = st0;
+    F = R.F;
+    prepare();
+    buildBoard();
+    $('scrub').max = F.length - 1;
+    const ticks = $('ticks');
+    ticks.innerHTML = '';
+    F.forEach((f, i) => { if (f.k === 'decide') ticks.append(Object.assign(document.createElement('span'), { className: 'tick t' + f.t, style: `left:calc(${(i / Math.max(1, F.length - 1)) * 100}% - 1px)` })); });
+    const first = F.findIndex((f) => f.k === 'try');
+    idx = first > 0 ? first : 0;
+    show();
+  }, 30);
+}
+const clsSel = $('cls'), idxSel = $('pidx');
+CLASSES.forEach((c, i) => clsSel.append(new Option(c.label + (c.id.startsWith('L') ? ' (51+)' : ''), i)));
+function fillIdx() { idxSel.innerHTML = ''; CLASSES[+clsSel.value].ponds.forEach((p, i) => idxSel.append(new Option(`#${i + 1} (bank ${p.i})`, i))); }
+clsSel.onchange = () => { fillIdx(); load(+clsSel.value, 0); };
+idxSel.onchange = () => load(+clsSel.value, +idxSel.value);
+$('pprev').onclick = () => { idxSel.value = Math.max(0, +idxSel.value - 1); load(+clsSel.value, +idxSel.value); };
+$('pnext').onclick = () => { idxSel.value = Math.min(idxSel.options.length - 1, +idxSel.value + 1); load(+clsSel.value, +idxSel.value); };
+try { const d = localStorage.getItem('tracer.detail'); if (d != null) { level = +d; $('detail').value = d; } } catch {}
+const start = Math.max(0, CLASSES.findIndex((c) => c.id === '6_3'));
+clsSel.value = start; fillIdx(); load(start, 0);
+</script>

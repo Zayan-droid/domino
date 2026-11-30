@@ -1,0 +1,140 @@
+{
+  "date": "2026-11-19",
+  "tool": "built-in image_gen",
+  "files": [
+    {
+      "folder": "coral",
+      "frame": "faces",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-0d2b6755-6014-4c6e-b1fa-c8070d3be7fa.png",
+      "dest": "D:/Enabers/Domino/tools/cast/coral/faces-source.webp"
+    },
+    {
+      "folder": "coral",
+      "frame": "leap",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-77595b75-ce28-45bf-ad87-e91ac44aca22.png",
+      "dest": "D:/Enabers/Domino/tools/cast/coral/leap-source.webp"
+    },
+    {
+      "folder": "coral",
+      "frame": "cheer",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-5c512aa1-4c5b-43c8-97f8-a5b0bd306810.png",
+      "dest": "D:/Enabers/Domino/tools/cast/coral/cheer-source.webp"
+    },
+    {
+      "folder": "coral",
+      "frame": "drum-a",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-a2894ec4-7f4f-4580-a4e3-07118020b8d2.png",
+      "dest": "D:/Enabers/Domino/tools/cast/coral/drum-a-source.webp"
+    },
+    {
+      "folder": "coral",
+      "frame": "drum-b",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-6c804017-3c21-4277-833e-0ed6eb9d622b.png",
+      "dest": "D:/Enabers/Domino/tools/cast/coral/drum-b-source.webp"
+    },
+    {
+      "folder": "violet",
+      "frame": "faces",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-a77eb7fa-62a1-4e70-9a62-1c5d4af06195.png",
+      "dest": "D:/Enabers/Domino/tools/cast/violet/faces-source.webp"
+    },
+    {
+      "folder": "violet",
+      "frame": "leap",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-4ce5e320-9cec-4a79-98e1-45e1051b9a53.png",
+      "dest": "D:/Enabers/Domino/tools/cast/violet/leap-source.webp"
+    },
+    {
+      "folder": "violet",
+      "frame": "cheer",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-39f2bcb5-9384-4421-aa75-d31dc8f1dd3c.png",
+      "dest": "D:/Enabers/Domino/tools/cast/violet/cheer-source.webp"
+    },
+    {
+      "folder": "violet",
+      "frame": "drum-a",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-277d4202-d46a-4c4c-8d6a-21ee5503df99.png",
+      "dest": "D:/Enabers/Domino/tools/cast/violet/drum-a-source.webp"
+    },
+    {
+      "folder": "violet",
+      "frame": "drum-b",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-a90ff6d1-ba85-445e-9967-dfc798c1d43b.png",
+      "dest": "D:/Enabers/Domino/tools/cast/violet/drum-b-source.webp"
+    },
+    {
+      "folder": "midnight",
+      "frame": "faces",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-5e9824af-24af-4c7d-979f-6b5d42a3e55d.png",
+      "dest": "D:/Enabers/Domino/tools/cast/midnight/faces-source.webp"
+    },
+    {
+      "folder": "midnight",
+      "frame": "leap",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-419691e9-084e-43c2-9063-80e3b4690852.png",
+      "dest": "D:/Enabers/Domino/tools/cast/midnight/leap-source.webp"
+    },
+    {
+      "folder": "midnight",
+      "frame": "cheer",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-4284f811-d9c8-499e-93bb-b446073837f2.png",
+      "dest": "D:/Enabers/Domino/tools/cast/midnight/cheer-source.webp"
+    },
+    {
+      "folder": "midnight",
+      "frame": "drum-a",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-6fb62b81-0d2b-4411-b73f-83458e93c940.png",
+      "dest": "D:/Enabers/Domino/tools/cast/midnight/drum-a-source.webp"
+    },
+    {
+      "folder": "midnight",
+      "frame": "drum-b",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-1dfff30f-3a9e-4577-9b8a-e169743e137e.png",
+      "dest": "D:/Enabers/Domino/tools/cast/midnight/drum-b-source.webp"
+    },
+    {
+      "folder": "prism",
+      "frame": "faces",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-304fbaaf-b618-4d7c-94d3-c85ffa1354ec.png",
+      "dest": "D:/Enabers/Domino/tools/cast/prism/faces-source.webp"
+    },
+    {
+      "folder": "prism",
+      "frame": "leap",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-b8516022-607c-4d34-9e97-0d76b307d044.png",
+      "dest": "D:/Enabers/Domino/tools/cast/prism/leap-source.webp"
+    },
+    {
+      "folder": "prism",
+      "frame": "cheer",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-2644840b-e89f-437a-9930-4df83c9e38c7.png",
+      "dest": "D:/Enabers/Domino/tools/cast/prism/cheer-source.webp"
+    },
+    {
+      "folder": "prism",
+      "frame": "drum-a",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-1be231ac-51ed-4015-86e7-2ed44138b7bf.png",
+      "dest": "D:/Enabers/Domino/tools/cast/prism/drum-a-source.webp"
+    },
+    {
+      "folder": "prism",
+      "frame": "drum-b",
+      "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a1f29e-a33c-7b90-a85c-ddb559fe1756\\exec-08764352-391a-47cf-88de-e3189fcfc40f.png",
+      "dest": "D:/Enabers/Domino/tools/cast/prism/drum-b-source.webp"
+    }
+  ],
+  "cleanupPrompt": "Precise object removal edit. Remove the small drum hanging in front of the frog's belly AND remove all straps, buckles and harness belonging to that drum. Reconstruct the naturally rounded frog belly behind it, matching the existing skin colour, pale underside, markings and translucent quality where applicable. Preserve all ORIGINAL outfit accessories: scarf/bandana, cape or vest, necklaces, belt and chains, mittens or gloves, head accessories, and handbag if present. Keep the exact pose, facial expression, hands, feet, silhouette, camera, size, lighting and flat blue background unchanged. Do not add any objects. NO drum, musical instrument, drum harness or drum straps remain anywhere in the image.",
+  "finalCleanup": [
+    {
+      "key": "midnight_cheer_fixed",
+      "source": "midnight_cheer",
+      "prompt": "Remove only the small purple drum hanging in front of the belly and its two vertical shoulder straps. Reveal pale lavender belly behind it. Preserve the existing black waist belt and silver hip chain, leather vest, bandana, necklace, gloves, head accessories, victory pose, expression, framing and blue background exactly. No drum remains. Change nothing else."
+    },
+    {
+      "key": "violet_leap_final",
+      "source": "violet_leap_fixed",
+      "prompt": "Remove ONLY the gold belt, buckle and chains around the frog's waist. Replace that narrow area with uninterrupted natural pale cream-yellow belly skin consistent with the surrounding belly. Keep absolutely everything else unchanged: exact leaping pose, face, headwear, blue scarf and tassels, mittens, yellow skin with black spots, feet, lighting, framing and blue background. No belt, chains, drum or new accessories."
+    }
+  ],
+  "drumBPrompt": "Edit the reference to create the second frame of a two-frame drumming animation. Swap ONLY the arm and hand positions: the hand on the LEFT side of the picture is now down flat on the drumskin, and the hand on the RIGHT side of the picture is now raised beside the head, lower than the eyes. Preserve the exact character, face expression, colours, accessories, drum shape, drum size and position, lighting, framing, camera and blue background. Do not mirror the entire image. Change nothing except the arms and hands."
+}

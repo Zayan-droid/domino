@@ -1,0 +1,65 @@
+/* The tutorial screen (Tutorial.jsx): the coach's bubble, the pond, and the
+   gesture line under it, Meowdoku's message panel / board / sub-message. */
+/* The win screen's flat Pip blue (Zayan, 2026-11-25), not guide.css's gradient.
+   Exactly the phone's height: the column below fits inside it, and only a
+   screen too short for it scrolls. */
+.app--tutorial { background: var(--pip); height: 100%; min-height: 0; overflow-y: auto; }
+.tut-story { max-width: 500px; padding: max(18px,var(--safe-top)) 20px max(20px,var(--safe-bottom)); gap: 16px; color:#173f38; }
+.tut-story .tut2__top { flex-shrink:0; }
+.tut-story .cbub__bubble { background:#fffae9; color:#294e41; border-color:#e8dfbe; box-shadow:0 5px 0 #50867040; }
+.tut-story .tut2__pond { padding:12px; background:#fff9e4; border-radius:28px; box-shadow:inset 0 2px 0 white,0 8px 0 #50867055,0 18px 30px #28594c20; }
+.tut-story .tut2__pond .pond { width:min(100%,44dvh); margin:auto; }
+.tut-story .tut2__act { margin-bottom:0; }
+.tut-story .tut2__btn { min-width:0; width:100%; max-width:340px; font-size:20px; }
+.tut-story button:focus-visible { outline:3px solid #22665d; outline-offset:5px; }
+@media(max-height:700px) { .tut-story { gap:10px; padding-top:12px; } }
+@media(prefers-reduced-motion:reduce) { .tut-story *, .tut-story *::before, .tut-story *::after { animation:none!important; transition:none!important; } }
+/* The coach's line is the focal point, above the pond. */
+.tut-story > .cbub { position:relative; display:block; margin:6px 0 0; min-height:0; }
+.tut-story > .cbub .cbub__face { position:absolute; top:-12px; right:12px; width:48px; height:48px; z-index:1; }
+.tut-story > .cbub .cbub__frog { width:44px; height:44px; }
+.tut-story > .cbub .cbub__bubble { margin:0; padding:24px 22px 20px; border:2px solid #fffdf2; border-radius:24px; font-size:clamp(22px,5.8vw,26px); line-height:1.3; font-weight:800; text-align:left; text-wrap:pretty; animation:none; color:#173f38; background:#fffbed; }
+.tut-story > .cbub .cbub__bubble::before { display:none; }
+.tut-story > .cbub .cbub__text { display:block; padding-right:16px; }
+.tut-story > .cbub .cbub__bubble b { color:#176148; }
+/* The gesture, under the pond (Meowdoku's SubMsgPanel): how to make the move
+   the bubble asks for. */
+.tut-story__act { margin:0; max-width:340px; font-size:18px; line-height:1.35; font-weight:700; text-align:center; text-wrap:balance; color:#173f38; }
+.tut-story__act b { color:#176148; }
+
+/* ---------------------------------------------------------- a still screen
+   Zayan, 2026-11-25: "everything keeps readjusting itself on the screen, up
+   down". The coach's line runs from one line to several, and the board sat
+   right under it, so each new line moved the board. Now the screen is one
+   column of the screen's height. The bubble's slot takes whatever the rest
+   leaves and the bubble hangs from its top, at least two lines tall, so most
+   new lines do not even resize it; the board and the gesture row sit below at
+   a fixed place, the row keeping its room while it is empty. A line too long
+   for its slot scrolls inside the bubble instead of pushing the board. */
+.app--tutorial .tut-story { flex: 1 1 auto; min-height: 0; gap: 12px; }
+/* The slot is as tall as the longest line needs, no taller, and the bubble,
+   the pond and the gesture row sit together in the middle of the screen (the
+   auto margins share what is left), the bubble just above the pond like
+   Meowdoku's message panel. The bubble fills its slot with the line centred in
+   it, so no line ever changes its size. A short screen shrinks the slot first. */
+.tut-story > .cbub { flex: 0 1 190px; min-height: 0; container-type: size; margin: auto 0 0; }
+.tut-story > .tut2__act { margin-bottom: auto; }
+.tut-story > .cbub .cbub__bubble { box-sizing: border-box; height: 100cqh; display: flex; flex-direction: column; justify-content: safe center; overflow-y: auto; overscroll-behavior: contain; }
+.tut-story > .tut2__pond, .tut-story > .tut2__act { flex: none; }
+/* Room for the longest line, the free step's guide hint, inside its slot on a
+   375x812 phone: type that steps down with the screen's height as well as its
+   width. */
+.tut-story > .cbub .cbub__bubble { padding: 20px 20px 16px; font-size: clamp(17px, min(5.4vw, 2.6dvh), 22px); }
+/* the gesture row keeps two lines of room whatever it holds, and fades in
+   where it stands, without the shared 6px slide */
+.tut-story > .tut2__act { min-height: 58px; animation: tut-act-in 260ms ease-out; }
+@keyframes tut-act-in { from { opacity: 0; } }
+/* the tutorial's rule cards are flash cards (flashcard.css), laid over this screen */
+.tut-story { position: relative; }
+
+@media (max-height: 700px) {
+  .app--tutorial .tut-story { gap: 8px; }
+  .tut-story > .cbub .cbub__bubble { padding: 14px 16px 12px; font-size: clamp(16px, min(5.4vw, 2.6dvh), 22px); }
+  .tut-story .tut2__pond .pond { width: min(100%, 36dvh); }
+  .tut-story__act { font-size: 16px; }
+}

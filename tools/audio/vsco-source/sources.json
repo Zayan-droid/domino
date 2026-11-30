@@ -1,0 +1,20 @@
+{
+  "wood": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Percussion/LogDrumHi_MedM_v2_rr1_Sum.wav",
+  "lowwood": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Percussion/LogDrumLo_MedM_v2_rr1_Sum.wav",
+  "click": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Percussion/Claves1_Hit_v2_rr1_Sum.wav",
+  "skin": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Percussion/Quinto-HitN_v2_rr1_Sum.wav",
+  "rattle": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Percussion/Ratchet1-Fast_v1_rr1_Sum.wav",
+  "snare": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Percussion/Snare2-HitSN_v5_rr1_Sum.wav",
+  "snare2": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Percussion/Snare2-HitSN_v5_rr2_Sum.wav",
+  "bass": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Percussion/BDrumNewhit_v5_rr1_Sum.wav",
+  "timp": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Percussion/Timpani/Timpani2_Hit_v3_rr1_Sum.wav",
+  "timp2": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Percussion/Timpani/Timpani4_Hit_v3_rr1_Sum.wav",
+  "crash": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Percussion/cymbal-crash1_mf_rr1.wav",
+  "trumpetC": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Brass/Trumpet/stac/Sum_SHTrumpet_stac_C3_v2_rr1.wav",
+  "trumpetG": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Brass/Trumpet/stac/Sum_SHTrumpet_stac_G3_v2_rr1.wav",
+  "trumpetLong": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Brass/Trumpet/sus/Sum_SHTrumpet_sus_C3_v1_rr1.wav",
+  "horn": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Brass/F%20Horn/sus/MOHorn_sus_C3_v2_1.wav",
+  "harpC": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Harp/KSHarp_C5_mf.wav",
+  "harpE": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Harp/KSHarp_E5_mf.wav",
+  "harpG": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Harp/KSHarp_G5_mf.wav"
+}

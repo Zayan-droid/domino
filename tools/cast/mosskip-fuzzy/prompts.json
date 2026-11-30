@@ -1,0 +1,179 @@
+{
+  "mode": "built-in image_gen",
+  "date": "2026-11-23",
+  "masterPrompt": "Use case: style-transfer. Redraw the game's Mosskip as a single isolated full-body game sprite. Image 1 is the authoritative character design/material reference: use the large fuzzy mascot, NOT the sheet layout. Image 2 is the old game sprite, reference ONLY for canvas framing: square, body centered, leaf near y=7%, feet baseline y=83%, body about 68% canvas width. Match image 1's adorable squat pear body, soft turquoise short fine fuzzy plush fibers, velvety cream belly, little rounded arms resting on belly, broad lime THREE-TOED feet (not separate balls), lime leaf sprout curling viewer-right, huge warm cream eyes with brown pupils looking directly at viewer, cheerful small open smile with pink tongue. Pink blush on BOTH cheeks, teal spots at viewer-left flank, EXACTLY ONE yellow crescent on viewer-RIGHT cheek above pink blush. No second crescent anywhere. Soft diffuse top-left light, matte furry surfaces, crisp readable silhouette. No shiny plastic/vinyl/clay body, no long shaggy fur. Actual transparent background; no pad, ground, shadow, text, border, or accessories. One character only.",
+  "variantPrefix": "Use case: precise-object-edit. Edit this fuzzy Mosskip master game sprite. Preserve exact character identity, fine short fuzzy plush fur, turquoise pear body, cream belly, lime three-toed feet and leaf curling screen-right, pink blush on both cheeks, teal spots, EXACTLY ONE yellow crescent on viewer-RIGHT cheek. Matte velvety material, never glossy plastic. Preserve canvas aspect ratio, scale, camera, light and position, foot baseline, eye dome placement and silhouette except specifically requested pose change. Transparent background with original alpha; no ground, no shadow, no text, no extra objects except specifically requested prop. Do not mirror. Requested frame: ",
+  "frames": [
+    [
+      "look-n",
+      "Change ONLY both pupils to gaze upward."
+    ],
+    [
+      "look-ne",
+      "Change ONLY both pupils to gaze diagonally up toward screen-right."
+    ],
+    [
+      "look-e",
+      "Change ONLY both pupils to gaze toward screen-right."
+    ],
+    [
+      "look-se",
+      "Change ONLY both pupils to gaze diagonally down toward screen-right."
+    ],
+    [
+      "look-s",
+      "Change ONLY both pupils to gaze downward."
+    ],
+    [
+      "look-sw",
+      "Change ONLY both pupils to gaze diagonally down toward screen-left."
+    ],
+    [
+      "look-w",
+      "Change ONLY both pupils to gaze toward screen-left."
+    ],
+    [
+      "look-nw",
+      "Change ONLY both pupils to gaze diagonally up toward screen-left."
+    ],
+    [
+      "blink-half",
+      "Change ONLY eyelids: turquoise eyelids half cover both eyes, pupils still visible below. Keep eye dome outline and mouth identical."
+    ],
+    [
+      "blink",
+      "Change ONLY eyelids: both eyes gently closed, turquoise eyelids keeping eye dome shape with relaxed downward-curved dark lines. Not laughing. Keep mouth identical."
+    ],
+    [
+      "happy",
+      "Change ONLY expression: delighted wide open smile with tongue, sparkling joyful eyes facing viewer. Keep body and hands identical."
+    ],
+    [
+      "worried",
+      "Change ONLY expression: slightly smaller pupils facing viewer, concerned raised brows, small round oh mouth. No tears."
+    ],
+    [
+      "cheer",
+      "Celebrate while feet stay grounded: closed happy upward eye arcs, wide happy mouth, both paws extended out beside shoulders below eye tops."
+    ],
+    [
+      "shield",
+      "Hold a little green leaf-shaped shield with cream rim in front of lower belly with both hands; brave small smile, eyes at viewer. Keep toes visible."
+    ],
+    [
+      "drum-a",
+      "Play a small warm brown wooden hand drum with cream drumhead and rope lacing in front of lower belly, drum base level with feet. Eyes happily closed, mouth singing. Viewer-left paw raised beside cheek below eye top; viewer-right paw on drumhead."
+    ],
+    [
+      "drum-b",
+      "Identical drumming scene as input second image, only swap hand positions: viewer-left paw on drumhead, viewer-right paw raised. Keep drum and character registration identical. Do not mirror."
+    ],
+    [
+      "crouch",
+      "Crouch ready to hop: body squashes 10% lower and slightly wider, leaf bends back, feet same baseline, eyes eager at viewer."
+    ],
+    [
+      "hop-air",
+      "Happy hop: body stretches 10% taller and a little narrower, feet dangling beneath body, leaf flicks upward, delighted eyes at viewer. Keep toes baseline same as master; game handles lift."
+    ],
+    [
+      "hero",
+      "Full-body welcoming portrait: viewer-left paw raised in small wave, other paw on belly, bright welcoming smile, eyes at viewer. Keep full character and feet visible."
+    ],
+    [
+      "pose-leap",
+      "Jumping for joy: arms spread beside shoulders, toes dangling, body a little stretched, closed happy eye arcs, huge smile. Full character visible."
+    ],
+    [
+      "pose-cheer",
+      "Triumphant full-body celebration: both hands raised beside shoulders, grounded feet, happy closed eyes, wide beaming smile."
+    ]
+  ],
+  "blinkCorrection": "Use case: precise-object-edit. Edit this fuzzy Mosskip master game sprite. Preserve exact character identity, fine short fuzzy plush fur, turquoise pear body, cream belly, lime three-toed feet and leaf curling screen-right, pink blush on both cheeks, teal spots, EXACTLY ONE yellow crescent on viewer-RIGHT cheek. Matte velvety material, never glossy plastic. Preserve canvas aspect ratio, scale, camera, light and position, foot baseline, eye dome placement and silhouette except specifically requested pose change. Transparent background with original alpha; no ground, no shadow, no text, no extra objects except specifically requested prop. Do not mirror. Requested frame: Change ONLY both eyes to gently closed with turquoise eyelids and relaxed dark downward-curving lines. Keep mouth unchanged. Keep exact outer silhouette and alpha of this clean master. NO halo, no glow, no aura, no shadow; clean transparent cutout outside the fur silhouette.",
+  "sources": [
+    {
+      "name": "look-n",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-6b8da883-4acc-4433-add6-53a8daad6a7c.png"
+    },
+    {
+      "name": "look-ne",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-a47d39a8-a5f1-499f-9e79-28b7f267c876.png"
+    },
+    {
+      "name": "look-e",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-c5eba42b-05f8-45c3-af90-ae2a53cf8c32.png"
+    },
+    {
+      "name": "look-se",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-1af7ae35-fcc0-40e7-b0ad-87ae7523a6ed.png"
+    },
+    {
+      "name": "look-s",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-b5e0d3ee-ba74-4a4a-942b-68133868c1a2.png"
+    },
+    {
+      "name": "look-sw",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-583adb0d-b336-4b3d-9a43-71f49836cf97.png"
+    },
+    {
+      "name": "look-w",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-0f963980-ca59-4db8-9c80-781c3f968aaa.png"
+    },
+    {
+      "name": "look-nw",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-c8c3d63c-8e9d-4cdd-ad29-39b80736c97c.png"
+    },
+    {
+      "name": "blink-half",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-33208c07-ea30-4309-9f76-92566d3b33ef.png"
+    },
+    {
+      "name": "blink",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-d2398558-af33-4fc0-90b6-ec94532414d9.png"
+    },
+    {
+      "name": "happy",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-19811cd3-c4a1-466a-9878-8d8c4736f1c5.png"
+    },
+    {
+      "name": "worried",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-be914438-09f1-42a7-87af-b452037920b5.png"
+    },
+    {
+      "name": "cheer",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-24db2027-8f14-4d78-9d76-a784fa8a56f7.png"
+    },
+    {
+      "name": "shield",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-6a2b3a7f-9784-46ca-b557-3a862bfb8723.png"
+    },
+    {
+      "name": "drum-a",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-6c364773-635e-42e3-96c0-6fcf747b58d1.png"
+    },
+    {
+      "name": "drum-b",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-a2044b4b-e5a1-413d-9ee4-51382496f145.png"
+    },
+    {
+      "name": "crouch",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-8d3674e8-fa1b-49e7-bade-fd0ded1d3b53.png"
+    },
+    {
+      "name": "hop-air",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-7d3fd67e-fc55-406a-a300-ede24594cbb2.png"
+    },
+    {
+      "name": "hero",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-af752faa-3f86-46b7-b379-fdad75500ad9.png"
+    },
+    {
+      "name": "pose-leap",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-181c82cc-577f-454c-99eb-0290cb6d8149.png"
+    },
+    {
+      "name": "pose-cheer",
+      "path": "C:\\Users\\zayan\\.codex\\generated_images\\01a207a8-ad61-7540-85b2-b33abc08bde9\\exec-42cff087-74bb-492a-9981-2315ef79e763.png"
+    }
+  ]
+}

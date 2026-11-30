@@ -1,0 +1,156 @@
+/* Domino Path — the LITS lab (LitsGame.jsx, behind ?lab=lits). The list reuses
+   lab.css; this is the play screen. Lengths are in --u (toon.css: 1/1080 of the
+   stage width), so it scales with the rest of the game. */
+
+.lits__rules { padding-left: calc(44 * var(--u)); margin-top: 0; }
+.lits__how { margin: calc(18 * var(--u)) 0 0; font-size: calc(26 * var(--u)); font-weight: 600; opacity: 0.85; }
+.lab__num.lits__num--done { background: #12A582; color: #ffffff; }
+
+/* ------------------------------------------------------------ the play screen */
+.lits-play {
+  position: relative;
+  width: calc(1080 * var(--u));
+  margin: 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  padding: calc(36 * var(--u)) calc(40 * var(--u)) calc(60 * var(--u));
+  box-sizing: border-box;
+  color: var(--ref-text, #935A5A);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(28 * var(--u));
+}
+.lits-play__head {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: calc(24 * var(--u));
+}
+.lits-play__head .mbtn { width: calc(100 * var(--u)); height: calc(100 * var(--u)); }
+.lits-play__title { display: flex; flex-direction: column; line-height: 1.15; }
+.lits-play__title b { font-family: var(--font-display); font-size: calc(50 * var(--u)); }
+.lits-play__title span { font-size: calc(28 * var(--u)); font-weight: 700; opacity: 0.8; }
+.lits-play__clock {
+  font-family: var(--font-display);
+  font-size: calc(44 * var(--u));
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: #ffffff;
+  border-radius: 999px;
+  padding: calc(10 * var(--u)) calc(30 * var(--u));
+  box-shadow: 0 calc(4 * var(--u)) 0 rgba(147, 90, 90, 0.14);
+}
+
+.lits-play__status {
+  min-height: calc(80 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6 * var(--u));
+  text-align: center;
+  font-size: calc(30 * var(--u));
+  font-weight: 800;
+}
+.lits-play__bad { color: #d4493a; }
+.lits-play__ok { color: #12A582; }
+
+/* ------------------------------------------------------------------ the board */
+.lits-board {
+  --cell: calc(1000 * var(--u) / var(--n));
+  display: grid;
+  grid-template-columns: repeat(var(--n), var(--cell));
+  grid-auto-rows: var(--cell);
+  border: calc(7 * var(--u)) solid #4b3a3a;
+  border-radius: calc(18 * var(--u));
+  overflow: hidden;
+  background: #fffaf6;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 calc(8 * var(--u)) 0 rgba(147, 90, 90, 0.18);
+}
+.lits-cell {
+  position: relative;
+  box-sizing: border-box;
+  border: calc(1.5 * var(--u)) solid rgba(75, 58, 58, 0.16);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background-color 90ms ease;
+}
+.lits-cell--t { border-top: calc(5 * var(--u)) solid #4b3a3a; }
+.lits-cell--r { border-right: calc(5 * var(--u)) solid #4b3a3a; }
+.lits-cell--b { border-bottom: calc(5 * var(--u)) solid #4b3a3a; }
+.lits-cell--l { border-left: calc(5 * var(--u)) solid #4b3a3a; }
+
+/* shaded: a lily-pad green; a finished piece takes its shape's colour */
+.lits-cell--on { background: #3f9f6e; }
+.lits-cell--L { background: #2f8f8a; }
+.lits-cell--I { background: #4c7fc4; }
+.lits-cell--T { background: #9a63b8; }
+.lits-cell--S { background: #d9894a; }
+.lits-cell--dot::after {
+  content: '';
+  width: 22%;
+  height: 22%;
+  border-radius: 50%;
+  background: rgba(75, 58, 58, 0.45);
+}
+.lits-cell--bad.lits-cell--on { background: #d4493a; }
+.lits-cell--bad:not(.lits-cell--on) { background: rgba(212, 73, 58, 0.18); }
+.lits-cell__tag {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: calc(var(--cell) * 0.34);
+  color: rgba(255, 255, 255, 0.78);
+  pointer-events: none;
+}
+.lits-board--won .lits-cell { cursor: default; }
+
+.lits-play__tools { display: flex; gap: calc(24 * var(--u)); }
+.lits-play__tools .btn {
+  font-size: calc(32 * var(--u));
+  padding: calc(20 * var(--u)) calc(56 * var(--u));
+}
+.lits-play__tools .btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+
+.lits-play__rules {
+  width: 100%;
+  background: #ffffff;
+  border-radius: calc(28 * var(--u));
+  padding: calc(20 * var(--u)) calc(28 * var(--u));
+  box-sizing: border-box;
+  font-size: calc(28 * var(--u));
+  box-shadow: 0 calc(5 * var(--u)) 0 rgba(147, 90, 90, 0.14);
+}
+.lits-play__rules summary { font-weight: 800; cursor: pointer; }
+
+/* ------------------------------------------------------------- the win card */
+.lits-win {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(60, 40, 40, 0.35);
+  z-index: 20;
+  animation: lits-fade 200ms ease;
+}
+.lits-win__card {
+  width: min(86vw, 360px);
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 24px 22px 20px;
+  text-align: center;
+  color: var(--ref-text, #935A5A);
+  box-shadow: 0 8px 0 rgba(147, 90, 90, 0.2);
+}
+.lits-win__card h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 30px; color: #12A582; }
+.lits-win__card p { margin: 0 0 16px; font-weight: 700; }
+.lits-win__row { display: flex; gap: 10px; }
+.lits-win__row .btn { flex: 1 1 0; }
+@keyframes lits-fade { from { opacity: 0; } }

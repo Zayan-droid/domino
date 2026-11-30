@@ -1,0 +1,58 @@
+[
+  {
+    "name": "roller-coaster",
+    "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a20d89-43f6-7973-a7fc-1f0f08a85b14\\exec-c84291b6-32a8-41ac-8e19-8f8e3c630459.png",
+    "output": "src/assets/backdrops/mosskip/roller-coaster.webp",
+    "tool": "Built-in imagegen",
+    "prompt": "Replace every frog in roller-coaster scene with reference-matched plush Mosskips; preserve costumes, composition, setting, lighting and soft 3D style."
+  },
+  {
+    "name": "circus-cannon",
+    "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a20d89-43f6-7973-a7fc-1f0f08a85b14\\exec-f58ae34a-c06a-47bb-bc69-4696327db77b.png",
+    "output": "src/assets/backdrops/mosskip/circus-cannon.webp",
+    "tool": "Built-in imagegen",
+    "prompt": "Use case: precise-object-edit. Edit image 1 (circus-cannon), a portrait mobile game backdrop. Replace EVERY frog with a Mosskip matching reference image 2: fuzzy plush round pear-shaped body, enormous brown eyes, cream belly, pink cheeks, tiny arms, leaf-shaped feet, big lime leaf sprout atop head, yellow crescent cheek mark. Use varied teal, coral, blue or lilac fur on the friends, with at least one teal hero. Retain original number of characters, activity, joyful poses and clothing/accessories adapted to these short round bodies. Preserve original environment, props, composition, portrait 1:2 aspect ratio, saturated candy colors, soft polished 3D paint-over style and lighting. Leaf sprouts must remain visible even with headwear. No smooth frog heads, no long frog legs, no frogs, no text or UI. Save output locally for project use."
+  },
+  {
+    "name": "desert-land-yacht",
+    "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a20d89-43f6-7973-a7fc-1f0f08a85b14\\exec-107d946c-8961-4c6e-9e7e-95e7ceb7f26f.png",
+    "output": "src/assets/backdrops/mosskip/desert-land-yacht.webp",
+    "tool": "Built-in imagegen",
+    "prompt": "Use case: precise-object-edit. Edit image 1 (desert-land-yacht), a portrait mobile game backdrop. Replace EVERY frog with a Mosskip matching reference image 2: fuzzy plush round pear-shaped body, enormous brown eyes, cream belly, pink cheeks, tiny arms, leaf-shaped feet, big lime leaf sprout atop head, yellow crescent cheek mark. Use varied teal, coral, blue or lilac fur on the friends, with at least one teal hero. Retain original number of characters, activity, joyful poses and clothing/accessories adapted to these short round bodies. Preserve original environment, props, composition, portrait 1:2 aspect ratio, saturated candy colors, soft polished 3D paint-over style and lighting. Leaf sprouts must remain visible even with headwear. No smooth frog heads, no long frog legs, no frogs, no text or UI. Save output locally for project use."
+  },
+  {
+    "name": "clocktower-bell",
+    "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a20d89-43f6-7973-a7fc-1f0f08a85b14\\exec-8c7c3bd4-cd7b-405a-9146-daff43ef60c5.png",
+    "output": "src/assets/backdrops/mosskip/clocktower-bell.webp",
+    "tool": "Built-in imagegen",
+    "prompt": "Use case: precise-object-edit. Edit image 1 (clocktower-bell), a portrait mobile game backdrop. Replace EVERY frog with a Mosskip matching reference image 2: fuzzy plush round pear-shaped body, enormous brown eyes, cream belly, pink cheeks, tiny arms, leaf-shaped feet, big lime leaf sprout atop head, yellow crescent cheek mark. Use varied teal, coral, blue or lilac fur on the friends, with at least one teal hero. Retain original number of characters, activity, joyful poses and clothing/accessories adapted to these short round bodies. Preserve original environment, props, composition, portrait 1:2 aspect ratio, saturated candy colors, soft polished 3D paint-over style and lighting. Leaf sprouts must remain visible even with headwear. No smooth frog heads, no long frog legs, no frogs, no text or UI. Save output locally for project use."
+  },
+  {
+    "name": "giant-bubble-workshop",
+    "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a20d89-43f6-7973-a7fc-1f0f08a85b14\\exec-a2a89960-58b6-4136-93a6-a4d84048c843.png",
+    "output": "src/assets/backdrops/mosskip/giant-bubble-workshop.webp",
+    "tool": "Built-in imagegen",
+    "prompt": "Use case: precise-object-edit. Edit image 1 (giant-bubble-workshop), a portrait mobile game backdrop. Replace EVERY frog with a Mosskip matching reference image 2: fuzzy plush round pear-shaped body, enormous brown eyes, cream belly, pink cheeks, tiny arms, leaf-shaped feet, big lime leaf sprout atop head, yellow crescent cheek mark. Use varied teal, coral, blue or lilac fur on the friends, with at least one teal hero. Retain original number of characters, activity, joyful poses and clothing/accessories adapted to these short round bodies. Preserve original environment, props, composition, portrait 1:2 aspect ratio, saturated candy colors, soft polished 3D paint-over style and lighting. Leaf sprouts must remain visible even with headwear. No smooth frog heads, no long frog legs, no frogs, no text or UI. Save output locally for project use."
+  },
+  {
+    "name": "pottery-wheel-mishap",
+    "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a20d89-43f6-7973-a7fc-1f0f08a85b14\\exec-5e1ad850-9382-4533-8983-e406d4ef5d71.png",
+    "output": "src/assets/backdrops/mosskip/pottery-wheel-mishap.webp",
+    "tool": "Built-in imagegen",
+    "prompt": "Use case: precise-object-edit. Edit image 1 (pottery-wheel-mishap), a portrait mobile game backdrop. Replace EVERY frog with a Mosskip matching reference image 2: fuzzy plush round pear-shaped body, enormous brown eyes, cream belly, pink cheeks, tiny arms, leaf-shaped feet, big lime leaf sprout atop head, yellow crescent cheek mark. Use varied teal, coral, blue or lilac fur on the friends, with at least one teal hero. Retain original number of characters, activity, joyful poses and clothing/accessories adapted to these short round bodies. Preserve original environment, props, composition, portrait 1:2 aspect ratio, saturated candy colors, soft polished 3D paint-over style and lighting. Leaf sprouts must remain visible even with headwear. No smooth frog heads, no long frog legs, no frogs, no text or UI. Save output locally for project use."
+  },
+  {
+    "name": "pancake-flipping-machine",
+    "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a20d89-43f6-7973-a7fc-1f0f08a85b14\\exec-b9497b30-c334-456c-ad8b-e775fcb0ca53.png",
+    "output": "src/assets/backdrops/mosskip/pancake-flipping-machine.webp",
+    "tool": "Built-in imagegen",
+    "prompt": "Use case: precise-object-edit. Edit image 1 (pancake-flipping-machine), a portrait mobile game backdrop. Replace EVERY frog with a Mosskip matching reference image 2: fuzzy plush round pear-shaped body, enormous brown eyes, cream belly, pink cheeks, tiny arms, leaf-shaped feet, big lime leaf sprout atop head, yellow crescent cheek mark. Use varied teal, coral, blue or lilac fur on the friends, with at least one teal hero. Retain original number of characters, activity, joyful poses and clothing/accessories adapted to these short round bodies. Preserve original environment, props, composition, portrait 1:2 aspect ratio, saturated candy colors, soft polished 3D paint-over style and lighting. Leaf sprouts must remain visible even with headwear. No smooth frog heads, no long frog legs, no frogs, no text or UI. Save output locally for project use."
+  },
+  {
+    "name": "ice-curling-prank",
+    "source": "C:\\Users\\zayan\\.codex\\generated_images\\01a20d89-43f6-7973-a7fc-1f0f08a85b14\\exec-6139ec9c-292f-4ba1-9a61-53038f020f1c.png",
+    "output": "src/assets/backdrops/mosskip/ice-curling-prank.webp",
+    "tool": "Built-in imagegen",
+    "prompt": "Use case: precise-object-edit. Edit image 1 (ice-curling-prank), a portrait mobile game backdrop. Replace EVERY frog with a Mosskip matching reference image 2: fuzzy plush round pear-shaped body, enormous brown eyes, cream belly, pink cheeks, tiny arms, leaf-shaped feet, big lime leaf sprout atop head, yellow crescent cheek mark. Use varied teal, coral, blue or lilac fur on the friends, with at least one teal hero. Retain original number of characters, activity, joyful poses and clothing/accessories adapted to these short round bodies. Preserve original environment, props, composition, portrait 1:2 aspect ratio, saturated candy colors, soft polished 3D paint-over style and lighting. Leaf sprouts must remain visible even with headwear. No smooth frog heads, no long frog legs, no frogs, no text or UI. Save output locally for project use."
+  }
+]

@@ -1,0 +1,388 @@
+import { useMemo, useRef, useState } from 'react';
+import { EMPTY, MARK, FILL, key, regionMap, cellBorders, isAnchor } from './engine.js';
+import { regionTints } from './tints.js';
+import { Lilypad, Frog, FrogDrummer, Bloom, XMark, Dragonfly, FrogShield } from './art.jsx';
+
+/**
+ * The pond grid. Used by both the game and the tutorial, so every visual
+ * affordance is driven by props rather than by internal state.
+ */
+export default function Board({
+  level,
+  board,
+  report,
+  input = null,    // createBoardInput() — taps, double taps and drags go to it
+  spotlight = [],
+  celebrate = [], // cells to flash when a patch locks in
+  ripple = null,
+  interactive = true,
+  tappable = null, // null = every unlocked cell; otherwise a whitelist
+  overlay = null,  // rendered inside the grid area, for the tutorial hand
+  drumming = false, // the pond is solved — the frog celebrates on its own pad
+  frogMood = 'idle', // the resting frog's expression (reacts to play)
+  shielded = false, // a Second Chance is armed — the frog holds its shield up
+  pulse = null,    // { cells: [{r,c,delay}], nonce } — the "it connects" ripple
+  wrong = null,    // Set of keys where a wrong pad was rejected — drawn as a red ✕
+  bloom = null,    // bloomState() — one bud per lily, open once the route the
+                   // player has built reaches it (see lilies.js)
+  wilting = null,  // Set of bloom tips that JUST closed — the open flower is held
+                   // one beat longer so the close is visible
+  courier = null,  // Reveal a Hop's dragonfly in mid-delivery:
+                   // { at: [row, col], turn, leg, gone, drops: [[r,c]…], nonce }
+                   // `at` may sit outside the grid — that is how it flies in from
+                   // off the pond and away again
+}) {
+  const rmap = useMemo(() => regionMap(level), [level]);
+  // Which colour each patch gets. Not the patch index any more — see tints.js:
+  // array order has nothing to do with which patches touch, so it could sit two
+  // near-identical tints side by side and erase the boundary between them.
+  const tints = useMemo(() => regionTints(level), [level]);
+  const spots = useMemo(() => new Set(spotlight.map(([r, c]) => key(r, c))), [spotlight]);
+  /* The pre-pad (ladder.js): a hop the pond hands over, on the patch the easy
+     techniques cannot settle. It is marked so it can be animated in — the
+     player should see a pad ARRIVE rather than wonder why one is already there. */
+  const prePads = useMemo(
+    () => new Set((level.prePad ?? []).map(([r, c]) => key(r, c))),
+    [level.prePad],
+  );
+  const celebs = useMemo(() => new Set(celebrate.map(([r, c]) => key(r, c))), [celebrate]);
+  const allow = useMemo(
+    () => (tappable ? new Set(tappable.map(([r, c]) => key(r, c))) : null),
+    [tappable],
+  );
+
+  /* A shaped variety pond carries its silhouette as one character per cell
+     (bank entry "sm"). The figure cannot be read from the patch borders — the
+     patches either side of it are too close in size, and making them differ
+     enough to see costs most of the puzzle — so the pond shades the WATER
+     instead: cells inside the figure sit a shade deeper than the rest. The
+     shading is decoration and nothing else; no rule reads it. */
+  const inShape = useMemo(() => {
+    if (!level.shapeMask) return null;
+    const set = new Set();
+    [...level.shapeMask].forEach((ch, i) => { if (ch === '1') set.add(key((i / level.n) | 0, i % level.n)); });
+    return set;
+  }, [level.shapeMask, level.n]);
+
+  /* ----------------------------------------------------------- the finger
+     One pointer owns the board at a time (Meowdoku's single-finger lock). The
+     board captures it, so a drag keeps arriving here wherever it wanders, and the
+     cell under it is worked out from the board's own rectangle rather than from
+     which button happens to be under the finger. A press acts the moment it
+     lands when it is a second tap; anything else waits to see whether it becomes
+     a tap (released where it started) or a drag (left the cell). */
+  const gridRef = useRef(null);
+  const gesture = useRef(null);   // { id, r, c, t, last, moved, consumed, shift }
+  const [pressed, setPressed] = useState(null);
+  // a cell no patch owns is dry ground (the lab's blanked patches): never usable
+  const usable = (r, c) => interactive && rmap.has(key(r, c)) && (!allow || allow.has(key(r, c)));
+
+  function cellAt(e) {
+    const el = gridRef.current;
+    if (!el) return null;
+    const box = el.getBoundingClientRect();
+    const x = (e.clientX - box.left) / box.width;
+    const y = (e.clientY - box.top) / box.height;
+    if (x < 0 || y < 0 || x >= 1 || y >= 1) return null;
+    return [Math.floor(y * level.n), Math.floor(x * level.n)];
+  }
+
+  function onPointerDown(e) {
+    if (!input || !interactive || gesture.current) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;   // right-click: see onContextMenu
+    const cell = cellAt(e);
+    if (!cell || !usable(cell[0], cell[1])) return;
+    e.preventDefault();
+    try { gridRef.current.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+    const [r, c] = cell;
+    const t = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const consumed = !e.shiftKey && input.press(r, c);
+    gesture.current = { id: e.pointerId, r, c, t, last: cell, moved: false, consumed, shift: e.shiftKey };
+    setPressed(key(r, c));
+  }
+
+  function onPointerMove(e) {
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId || g.consumed) return;
+    const cell = cellAt(e);
+    if (!cell) return;
+    const [r, c] = cell;
+    const [lr, lc] = g.last;
+    if (r === lr && c === lc) return;
+    if (!g.moved) {
+      g.moved = true;
+      setPressed(null);
+      input.strokeStart(g.r, g.c);
+    }
+    // a fast finger skips cells between two samples; paint them too
+    const dr = r - lr, dc = c - lc, steps = Math.max(Math.abs(dr), Math.abs(dc));
+    for (let i = 1; i < steps; i++) {
+      const mr = lr + Math.round((dr * i) / steps), mc = lc + Math.round((dc * i) / steps);
+      if (usable(mr, mc)) input.strokeCell(mr, mc, false);
+    }
+    if (usable(r, c)) input.strokeCell(r, c, true);
+    g.last = cell;
+  }
+
+  function onPointerUp(e) {
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
+    gesture.current = null;
+    setPressed(null);
+    if (g.consumed) return;
+    if (g.moved) { input.strokeEnd(); return; }
+    if (g.shift) input.alt(g.r, g.c);
+    else input.tap(g.r, g.c, g.t);
+  }
+
+  function onPointerCancel(e) {
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
+    gesture.current = null;
+    setPressed(null);
+    if (g.moved) input.strokeEnd();
+  }
+
+  // Right-click, and a long press where the browser reports one (Android): a ✕.
+  // A long press is still a press in progress, so it is marked consumed — the
+  // release that follows must not also drop a pad.
+  function onContextMenu(e) {
+    e.preventDefault();
+    if (!input || !interactive) return;
+    const g = gesture.current;
+    if (g && (g.moved || g.consumed)) return;
+    const cell = cellAt(e);
+    if (!cell || !usable(cell[0], cell[1])) return;
+    if (g) { g.consumed = true; setPressed(null); }
+    input.alt(cell[0], cell[1]);
+  }
+
+  const startKey = level.start ? key(level.start[0], level.start[1]) : null;
+  const goalKey = level.goal ? key(level.goal[0], level.goal[1]) : null;
+
+  // Every bloom rides its own pad at the same size and the same drawing — the
+  // goal's included. It used to get a bigger, glowing, double-petalled variant,
+  // which made one object read as two different things depending on which lily
+  // it sat on.
+  const bloomAt = useMemo(() => {
+    const m = new Map();
+    if (bloom) for (const b of bloom.blooms) m.set(b.tip, b);
+    return m;
+  }, [bloom]);
+
+  const rows = [];
+  for (let r = 0; r < level.n; r++) {
+    for (let c = 0; c < level.n; c++) {
+      const k = key(r, c);
+      const ri = rmap.get(k);
+      const state = board[r]?.[c] ?? EMPTY;
+      const locked = isAnchor(level, r, c);
+      const bd = cellBorders(level, rmap, r, c);
+      const sinking = report.errors.has(k);
+      const blocked = allow ? !allow.has(k) : false;
+      // Dry ground: a cell that belongs to no patch. No ladder pond has one — the
+      // lab (LabGame.jsx) blanks the patches a route never crosses.
+      const dry = ri === undefined;
+      const canTap = interactive && !locked && !blocked && !dry;
+
+      const cls = [
+        'cell',
+        dry ? 'cell--dry' : `tint-${tints[ri] ?? ri % 12}`,
+        // what the tile holds: an empty tile shows its family's embossed glyph,
+        // a pad or an ✕ covers it (toon.css)
+        state === FILL && 'cell--pad',
+        state === MARK && 'cell--mark',
+        bd.top && 'cell--t',
+        bd.bottom && 'cell--b',
+        bd.left && 'cell--l',
+        bd.right && 'cell--r',
+        sinking && 'cell--sinking',
+        locked && 'cell--locked',
+        // A cell outside the `tappable` whitelist is DIMMED, not just inert.
+        // The coach leans on this: when only the right cells are lit, a first
+        // move cannot be a wrong one, so nothing has to be punished.
+        //
+        // Only EMPTY water dims, though. A pad or an ✕ is something the player
+        // put there, and greying out their own last move reads as the game
+        // taking it back.
+        blocked && state === EMPTY && 'cell--dim',
+        spots.has(k) && 'cell--spot',
+        celebs.has(k) && 'cell--pop',
+        drumming && k === startKey && 'cell--drumming',
+        inShape && inShape.has(k) && 'cell--inshape',
+        // the pre-pad: the one hop the pond was opened with already down
+        prePads.has(k) && 'cell--prepad',
+        pressed === k && 'cell--press',
+      ].filter(Boolean).join(' ');
+
+      let inner = null;
+      if (state === FILL) {
+        if (k === startKey) {
+          inner = (
+            <>
+              <Lilypad className="cell__art cell__art--pad" />
+              {drumming
+                ? <FrogDrummer className="cell__art cell__art--drummer" />
+                : <Frog className="cell__art cell__art--rider" mood={frogMood} />}
+              {/* An armed Second Chance is the one power-up with no effect until
+                  something goes wrong, so it has to be visible on the pond while
+                  it waits — otherwise the player has spent one and has nothing
+                  to show for it. */}
+              {shielded && !drumming && (
+                <FrogShield className="cell__art cell__art--shield" />
+              )}
+            </>
+          );
+        } else if (bloomAt.has(k) || k === goalKey) {
+          const b = bloomAt.get(k);
+          const open = !b || b.open;
+          // A flower mid-wilt is already shut in the rules — it is only still
+          // DRAWN open so the closing can be watched. Keying on `draw` rather
+          // than `open` is what keeps it mounted through the animation; keying on
+          // `open` would swap in the bud on the same frame and there would be
+          // nothing left to wilt.
+          const wilt = !open && !!wilting && wilting.has(k);
+          const draw = open || wilt;
+          let anim = '';
+          if (wilt) anim = ' cell__art--wilting';
+          else if (draw && b) anim = ' cell__art--blooming';
+          else if (!draw) anim = ' cell__art--budding';
+          inner = (
+            <>
+              <Lilypad className="cell__art cell__art--pad" />
+              <Bloom
+                open={draw}
+                className={`cell__art cell__art--rider cell__art--bloom${anim}`}
+                key={draw ? 'open' : 'bud'}
+              />
+            </>
+          );
+        } else {
+          inner = <Lilypad className="cell__art cell__art--pad" />;
+        }
+      } else if (state === MARK) {
+        inner = <XMark className={`mark${wrong && wrong.has(k) ? ' mark--wrong' : ''}`} />;
+      }
+
+      rows.push(
+        <button
+          key={`${k}-${state}`}
+          className={cls}
+          // not `disabled`: a disabled button swallows the pointer in some
+          // browsers, and a drag has to be able to start on a locked pad
+          aria-disabled={!canTap}
+          tabIndex={canTap ? 0 : -1}
+          aria-label={describe(r, c, state, locked, dry)}
+          // Pointer taps are read off the grid (above). This is the keyboard's
+          // way in: Enter/Space fire a click with no pointer detail.
+          onClick={(e) => {
+            if (e.detail !== 0 || !canTap || !input) return;
+            if (e.shiftKey) input.alt(r, c); else input.tap(r, c);
+          }}
+        >
+          {inner}
+          {locked && state === FILL && k !== startKey && k !== goalKey && !bloomAt.has(k) && (
+            <span className="lock-dot" />
+          )}
+          {ripple && ripple.k === k && <span className="ripple" key={ripple.nonce} />}
+          {celebs.has(k) && (
+            <span className="cellspark" aria-hidden="true">
+              {[0, 1, 2, 3, 4, 5].map((s) => <i key={s} style={{ '--s': s }} />)}
+            </span>
+          )}
+        </button>,
+      );
+    }
+  }
+
+  return (
+    <div className="pond" style={{ '--bn': level.n }}>
+      <div
+        ref={gridRef}
+        className="board"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        onContextMenu={onContextMenu}
+        style={{
+          gridTemplateColumns: `repeat(${level.n}, 1fr)`,
+          gridTemplateRows: `repeat(${level.n}, 1fr)`,
+          // The channel between tiles, thinner on bigger ponds. A flat 3px was
+          // 7.7% of a 5x5 cell but 12.2% of an 8x8 one, so the densest boards —
+          // the ones that most need to read as whole patches — were drawn the
+          // most fragmented. Scaling it keeps that share near-constant.
+          '--cellgap': `${Math.max(2, Math.min(3, 15 / level.n)).toFixed(2)}px`,
+        }}
+        role="grid"
+        aria-label={`Pond grid, ${level.n} by ${level.n}`}
+      >
+        {rows}
+
+        {/* the "it connects!" pulse — a ring of light travelling out along the
+           newly-joined trail, one ring per filled cell, delayed by its distance
+           from the pad just placed */}
+        {pulse && pulse.cells.map(({ r, c, delay }) => (
+          <span
+            key={`${pulse.nonce}-${r}-${c}`}
+            className="connectpulse"
+            style={{
+              left: `${((c + 0.5) / level.n) * 100}%`,
+              top: `${((r + 0.5) / level.n) * 100}%`,
+              width: `${100 / level.n}%`,
+              height: `${100 / level.n}%`,
+              animationDelay: `${delay}ms`,
+            }}
+            aria-hidden="true"
+          />
+        ))}
+        {/* Reveal a Hop: the dragonfly, and a ring of light where each pad it
+            carried touches down. The pads themselves are ordinary board state by
+            the time these draw — the ring only marks the moment of delivery. */}
+        {courier && courier.drops.map(([r, c], i) => (
+          <span
+            key={`${courier.nonce}-drop-${i}`}
+            className="dflydrop"
+            style={{
+              left: `${(c / level.n) * 100}%`,
+              top: `${(r / level.n) * 100}%`,
+              width: `${100 / level.n}%`,
+              height: `${100 / level.n}%`,
+            }}
+            aria-hidden="true"
+          />
+        ))}
+        {courier && (
+          <div
+            className={`dflyfly${courier.gone ? ' dflyfly--gone' : ''}`}
+            style={{
+              left: `${(courier.at[1] / level.n) * 100}%`,
+              top: `${(courier.at[0] / level.n) * 100}%`,
+              width: `${100 / level.n}%`,
+              height: `${100 / level.n}%`,
+              '--dfly-turn': `${courier.turn}deg`,
+              '--dfly-leg': `${courier.leg}ms`,
+            }}
+            aria-hidden="true"
+          >
+            <div className="dflyfly__turn">
+              <div className="dflyfly__bob">
+                <Dragonfly className="dflyfly__art" flying halo />
+              </div>
+            </div>
+          </div>
+        )}
+        {overlay}
+      </div>
+    </div>
+  );
+}
+
+function describe(r, c, state, locked, dry = false) {
+  const where = `row ${r + 1}, column ${c + 1}`;
+  if (dry) return `${where}, dry ground`;
+  if (locked) return `${where}, pad already placed`;
+  if (state === FILL) return `${where}, lilypad`;
+  if (state === MARK) return `${where}, marked as water`;
+  return `${where}, empty`;
+}

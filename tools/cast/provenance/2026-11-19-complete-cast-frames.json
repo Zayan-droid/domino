@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-19",
+  "tool": "built-in image_gen",
+  "cast": [
+    [
+      "coral",
+      "rosa",
+      "v1"
+    ],
+    [
+      "violet",
+      "goldie",
+      "v1"
+    ],
+    [
+      "midnight",
+      "spike",
+      "v2"
+    ],
+    [
+      "prism",
+      "nova",
+      "v2"
+    ]
+  ],
+  "shared": "Use case: stylized-concept. Create a production animation source image of the EXACT frog from the reference. Preserve its identity, skin colours, markings, head/body proportions, every accessory and outfit, glossy detailed 3D game mascot rendering and top-left studio lighting. Eyes and mouth stay uncovered, glasses stay on top of head. No text, labels, outlines, watermarks or ground shadows. No added objects except the specified drum. ",
+  "prompts": {
+    "faces": "Head-only expression sheet, cut just below chin, no torso, arms or hands; retain all head accessories and any neckwear visible at crop. Exactly SIX evenly spaced same-sized heads in a precise THREE columns by TWO rows grid on pure white, landscape 3:2. Each head and head accessory fully inside its cell, identical position and scale. Top row left to right: (1) idle friendly closed-mouth smile, eyes open looking forward; (2) blink identical to idle except eyes fully closed, skin-coloured lids over eye domes; (3) look same closed-mouth smile with both pupils looking up and to viewer's right. Bottom row left to right: (4) happy big open grin and pink tongue with open sparkling eyes; (5) cheer eyes squeezed shut into happy arcs, mouth wide open beaming; (6) worried raised brows, small pupils and small round oh mouth. Same skin colour and markings in all six.",
+    "leap": "Square full-body image on a perfectly uniform flat sky-blue background (#69BFF0). Frog leaping joyfully straight up midair seen from front, eyes wide open, mouth wide open happy shout with tongue. Both arms out wide to sides, hands lower than top of eyes, knees tucked under body and feet dangling below. Entire frog and accessories within frame with clear margins. Keep head upright and character centred.",
+    "cheer": "Square full-body image on a perfectly uniform flat sky-blue background (#69BFF0). Frog just landed standing upright on both feet seen from front, celebrating. Eyes squeezed fully shut in happy arcs, mouth wide open beaming with pink tongue, both arms raised out wide in victory, hands below top of eyes. Entire frog and accessories within frame with clear margins. Head upright, centred.",
+    "drum-a": "Square image on a perfectly uniform flat sky-blue background (#69BFF0). Frog sitting behind a wide round hand drum facing front. Drum occupies bottom of image, about two thirds of canvas width, cream drumskin, broad shiny gold rim and round gold studs, warm brown wooden body. Only head, shoulders and chest above drum, no visible feet. Eyes squeezed fully shut in joyful arcs, mouth open singing and tongue visible. Frog's LEFT hand (viewer RIGHT) lies flat on drumskin; frog's RIGHT hand (viewer LEFT) raised beside head but below top of eyes. All accessories retained, including gloves or mittens where present. Keep entire head accessories and drum inside frame with margin."
+  },
+  "drumB": "Exactly same as drum-a reference, swap hands only: viewer left hand down on drum, viewer right raised beside head below eyes. Preserve everything else."
+}

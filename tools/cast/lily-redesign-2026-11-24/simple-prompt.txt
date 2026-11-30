@@ -1,0 +1,6 @@
+Generated using the built-in image_gen tool. Style reference: Mosskip idle.
+
+Create a replacement lily pad sprite for a cozy mobile cartoon puzzle game. Style reference image is Mosskip, the game's character: match its simple appealing animated Pixar-like shape language and gentle colors. Single leaf, top down almost circular disk with one SMALL rounded V notch at 12 o'clock, notch only 22% of radius deep. Extremely simple smooth toy-like design: broad uninterrupted soft grass-green surface, rounded clean circular perimeter, subtle thickness and slightly darker green underside along bottom, one broad soft pale mint highlight at upper left, ONLY THREE short faint curved vein grooves near center. Soft matte clay / animated film prop shading. Green should be gentle fresh medium green, not neon yellow, not dark forest green. No scalloping, no ruffles, no raised ridges, no realistic leaf texture, no branching veins, no radial starburst, no dramatic lighting, no shiny wet gloss. Think a simple friendly green lily-pad cushion, instantly readable at 32 pixels, with understated dimensionality. No face, frog, flower, water, text, props, or cast shadow. Genuine transparent background; centered with 8% empty padding. Square canvas. This must feel like a simple clean cartoon game icon, not a realistic botanical render.
+
+Refinement:
+undefined

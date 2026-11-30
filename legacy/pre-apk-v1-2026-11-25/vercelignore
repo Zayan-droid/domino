@@ -1,0 +1,7 @@
+node_modules
+dist
+legacy
+tools
+image.png
+*.md
+android

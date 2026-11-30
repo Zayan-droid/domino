@@ -1,0 +1,109 @@
+/* The money side's screens (MONETISATION_PLAN.md): the interstitial curtain,
+   the no-ads paywall, Home's gift sheet, the win card's ad offers and the
+   tester sheet's ad switches. They wear the same violet dialog as every other
+   sheet (pond-ui.css); only what is new is styled here. Loaded last (main.jsx).
+   No infinite loops, no backdrop-filter (PERFORMANCE.md). */
+
+/* an interstitial opening as a pond starts: the board stays out of sight */
+.adcurtain {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: var(--pip);
+}
+
+/* ---------------------------------------------------------------- paywall */
+.paywall .sheet__inner { max-width: 360px; }
+.paywall__perks {
+  list-style: none;
+  margin: 4px 0 16px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+.paywall__perks li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffe9a0;
+}
+.paywall__perks .line__icon { flex: 0 0 auto; width: 26px; height: 26px; }
+.paywall__plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.paywall__plan {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 16px 4px 10px;
+  border: 2px solid #c7a6ff;
+  border-radius: 18px;
+  background: #a77af3;
+  color: #2c1858;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #4f258f;
+}
+.paywall__plan--on {
+  background: #ffcc36;
+  border-color: #ffe57a;
+  box-shadow: 0 3px 0 #bb7d1d;
+}
+.paywall__label { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.paywall__price { font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.paywall__per { font-size: 11px; font-weight: 700; opacity: 0.8; }
+.paywall__save {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ff647a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  box-shadow: 0 2px 0 #b13a4d;
+}
+.paywall__buy { width: 100%; }
+.sheet__inner p.paywall__thanks,
+.sheet__inner p.paywall__terms,
+.sheet__inner p.paywall__test,
+.sheet__inner p.paywall__status,
+.sheet__inner p.paywall__note {
+  margin: 10px 0 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.sheet__inner p.paywall__status,
+.sheet__inner p.paywall__thanks { font-size: 14px; }
+.giftsheet .sheet__inner p { text-transform: none; letter-spacing: 0; font-size: 15px; }
+.sheet__inner p.paywall__note { color: #fff; font-weight: 800; }
+.sheet__inner p.paywall__test { color: #ffd85a; font-weight: 800; }
+
+/* ------------------------------------------------------ Home's gift sheet */
+.giftsheet__art { display: block; width: 84px; height: 84px; margin: 0 auto 8px; }
+.home__noads { width: 100%; margin-top: 14px; }
+
+/* ------------------------------------------------- the win card's ad offers
+   (the Day 7 ×2 and the streak repair moved to the streak page, streak.css) */
+.winover__chest { margin: 12px 0 0; }
+.winover__chest .reward-btn { margin: 0; }
+.reward-btn:disabled { opacity: 0.6; cursor: default; }
+
+/* ------------------------------------------- tester sheet: ads and store */
+.testerads { margin: 6px 0 10px; text-align: left; }
+.testerads__row { display: flex; gap: 8px; margin: 6px 0; }
+.testerads__row .btn { flex: 1 1 0; min-width: 0; padding: 8px 4px; font-size: 13px; }
+.testerads__on { outline: 3px solid #ffcc36; }

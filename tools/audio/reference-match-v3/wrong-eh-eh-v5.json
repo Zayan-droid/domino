@@ -1,0 +1,10 @@
+{
+  "duration_seconds": 0.3,
+  "peak": 0.72,
+  "rms": 0.1966299374789291,
+  "syllables": 2,
+  "gap_ms": 45,
+  "pitch_hz": 305,
+  "applied_to_game": false,
+  "source": "original harmonic/formant synthesis"
+}

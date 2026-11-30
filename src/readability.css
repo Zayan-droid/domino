@@ -1,0 +1,109 @@
+/* Readability pass — loaded last (main.jsx), after the candy layer.
+   pond-ui.css repainted the old cream panels violet (--cream, --surface) but
+   left their text on the old dark inks, so dark violet ended up on violet.
+   Each rule below puts text back above 4.5:1 on the surface it really sits
+   on: cream on the violet cards, deep ink on the lavender and gold tiles.
+   Sizes go up a step; a thin dark shadow keeps light text crisp on violet. */
+:root {
+  --rd-on-violet: #fff3c4;      /* body text on the #7544db cards: 5.3:1 */
+  --rd-on-violet-hi: #ffe36b;   /* eyebrows and keywords on violet */
+  --rd-on-lilac: #24124f;       /* text on lavender / gold / cyan tiles */
+  --rd-lift: 0 1px 0 #3b1d80;
+}
+
+/* ---- New power-up card (and the refill card that shares its frame) */
+.putut__eyebrow {
+  font-size: 13px; letter-spacing: .16em;
+  color: var(--rd-on-violet-hi); text-shadow: var(--rd-lift);
+}
+.putut .putut__blurb {
+  font-size: 17px; font-weight: 700; line-height: 1.4;
+  color: var(--rd-on-violet); text-shadow: var(--rd-lift);
+}
+.putut .putut__hint {
+  font-size: 15px; font-weight: 700; line-height: 1.4;
+  color: var(--rd-on-violet); opacity: .9;
+}
+.refillsheet .sheet__inner p { font-size: 15px; font-weight: 700; color: var(--rd-on-violet); }
+.refillsheet__short { color: var(--rd-on-violet-hi); }
+
+/* ---- Tutorial right / wrong pictures: green and red words were on violet */
+.minipond__label {
+  display: inline-block; margin-top: 10px; padding: 3px 14px;
+  border-radius: 999px; font-size: 16px; font-weight: 900; letter-spacing: .02em;
+  color: #fff; text-shadow: 0 1px 0 #00000040;
+}
+.minipond--good .minipond__label { color: #fff; background: #16773a; box-shadow: 0 2px 0 #0d4f27; }
+.minipond--bad .minipond__label { color: #fff; background: #c8322a; box-shadow: 0 2px 0 #84201b; }
+.tut2__recap .minipond__label { font-size: 13px; padding: 2px 10px; }
+.tut2__pip { color: var(--rd-on-lilac); background: #ffffffd9; }
+.tut2__pip--now { color: var(--rd-on-lilac); }
+.tut2__pip--done { color: #fff; background: #1d8a46; }
+
+/* ---- Coach bubble (white): the gold "hint" keyword and the Skip link */
+.cbub--hint .cbub__bubble b { color: #9a4f00; }
+.cbub__skip { font-size: 14px; opacity: 1; color: #5a3b00; }
+
+/* ---- Rule chips over the board: shorter labels, so they can be bigger
+   (the game-screen size is the last rule in this file, in --u units) */
+.rulechip { font-size: 13.5px; color: var(--rd-on-lilac); }
+@media (max-width: 350px) { .rulechip { font-size: 12px; } }
+
+/* ---- Power-up counts: dark brown on red */
+.mtool__badge, .app--game .mtool__badge {
+  color: #fff; background: #d42640;
+  text-shadow: 0 1px 0 #7a0f1f;
+}
+.app--game .mtool__badge {
+  height: calc(62 * var(--u)); min-width: calc(78 * var(--u));
+  font-size: calc(46 * var(--u)); font-weight: 900;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* ---- League table: an old zebra rule made odd rows see-through, so their
+   dark names sat on the dark card. Every row is a solid tile again. */
+.panelcard .league__row:nth-child(odd) { background: #a97df3; }
+.panelcard .league__row:nth-child(-n+3) { background: #ffca55; }
+.panelcard .league__row--you { background: #4ddbe9; }
+.league__row { font-size: 16px; }
+.panelcard .league__row, .league__rank, .league__name, .league__score { color: var(--rd-on-lilac); }
+.league__rank { opacity: 1; font-weight: 700; }
+.league__note { font-size: 14px; opacity: 1; color: var(--rd-on-violet); }
+.league__stars { opacity: 1; }
+
+/* ---- Stats: locked achievements were 10.5px at half opacity. The tile stays
+   quiet (grey icon, dashed edge) but the name is solid. */
+.ach__name { font-size: 12.5px; font-weight: 800; color: var(--rd-on-lilac); }
+.ach--locked { opacity: 1; background: #b598f2; border-style: dashed; border-color: #6d4bc4; }
+.arcrow__n { font-size: 13px; }
+
+/* ---- Small labels on the screen intros and settings */
+.screenintro__eyebrow, .wardrobe__eyebrow { font-size: 12px; }
+.screenintro p { font-size: 14px; }
+
+/* ---- Disabled buttons ("Equipped"): still clearly off, but legible */
+.btn:disabled, .btn--primary:disabled, .btn--buy:disabled { opacity: 1; --label: #24284f; }
+
+/* ---- Streak pop-up days and note */
+.streakpop .sday__label, .streakpop .sday--done .sday__label { font-size: 11px; color: var(--rd-on-lilac); }
+.streakpop .sday--today .sday__label { color: #5a3300; }
+.streakpop__note { font-size: 13px; }
+
+/* ---- Out-of-lives / reward strip on the win and fail cards */
+.wincard__inner .wincard__reward, .wincard__inner .wincard__reward b { color: var(--rd-on-lilac); font-size: 15px; }
+
+/* ---- Ad placeholder: the countdown and close sat on the violet card */
+.admodal__count, .admodal__count--ready { font-size: 14px; color: var(--rd-on-violet); }
+.admodal__x { color: var(--rd-on-lilac); }
+.admodal__promo span { font-size: 14px; }
+
+/* ---- Achievement toast (white) and update toast */
+.achtoast__eyebrow { font-size: 11px; color: #2f6f12; }
+.achtoast__text b { font-size: 15px; }
+.achtoast__text span { font-size: 13px; }
+.update-toast__text { font-size: 15px; color: var(--rd-on-lilac); }
+.update-toast__x { color: var(--rd-on-lilac); }
+.app--game .mrules .rulechip { font-size: calc(40 * var(--u)); font-weight: 800; line-height: 1.1; }
+
+/* ---- Welcome play button: the chevron at the same weight as the label */
+.welcome__arrow { font-size: 58px; line-height: .7; font-weight: 900; color: #2f5d0c; }

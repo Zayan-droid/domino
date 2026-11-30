@@ -1,0 +1,494 @@
+<title>Pond Width Player</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a playback deck — the pond on the left, the solver's running commentary
+   and the L counters on the right, transport controls along the bottom. */
+:root {
+  --bg: #EEF4F2;          /* pale pond-bank */
+  --surface: #FFFFFF;
+  --ink: #17302B;         /* deep reed green, for text */
+  --muted: #5B726C;
+  --line: #D4E1DD;
+  --accent: #E8A317;      /* the supposition: amber */
+  --accent-ink: #7A5200;
+  --pad: #5DB54A;
+  --pad-dark: #2F7D2A;
+  --water: #1E4E66;
+  --break: #D93A3A;
+  --good: #2F7D2A;
+  --chip: #E3ECE9;
+  --display: "Fredoka", "Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --body: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1D1B; --surface: #172A27; --ink: #E3F0EC; --muted: #93ABA5; --line: #2A413C;
+    --accent: #F2B33A; --accent-ink: #FFD98A; --pad: #6CC458; --pad-dark: #3E9A38; --water: #0A2633;
+    --break: #FF6A5E; --good: #7FD36C; --chip: #20352F; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1D1B; --surface: #172A27; --ink: #E3F0EC; --muted: #93ABA5; --line: #2A413C;
+  --accent: #F2B33A; --accent-ink: #FFD98A; --pad: #6CC458; --pad-dark: #3E9A38; --water: #0A2633;
+  --break: #FF6A5E; --good: #7FD36C; --chip: #20352F; color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 28px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); margin: 4px 0 0; max-width: 62ch; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab { font: 700 13px var(--body); border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 14px; cursor: pointer; display: grid; text-align: left; }
+.tab small { font-weight: 600; color: var(--muted); font-size: 11px; }
+.tab[aria-selected="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.tab[aria-selected="true"] small { color: inherit; opacity: .8; }
+.tab:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.stage { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 820px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+
+.boardcard { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.board { --n: 6; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(var(--n), minmax(0, 1fr)); gap: 3px; width: min(100%, 540px); aspect-ratio: 1; margin: 0 auto; max-width: 100%; }
+.cell { position: relative; border-radius: 22%; background: var(--c); display: grid; place-items: center; overflow: visible; transition: filter .25s; min-width: 0; min-height: 0; aspect-ratio: 1; }
+.cell > i { display: block; }
+.cell .lbl { position: absolute; top: 3px; left: 5px; font: 800 9px var(--mono); color: rgba(0,0,0,.45); }
+.cell.w { filter: saturate(.35) brightness(.72); }
+.cell.w::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(-35deg, color-mix(in srgb, var(--water) 55%, transparent) 0 3px, transparent 3px 8px); }
+.cell.tw::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(-35deg, color-mix(in srgb, var(--accent) 60%, transparent) 0 3px, transparent 3px 8px); }
+.disc { width: 74%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #A8EC8C, var(--pad) 55%, var(--pad-dark)); box-shadow: 0 2px 0 rgba(0,0,0,.18); position: relative; z-index: 1; }
+.disc.lock { box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 2px 0 rgba(0,0,0,.2); }
+.disc.ghost { background: transparent; border: 3px dashed var(--accent); box-shadow: none; }
+.frog { width: 82%; aspect-ratio: 1; border-radius: 50% 50% 46% 46%; background: radial-gradient(circle at 50% 70%, #CFF3B9 0 28%, #49A93C 29%); position: relative; z-index: 1; box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+.frog::before, .frog::after { content: ""; position: absolute; top: -6%; width: 34%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 55% 55%, #10241F 0 30%, #fff 32%); border: 2px solid #49A93C; }
+.frog::before { left: 4%; } .frog::after { right: 4%; }
+.flower { width: 78%; aspect-ratio: 1; border-radius: 50%; position: relative; z-index: 1; background: radial-gradient(circle, #FFD54A 0 22%, transparent 23%), conic-gradient(from 18deg, #FF7FB0 0 14%, #FFB3CF 14% 20%, #FF7FB0 20% 34%, #FFB3CF 34% 40%, #FF7FB0 40% 54%, #FFB3CF 54% 60%, #FF7FB0 60% 74%, #FFB3CF 74% 80%, #FF7FB0 80% 94%, #FFB3CF 94%); box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+.cell.new { box-shadow: 0 0 0 3px var(--ink); }
+.cell.sup { box-shadow: 0 0 0 4px var(--accent); z-index: 2; }
+.cell.sup .q { position: absolute; z-index: 3; font: 800 13px var(--mono); color: var(--accent-ink); background: var(--surface); border-radius: 6px; padding: 0 4px; bottom: -8px; }
+.cell.brk { box-shadow: 0 0 0 4px var(--break); z-index: 3; animation: shake .5s; }
+.cell.scan::before { content: ""; position: absolute; inset: 30%; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; animation: ping .9s ease-out forwards; animation-delay: var(--d); z-index: 2; }
+@keyframes ping { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
+@keyframes shake { 0%,100% { transform: none; } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+.trialtag { justify-self: center; font: 700 12px var(--body); color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 999px; padding: 3px 12px; visibility: hidden; }
+.trialtag.on { visibility: visible; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; color: var(--muted); font-size: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+
+.side { display: grid; gap: 12px; min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.rung { border-radius: 12px; background: var(--chip); padding: 8px 9px; display: grid; gap: 1px; transition: background .2s, color .2s; }
+.rung b { font: 700 13px var(--mono); }
+.rung span { font-size: 12px; font-weight: 800; }
+.rung small { font-size: 11px; color: var(--muted); line-height: 1.3; }
+.rung.on { background: var(--accent); color: #2A1C00; }
+.rung.on small { color: #4A3300; }
+.rung.miss { opacity: .45; }
+.phase { font: 800 11px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.say { font-size: 17px; line-height: 1.45; min-height: 7.5em; margin: 0; }
+.say em { font-style: normal; font-weight: 800; color: var(--accent-ink); }
+.say strong { color: var(--break); }
+.say .ok { color: var(--good); font-weight: 800; }
+.counters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 480px) { .counters { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ctr { border-radius: 12px; border: 1px solid var(--line); padding: 8px 10px; display: grid; gap: 0; }
+.ctr b { font: 700 22px var(--mono); font-variant-numeric: tabular-nums; }
+.ctr small { font-size: 11px; color: var(--muted); line-height: 1.25; }
+.ctr.L { border-color: var(--ink); }
+.ctr.bump { animation: bump .5s; }
+@keyframes bump { 40% { background: color-mix(in srgb, var(--accent) 35%, transparent); } }
+.log { display: flex; flex-wrap: wrap; gap: 5px; }
+.wv { font: 700 11px var(--mono); border-radius: 8px; padding: 3px 7px; background: var(--chip); }
+.wv.pad { background: color-mix(in srgb, var(--pad) 30%, var(--chip)); }
+.wv.hard { outline: 2px solid var(--accent); }
+.note { font-size: 12px; color: var(--muted); margin: 0; }
+
+.transport { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.transport button { font: 800 14px var(--body); border: 0; border-radius: 12px; padding: 9px 13px; background: var(--chip); color: var(--ink); cursor: pointer; min-width: 44px; }
+.transport button.play { background: var(--ink); color: var(--bg); min-width: 92px; }
+.transport select { font: 700 13px var(--body); border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 8px; }
+.scrub { flex: 1 1 260px; min-width: 0; display: grid; gap: 4px; }
+.scrub input { width: 100%; accent-color: var(--accent); }
+.ticks { position: relative; height: 10px; }
+.tick { position: absolute; top: 0; width: 2px; height: 10px; background: var(--muted); border-radius: 1px; }
+.tick.t3 { background: var(--accent); } .tick.t4, .tick.t5 { background: var(--break); }
+.pos { font: 600 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+/* width: the cells that could be settled right now */
+.opt { position: absolute; inset: 14%; border-radius: 50%; z-index: 4; display: grid; place-items: center; font: 800 12px var(--mono); animation: optin .45s ease-out both; animation-delay: var(--od, 0ms); }
+.opt.p { border: 3px solid #2F7D2A; background: #CFF1C4; color: #0F2E0C; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.opt.w { border: 3px solid #1E4E66; background: #CDE6F2; color: #06222F; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.opt.pick { box-shadow: 0 0 0 4px var(--accent); }
+@keyframes optin { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.wbig { display: flex; align-items: baseline; gap: 10px; }
+.wbig b { font: 700 54px var(--mono); line-height: 1; font-variant-numeric: tabular-nums; }
+.wbig span { color: var(--muted); font-size: 13px; }
+.counters.w4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 92px; padding: 6px 0 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.bar { flex: 1 0 12px; max-width: 34px; background: var(--chip); border-radius: 5px 5px 0 0; position: relative; display: flex; justify-content: center; }
+.bar i { position: absolute; top: -17px; font: 700 11px var(--mono); font-style: normal; color: var(--muted); }
+.bar.needle { background: var(--break); }
+.bar.now { outline: 2px solid var(--accent); outline-offset: 1px; }
+.bar.ok { background: color-mix(in srgb, var(--pad) 60%, var(--chip)); }
+.bars-empty { color: var(--muted); font-size: 12px; align-self: center; }
+.cls { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cls th { text-align: left; color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.cls td { padding: 4px 6px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.cls td.n { font-family: var(--mono); text-align: right; }
+.cls tr.here td { background: color-mix(in srgb, var(--accent) 20%, transparent); font-weight: 800; }
+.tablewrap { overflow-x: auto; }
+
+/* ONE SCREEN: everything visible at once on a laptop or desktop. The page is
+   exactly the window's height; the board takes whatever height is left and
+   stays square; the side column is tightened to fit beside it. */
+@media (min-width: 900px) {
+  html, body { height: 100%; overflow: hidden; }
+  body { box-sizing: border-box; padding-block: 10px; font-size: 14px; }
+  .wrap { height: 100%; max-width: 1480px; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; }
+  header { align-items: center; gap: 8px 16px; }
+  h1 { font-size: 24px; }
+  .sub { font-size: 13px; margin-top: 2px; }
+  .tab { padding: 5px 12px; font-size: 12px; }
+  .tab small { font-size: 10.5px; }
+  .stage { min-height: 0; height: 100%; grid-template-columns: minmax(0, 1.08fr) minmax(380px, 1fr); gap: 12px; align-items: stretch; }
+  .boardcard { min-height: 0; padding: 10px; gap: 6px; grid-template-rows: minmax(0, 1fr) auto auto; }
+  .boardwrap { min-height: 0; container-type: size; display: grid; place-items: center; }
+  .board { width: min(100cqw, 100cqh); max-width: none; }
+  .legend { font-size: 11px; gap: 3px 10px; }
+  .sw { width: 11px; height: 11px; }
+  .trialtag { font-size: 11px; padding: 2px 10px; }
+  .side { min-height: 0; gap: 8px; grid-template-rows: auto auto auto minmax(0, 1fr); }
+  .panel { padding: 9px 12px; gap: 6px; border-radius: 14px; }
+  .phase { font-size: 10.5px; }
+  .rung { padding: 5px 7px; border-radius: 9px; }
+  .rung b { font-size: 12px; } .rung span { font-size: 11px; } .rung small { font-size: 10px; }
+  .say { font-size: 14.5px; line-height: 1.4; min-height: 3.6em; }
+  .wbig b { font-size: 38px; }
+  .ctr { padding: 5px 8px; border-radius: 10px; }
+  .ctr b { font-size: 18px; } .ctr small { font-size: 10px; }
+  .bars { height: 58px; }
+  .note { font-size: 11px; }
+  .side > .panel:last-child { min-height: 0; overflow: auto; }
+  .cls { font-size: 12px; }
+  .cls th { padding: 3px 6px; font-size: 10px; } .cls td { padding: 2.5px 6px; }
+  .transport { padding: 6px 10px; gap: 8px; border-radius: 14px; }
+  .transport button { padding: 6px 10px; font-size: 13px; }
+  .transport button.play { min-width: 84px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Pond Width Player</h1>
+      <p class="sub">Every time the tracer gets stuck, count how many cells could be settled right then. That count is the stall's width; its average over the pond is W.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Pond" id="tabs"></div>
+  </header>
+
+  <div class="stage">
+    <section class="boardcard" aria-label="Pond">
+      <div class="boardwrap"><div class="board" id="board"></div></div>
+      <div class="trialtag" id="trialtag">Amber = inside a supposition (imagined, not real)</div>
+      <div class="legend">
+        <span><span class="sw" style="background:radial-gradient(circle,#A8EC8C,#5DB54A)"></span>pad found</span>
+        <span><span class="sw" style="background:repeating-linear-gradient(-35deg,#1E4E66 0 3px,#9BB 3px 8px)"></span>water found</span>
+        <span><span class="sw" style="border:2px dashed #E8A317"></span>imagined pad</span>
+        <span><span class="sw" style="background:repeating-linear-gradient(-35deg,#E8A317 0 3px,transparent 3px 8px);border:1px solid #E8A317"></span>imagined water</span>
+        <span><span class="sw" style="box-shadow:0 0 0 2px #D93A3A inset"></span>where it breaks</span>
+        <span><span class="sw" style="border-radius:50%;border:3px solid #2F7D2A;background:#A6D99A"></span>could be proven a pad now</span>
+        <span><span class="sw" style="border-radius:50%;border:3px solid #1E4E66;background:#A9CFE2"></span>could be proven water now</span>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="panel" aria-label="Techniques">
+        <div class="phase">Techniques, easiest first</div>
+        <div class="ladder" id="ladder">
+          <div class="rung" data-t="2"><b>T2</b><span>Pairs</span><small>suppose, allow 1 consequence, look</small></div>
+          <div class="rung" data-t="3"><b>T3</b><span>Short check</span><small>suppose, allow up to 3, look</small></div>
+          <div class="rung" data-t="4"><b>T4</b><span>Try it</span><small>suppose, follow the rules all the way</small></div>
+          <div class="rung" data-t="5"><b>T5</b><span>Try twice</span><small>a supposition inside a supposition</small></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-live="polite" aria-label="What the tracer is doing">
+        <div class="phase" id="phase">Ready</div>
+        <p class="say" id="say"></p>
+      </section>
+
+      <section class="panel" aria-label="Width so far">
+        <div class="phase">Width, counted so far</div>
+        <div class="wbig"><b id="w-now">–</b><span id="w-nowlbl">this stall's width</span></div>
+        <div class="counters w4">
+          <div class="ctr L" id="c-w"><b>–</b><small>W = average width so far</small></div>
+          <div class="ctr" id="c-needle"><b>0</b><small>needle stalls (width 1)</small></div>
+          <div class="ctr" id="c-stalls"><b>0</b><small>stalls (times stuck)</small></div>
+        </div>
+        <div class="phase">Width of every stall</div>
+        <div class="bars" id="bars" aria-label="Width of each stall"></div>
+        <p class="note" id="foot"></p>
+      </section>
+
+      <section class="panel" aria-label="W across the game">
+        <div class="phase">W across the game · 40 ponds per class</div>
+        <div class="tablewrap">
+          <table class="cls" id="cls">
+            <tr><th>Class</th><th>W</th><th>Needle stalls</th><th>No stall at all</th></tr>
+          </table>
+        </div>
+        <p class="note">Measured with the same tracer on today's banks. Bigger boards have more cells to choose from, so W grows with size.</p>
+      </section>
+    </div>
+  </div>
+
+  <div class="transport" role="group" aria-label="Playback">
+    <button id="first" aria-label="Back to the start">⏮</button>
+    <button id="prev" aria-label="One move back">◀</button>
+    <button id="play" class="play" aria-label="Play">▶ Play</button>
+    <button id="next" aria-label="One move forward">▶|</button>
+    <button id="nextstep" aria-label="Jump to the next stall">Next stall</button>
+    <label for="speed" class="pos">speed</label>
+    <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    <div class="scrub">
+      <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Timeline">
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+    </div>
+    <span class="pos" id="pos">0 / 0</span>
+  </div>
+</div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const PONDS = JSON.parse(document.getElementById('data').textContent);
+// W measured on today's banks (40 ponds per class, tools/depth/trace.mjs with options), 2026-11-12
+const CLASSES = [
+  { name: 'Ponds 9–20 · 6×6 R2', w: 6.9, needle: 5, none: 0 },
+  { name: 'Ponds 21–50 · 7×7 R3', w: 4.2, needle: 14, none: 0 },
+  { name: 'HARD 30–50 · 7×7 R4', w: 4.5, needle: 17, none: 0, match: 'HARD pond' },
+  { name: '51+ everyday · 8×8 R3', w: 6.2, needle: 12, none: 15 },
+  { name: '51+ everyday · 8×8 R4', w: 7.1, needle: 3, none: 12 },
+  { name: '51+ · 9×9 R4-H', w: 8.6, needle: 16, none: 0 },
+  { name: '51+ · 9×9 R5', w: 11.3, needle: 16, none: 0, match: 'Standard R5' },
+  { name: 'Super Hard · 9×9 R5', w: 9.9, needle: 15, none: 0 },
+];
+const PAD = 1, WATER = 0, UNK = -1;
+const TNAME = { 2: 'T2 Pairs', 3: 'T3 Short check', 4: 'T4 Try it', 5: 'T5 Try twice' };
+const TREACH = { 2: 'it may follow 1 consequence, then must see the break just by looking', 3: 'it may follow up to 3 consequences, then must see the break', 4: 'it follows the plain rules as far as they go', 5: 'it follows the rules, and when stuck inside the supposition it makes a second supposition' };
+const $ = (id) => document.getElementById(id);
+const letter = (i) => String.fromCharCode(65 + i);
+let P, F, snaps, idx = 0, timer = null;
+
+function build(pi) {
+  P = PONDS[pi]; F = P.frames;
+  P.allWidths = F.filter((f) => f.k === 'width').map((f) => f.cells.length);
+  const n = P.n, N = n * n;
+  // replay every frame into snapshots
+  let real = new Array(N).fill(UNK), trial = null;
+  P.locked.forEach((c) => (real[c] = PAD)); real[P.frog] = PAD; real[P.flower] = PAD;
+  const toFind = P.summary.toFind;
+  const waves = [], widths = [];
+  snaps = F.map((f) => {
+    let changed = [], sup = null, brk = [], scan = null, opts = null;
+    if (f.k === 'width') { widths.push(f.cells.length); opts = f.cells; }
+    if (f.k === 'rule') { f.cells.forEach(([c, v]) => (real[c] = v)); changed = f.cells.map(([c]) => c); }
+    if (f.k === 'suppose') { trial = real.slice(); trial[f.c] = f.v; sup = f.c; }
+    if (f.k === 'trial') { f.cells.forEach(([c, v]) => (trial[c] = v)); changed = f.cells.map(([c]) => c); }
+    if (f.k === 'inner') { trial[f.c] = f.v; changed = [f.c]; }
+    if (f.k === 'break') brk = f.cells;
+    if (f.k === 'settle') { trial = null; real[f.c] = f.v; changed = [f.c]; }
+    if (f.k === 'scan') scan = f.sample;
+    if (f.k === 'wave') waves.push(f);
+    const cur = waves.slice();
+    return { real: real.slice(), trial: trial ? trial.slice() : null, changed, sup, brk, scan, waves: cur, opts, widths: widths.slice(),
+      big: cur.length ? Math.max(...cur.map((w) => w.pads)) / toFind : 0 };
+  });
+  // the move the tracer actually makes at each stall, to ring it among the options
+  F.forEach((f, i) => { if (f.k === 'width') { const nx = F.slice(i).find((x) => x.k === 'suppose'); snaps[i].pick = nx ? nx.c : null; } });
+  // carry the supposed cell through its trial frames
+  let s = null;
+  F.forEach((f, i) => { if (f.k === 'suppose') s = f.c; if (f.k === 'settle' || f.k === 'stuck') s = null; if (s !== null && snaps[i].trial) snaps[i].sup = s; });
+
+  const board = $('board'); board.style.setProperty('--n', n); board.innerHTML = '';
+  const first = new Map();
+  P.owner.forEach((p, c) => { if (!first.has(p)) first.set(p, c); });
+  for (let c = 0; c < N; c++) {
+    const d = document.createElement('div');
+    d.className = 'cell'; d.style.setProperty('--c', P.colours[c]); d.dataset.c = c;
+    if (first.get(P.owner[c]) === c) { const l = document.createElement('span'); l.className = 'lbl'; l.textContent = letter(P.owner[c]); d.append(l); }
+    d.append(document.createElement('i'));
+    board.append(d);
+  }
+  $('scrub').max = F.length - 1;
+  const ticks = $('ticks'); ticks.innerHTML = '';
+  F.forEach((f, i) => { if (f.k === 'width') { const t = document.createElement('span'); t.className = 'tick' + (f.cells.length === 1 ? ' t5' : ' t3'); t.style.left = `calc(${(i / (F.length - 1)) * 100}% - 1px)`; ticks.append(t); } });
+  $('foot').textContent = `${P.n}×${P.n} · ${P.summary.toFind} pads to find · ${P.summary.waves} stalls · red bars are needle stalls (only one way forward)`;
+  const cls = $('cls');
+  cls.querySelectorAll('tr.row').forEach((r) => r.remove());
+  CLASSES.forEach((c) => {
+    const tr = document.createElement('tr'); tr.className = 'row' + (c.match === P.name ? ' here' : '');
+    tr.innerHTML = `<td>${c.name}</td><td class="n">${c.w.toFixed(1)}</td><td class="n">${c.needle}%</td><td class="n">${c.none}/40</td>`;
+    cls.append(tr);
+  });
+  idx = 0; show();
+}
+
+const rc = (c) => `row ${Math.floor(c / P.n) + 1}, col ${c % P.n + 1}`;
+const patchOf = (c) => letter(P.owner[c]);
+const patchesOf = (cells) => [...new Set(cells.map(([c]) => patchOf(c)))].join(', ');
+function ruleText(f, inTrial) {
+  const pads = f.cells.filter(([, v]) => v === PAD).length, water = f.cells.length - pads;
+  const W = water === 1 ? '1 cell becomes water' : `${water} cells become water`;
+  switch (f.rule) {
+    case 'cap': return `<b>Patch rule</b>: patch${f.cells.length > 1 ? 'es' : ''} ${patchesOf(f.cells)} ${inTrial ? 'would now hold' : 'now holds'} a pad, so cells that can't be its partner ${inTrial ? 'would be' : 'are'} water (${W.replace(' becomes water', '')}).`;
+    case 'square': return `<b>No-2×2 rule</b>: a pad in ${f.cells.length > 1 ? 'these cells' : 'this cell'} would complete a 2×2 of pads, so ${W}.`;
+    case 'reach': return pads && water ? `<b>Route rule</b>: every frog-to-flower path must use ${pads} cell${pads > 1 ? 's' : ''} (pad), and none can use ${water} (water).`
+      : pads ? `<b>Route rule</b>: every frog-to-flower path must pass through ${pads > 1 ? `these ${pads} cells` : rc(f.cells[0][0])}, so ${pads > 1 ? 'they are pads' : 'it is a pad'}.`
+      : `<b>Route rule</b>: no frog-to-flower path can use ${water > 1 ? `these ${water} cells` : rc(f.cells[0][0])}, so ${water > 1 ? 'they are' : 'it is'} water.`;
+    case 'done': return `<b>Route complete</b>: the pads now join frog to flower, so the other ${water} unknown cells are water.`;
+  }
+  return '';
+}
+const BREAK = {
+  three: (f) => `patch ${patchOf(f.cells[0])} would hold three pads`,
+  apart: (f) => `patch ${patchOf(f.cells[0])} would hold two pads that don't touch`,
+  '2x2': () => 'four pads would form a 2×2',
+  cut: () => 'the frog would be cut off from the flower',
+  stranded: () => 'a pad would be stranded where no frog-to-flower route can use it',
+  extra: () => 'the route would be complete with a pad it doesn\'t need',
+};
+
+function narrate(i) {
+  const f = F[i], s = snaps[i];
+  const step = s.waves.length + (f.k === 'wave' ? 0 : 1);
+  switch (f.k) {
+    case 'rule':
+      if (f.phase === 'opening') return ['Free moves (the opening)', `${ruleText(f)} Plain rules cost the player no thinking, so they are never counted as steps.`];
+      return [`Step ${s.waves.length + 1}: the cascade`, `${ruleText(f)} This follows for free from the step just made, so it belongs to that step.`];
+    case 'stuck': return [`Stall ${f.step}: stuck`, `No plain rule says anything more. The tracer is <em>stuck</em>. First it finds the easiest technique that works here; then it counts how many cells that technique could settle. That count is this stall's width.`];
+    case 'width': {
+      const pads = f.cells.filter(([, v]) => v === PAD).length, water = f.cells.length - pads;
+      const nth = s.widths.length;
+      return [`Stall ${nth}: width ${f.cells.length}`, f.cells.length === 1
+        ? `With ${TNAME[f.t]}, only <strong>1</strong> cell in the whole pond can be settled right now: a <em>needle</em> stall. The player has to find exactly this move (ringed in amber) to get going again.`
+        : `With ${TNAME[f.t]}, <em>${f.cells.length}</em> cells could be settled right now: ${pads} as a pad (green) and ${water} as water (blue). Any of them gets the player moving, in any order. The tracer takes the first in reading order (ringed in amber). Width of this stall = <em>${f.cells.length}</em>.`];
+    }
+    case 'scan': return [`Step ${step}: trying ${TNAME[f.t]}`, f.found
+      ? `${TNAME[f.t]}: ${TREACH[f.t]}. It tries every unknown cell in reading order, as a pad and then as water. Supposition number <em>${f.tried}</em> breaks the pond.`
+      : `${TNAME[f.t]}: ${TREACH[f.t]}. It tried all <em>${f.tried}</em> suppositions and none broke the pond. So it moves up to a harder technique.`];
+    case 'suppose': return [`Step ${step}: ${TNAME[f.t]}`, `<em>Suppose ${rc(f.c)} is ${f.v === PAD ? 'a pad' : 'water'}</em> (patch ${patchOf(f.c)}). Everything in amber is imagined, to see where it leads.`];
+    case 'trial': return [`Step ${step}: following the supposition`, `Then ${ruleText(f, true).replace(/^<b>/, '<b>')}`];
+    case 'inner': return [`Step ${step}: a supposition inside the supposition`, `Inside this imagined pond the tracer is stuck again, so it supposes a second thing: if ${rc(f.c)} were ${f.bad === PAD ? 'a pad' : 'water'}, that would break too. So, inside the first supposition, it is <em>${f.v === PAD ? 'a pad' : 'water'}</em>.`];
+    case 'break': return [`Step ${step}: it breaks`, `<strong>Broken:</strong> ${BREAK[f.detail] ? BREAK[f.detail](f) : 'a rule fails'}${f.looked ? ', seen just by looking after the allowed consequences' : ''}. So the supposition was wrong.`];
+    case 'settle': return [`Step ${f.step}: decided`, `So ${rc(f.c)} must be <span class="ok">${f.v === PAD ? 'a pad' : 'water'}</span>. That is step ${f.step}, found with ${TNAME[f.t]}. The free rules can run again.`];
+    case 'wave': return [`Step ${f.step}: counted`, `Step ${f.step} and its cascade placed <em>${f.pads} pad${f.pads === 1 ? '' : 's'}</em> and ${f.water} water. ${f.padWave ? 'It put pads down, so it is a <em>pad wave</em>.' : 'It only found water, so it is a wave but not a pad wave.'} ${f.hard ? 'It needed T3 or harder, so it is also a <em>hard pad wave</em>.' : ''}`];
+    case 'end': {
+      const w = s.widths, W = w.reduce((a, b) => a + b, 0) / w.length, needle = w.filter((x) => x === 1).length;
+      return ['Solved', `Every cell is decided. The ${w.length} stall widths were ${w.join(', ')}. <b>W = ${W.toFixed(1)}</b>, the average. ${needle} of ${w.length} stalls were needles (only one way forward). ${W < 3 ? 'A narrow pond: most of the time there was one right move to find.' : W < 7 ? 'Medium width: usually a few ways forward.' : 'A wide pond: at most stalls there were many ways forward, so it is long rather than narrow.'}`];
+    }
+  }
+  return ['', ''];
+}
+
+function show() {
+  const s = snaps[idx], f = F[idx];
+  const cells = $('board').children;
+  const scanAt = new Map();
+  if (s.scan) s.scan.slice(0, 160).forEach(([c], k) => { if (!scanAt.has(c)) scanAt.set(c, k); });
+  for (let c = 0; c < cells.length; c++) {
+    const el = cells[c], i = el.querySelector('i');
+    const rv = s.real[c], tv = s.trial ? s.trial[c] : rv;
+    let cls = 'cell';
+    if (rv === WATER) cls += ' w';
+    else if (s.trial && rv === UNK && tv === WATER) cls += ' tw';
+    if (s.changed.includes(c)) cls += ' new';
+    if (s.sup === c) cls += ' sup';
+    if (f.k === 'break' && s.brk.includes(c)) cls += ' brk';
+    if (scanAt.has(c)) { cls += ' scan'; el.style.setProperty('--d', `${Math.min(scanAt.get(c) * 18, 1100)}ms`); }
+    el.className = cls;
+    let inner = '';
+    if (c === P.frog) inner = 'frog';
+    else if (c === P.flower) inner = 'flower';
+    else if (rv === PAD) inner = P.locked.includes(c) ? 'disc lock' : 'disc';
+    else if (s.trial && rv === UNK && tv === PAD) inner = 'disc ghost';
+    i.className = inner;
+    const q = el.querySelector('.q'); if (q) q.remove();
+    if (s.sup === c) { const t = document.createElement('span'); t.className = 'q'; t.textContent = '?'; el.append(t); }
+    const o = el.querySelector('.opt'); if (o) o.remove();
+  }
+  if (s.opts) s.opts.forEach(([c, v], k) => {
+    const m = document.createElement('span');
+    m.className = 'opt ' + (v === PAD ? 'p' : 'w') + (c === s.pick ? ' pick' : '');
+    m.textContent = v === PAD ? 'P' : 'W';
+    m.style.setProperty('--od', `${Math.min(k * 60, 1200)}ms`);
+    cells[c].append(m);
+  });
+  $('trialtag').classList.toggle('on', !!s.trial);
+  const [phase, text] = narrate(idx);
+  $('phase').textContent = phase; $('say').innerHTML = text;
+  // technique ladder
+  const active = (f.k === 'scan' || f.k === 'width' || f.k === 'suppose' || f.k === 'settle') ? f.t : (s.trial && F.slice(0, idx).reverse().find((x) => x.k === 'suppose')?.t) || null;
+  document.querySelectorAll('.rung').forEach((r) => {
+    const t = +r.dataset.t;
+    r.classList.toggle('on', t === active);
+    const failed = f.k === 'scan' && !f.found && t === f.t;
+    r.classList.toggle('miss', failed);
+  });
+  // width counters
+  const ws = s.widths;
+  const set = (id, v) => { const b = $(id).querySelector('b'); if (b.textContent !== String(v)) { b.textContent = v; $(id).classList.remove('bump'); void $(id).offsetWidth; $(id).classList.add('bump'); } };
+  const cur = s.opts ? s.opts.length : null;
+  $('w-now').textContent = cur ?? '–';
+  $('w-nowlbl').textContent = cur === null ? 'shown at each stall' : cur === 1 ? "this stall's width: a needle" : "this stall's width";
+  set('c-w', ws.length ? (ws.reduce((a, b) => a + b, 0) / ws.length).toFixed(1) : '–');
+  set('c-needle', ws.filter((x) => x === 1).length); set('c-stalls', ws.length);
+  const maxW = Math.max(4, ...(P.allWidths || [1]));
+  $('bars').innerHTML = ws.length ? ws.map((x, k) => `<span class="bar${x === 1 ? ' needle' : x >= 6 ? ' ok' : ''}${s.opts && k === ws.length - 1 ? ' now' : ''}" style="height:${Math.max(8, (x / maxW) * 100)}%" title="stall ${k + 1}: width ${x}"><i>${x}</i></span>`).join('') : '<span class="bars-empty">No stall yet: plain rules are still working.</span>';
+  $('scrub').value = idx; $('pos').textContent = `${idx + 1} / ${F.length}`;
+}
+
+const DWELL = { rule: 800, stuck: 1200, scan: 1500, width: 3200, suppose: 1300, trial: 900, inner: 1500, break: 1600, settle: 1300, wave: 1200, end: 0 };
+function tick() {
+  if (idx >= F.length - 1) { stop(); return; }
+  idx++; show();
+  timer = setTimeout(tick, DWELL[F[idx].k] / +$('speed').value);
+}
+function play() { if (idx >= F.length - 1) idx = 0, show(); $('play').textContent = '⏸ Pause'; $('play').setAttribute('aria-label', 'Pause'); timer = setTimeout(tick, DWELL[F[idx].k] / +$('speed').value); }
+function stop() { clearTimeout(timer); timer = null; $('play').textContent = '▶ Play'; $('play').setAttribute('aria-label', 'Play'); }
+const go = (i) => { stop(); idx = Math.max(0, Math.min(F.length - 1, i)); show(); };
+$('play').onclick = () => (timer ? stop() : play());
+$('next').onclick = () => go(idx + 1);
+$('prev').onclick = () => go(idx - 1);
+$('first').onclick = () => go(0);
+$('nextstep').onclick = () => { const j = F.findIndex((f, i) => i > idx && f.k === 'width'); go(j < 0 ? F.length - 1 : j); };
+$('scrub').oninput = (e) => go(+e.target.value);
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('select, input')) return;
+  if (e.key === ' ') { e.preventDefault(); timer ? stop() : play(); }
+  if (e.key === 'ArrowRight') go(idx + 1);
+  if (e.key === 'ArrowLeft') go(idx - 1);
+});
+
+const tabs = $('tabs');
+PONDS.forEach((p, i) => {
+  const b = document.createElement('button');
+  b.className = 'tab'; b.setAttribute('role', 'tab'); b.id = 'tab-' + i;
+  b.innerHTML = `${p.name}<small>${p.blurb}</small>`;
+  b.onclick = () => { stop(); tabs.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', 'false')); b.setAttribute('aria-selected', 'true'); build(i); go(Math.max(0, F.findIndex((f) => f.k === 'width'))); };
+  tabs.append(b);
+});
+tabs.firstChild.setAttribute('aria-selected', 'true');
+build(0);
+// open a few moves in, on the first stuck moment, so the page shows the idea at rest
+go(Math.max(0, F.findIndex((f) => f.k === 'width')));
+</script>

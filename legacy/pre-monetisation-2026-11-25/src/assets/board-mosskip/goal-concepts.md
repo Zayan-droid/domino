@@ -1,0 +1,7 @@
+# Goal concepts
+
+`goal-concepts.png` is a transparent two-column, four-row sprite atlas made with the built-in imagegen tool from the supplied November 25 concept sheet. Rows: Leaf Lantern, Dew Pearl, Moonstone, Star Seed. Columns: before, after. `GoalAsset.jsx` clips each cell with an SVG viewport.
+
+Generation prompt: Use case: background-extraction / stylized-concept. Input is reference concept sheet. Make production transparent game sprite atlas of ONLY the eight central before/after objects, faithfully matching their designs, colors, sculpted soft 3D material and silhouettes. No frogs, text, cards, frames, background or labels. Layout exactly 2 columns by 4 rows of equal square cells: row 1 closed Leaf Lantern / open glowing Leaf Lantern; row 2 blue sleeping Dew Pearl in leaves / glowing pastel Dew Pearl in leaves; row 3 sleeping gray-purple spiral Moonstone with moss / awakened glowing golden spiral Moonstone with moss; row 4 closed cream Star Seed in green leaves / opened peach Star Seed with golden star in green leaves. Each object centered in its own cell with consistent scale and 12 percent empty padding, full silhouettes separated, no overlap between cells. Actual transparent alpha background. Keep matching before/after positioning and size. Canvas portrait aspect 1:2, grid perfectly regular. Output as saved image file for integration in game.
+
+In gameplay, Test flower cycles through the four designs. Auto follows the real bloom state; Before and After override only the displayed art. Tutorial goals retain their existing artwork.

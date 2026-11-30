@@ -1,0 +1,18 @@
+node_modules
+dist
+legacy
+tools
+image.png
+*.md
+android
+# reference and source art the build never reads; meowdoku_assets is another game's files
+meowdoku_assets
+meodoku level decode
+art_reference
+Mosskip Everything Pack
+frogs
+analysis
+.agent-logs
+.claude
+shot.mjs
+shot2.mjs

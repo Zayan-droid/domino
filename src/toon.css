@@ -1,0 +1,2001 @@
+/* =============================================================================
+   Domino Path — the house look (ART_DIRECTION.md), loaded AFTER styles.css.
+
+   Three sources, each for one thing:
+     • the PLAY SCREEN copies Meowdoku's game page: round header buttons, level
+       and score, status pills, the rule card, a white board card, round tools;
+     • the BOARD is our own original one — flat bright patch tiles — on that
+       white card, the way Meowdoku presents its grid;
+     • the COLOUR is CANDY (2026-11-19): Fluffy Drop's chrome — electric violet
+       frames trimmed in gold, pure glossy green / orange / sky buttons, gold
+       letters outlined in violet — over Meowdoku's warm cream bodies. Every hex
+       below was sampled off their sprites (D:\research2\fluffy_drop, the
+       Meowdoku report); the shapes and the art stay ours. Toon Blast gave the
+       layout of the hub and the bars; none of its colours remain.
+   ========================================================================== */
+
+:root {
+  /* The system bars every screen keeps its buttons clear of. The browser's own
+     safe area, unless the Android app sets these on <html> from the real bar
+     heights (main.jsx, PondInsetsPlugin.java): it draws under the bars on every
+     Android version, and an older WebView reports no safe area at all. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* --- chrome roles: Fluffy Drop's dialog violet (Common_Img_DialogBanner
+     #4D3CD4 / #5543DA, rim #33259C, panel #251B95), lifted one step so the
+     bars read as bright rather than night. The --cr names are the chrome role. */
+  --cr-hi: #9C8BFF;   --cr: #6448F0;    --cr-dark: #4532C8;  --cr-deep: #2A1A8E;
+  --cr-ink: #1D0F6E;  /* the darkest violet: outlines on gold and cream letters */
+  /* one pixel of Toon Blast's 1080-wide phone screen, scaled to our column:
+     the chrome is measured in it, so a phone gets its exact proportions; a
+     short, wide window is held to an 1800-tall budget so it never crowds */
+  --tb: min(calc(min(100vw, 660px) / 1080), calc(100dvh / 1800));
+  /* bodies: Meowdoku's panel cream (#FEF6E8, rule pill #FBF4EE), with Fluffy
+     Drop's peach rim (#F5DAC8) as the edge */
+  --cream-hi: #FFFDF6; --cream: #FEF3E0; --cream-dark: #F7DCC2; --cream-edge: #E8BE96;
+  /* ink on cream: a deep indigo from the same family as the chrome, so text is
+     vivid rather than brown (11:1 on the cream) */
+  --indigo: #2E1A87;  --indigo-soft: #6A50C8;
+  --brown: var(--indigo);   --brown-soft: var(--indigo-soft);   /* the old names */
+
+  /* buttons, Fluffy Drop's set: green = go (Nwe_Img_bt1), orange = the other
+     way (Meowdoku's btn_primary #F19320 + FD's YellowBig), sky = round icon
+     buttons (CommonBtnBlue), red = close, gold = currency (Common_Icon_Gold) */
+  --lime-hi: #8DF54A; --lime: #36CF06;  --lime-dark: #109E00; --lime-rim: #065C00;
+  --orange-hi: #FFD36B; --orange: #F79A22; --orange-dark: #E2700A; --orange-rim: #9A3F00;
+  --blue-hi: #8CEBFF; --blue: #0BB4EE;  --blue-dark: #0079C9; --blue-rim: #034A8E;
+  --teal-hi: var(--blue-hi); --teal: var(--blue); --teal-dark: var(--blue-dark); --teal-rim: var(--blue-rim);
+  --red-hi: #FF6B6E;  --red: #E0201F;   --red-dark: #A80B0C;  --red-rim: #690505;
+  --gold-hi: #FFF38A; --gold: #FFC81F;  --gold-dark: #F29A0E; --gold-rim: #A65200;
+  /* the level-complete smear and the candy letters (FD JieSuan: lilac #D668E1,
+     letter outline #821CA5, fill #FFE76C -> #FFD96B -> orange foot) */
+  --lilac-hi: #F3A6F8; --lilac: #D668E1; --lilac-dark: #A63CC0; --plum: #6C1497;
+  --candy-top: #FFFBD0; --candy-hi: #FFEC6E; --candy: #FFD23C; --candy-foot: #FF9F1A;
+  /* Pip's sky: the flat studio blue behind his renders, sampled off
+     tools/cast/cheer-source.webp (#74D2FB is 54% of its edge pixels; the other
+     poses sit within a few shades). The colour of every screen over the game. */
+  --pip: #74D2FB;     --pip-glow: rgba(255, 255, 255, 0.55);   --pip-deep: #2E9FDA;
+
+  /* the old token names, pointed at the new roles */
+  --ink: var(--brown);
+  --ink-soft: var(--brown-soft);
+  --ink-faint: #9A88D2;
+  --card: #FFFFFF;
+  --card-2: #FFFFFF;
+  --card-ghost: rgba(255, 255, 255, 0.78);
+  --surface: var(--cream-hi);         /* popovers and panels: was the old pastel mint */
+  --surface-edge: var(--cream-dark);
+  --pad: var(--lime);
+  --pad-top: var(--lime-hi);
+  --pad-dark: var(--lime-dark);
+  --pad-rim: var(--lime-rim);
+  --gold-soft: #FFE9A8;
+  --gold-ink: var(--gold-rim);
+  --halo: rgba(255, 255, 255, 0);
+
+  /* --- the lilypad: a deep, glossy leaf --------------------------------- */
+  --lily-hi: #EFFFA8;
+  --lily-top: #A6E844;
+  --lily: #4DB320;
+  --lily-edge: #237A12;
+  --lily-rim: #0F4A0A;
+  --lily-line: #237A12;
+  --lily-dim-top: #CFEFE8;
+  --lily-dim: #9ED6CC;
+  --lily-dim-edge: #6CB2A6;
+  --lily-dim-rim: #3F7E74;
+  --lily-dim-line: #6CB2A6;
+
+  /* --- the world: a bright, sunny pond, as vivid as Toon Blast's scenes ---- */
+  --sky-hi: #BDF0FF;
+  --sky: #62D0FA;
+  --water-pale: #3CC3EA;
+  --water-mid: #129ED6;
+  --water-deep: #0A6EAA;
+  --bank: #5FCB52;
+  --bank-dark: #2E9440;
+  --bg-a: var(--sky);
+  --bg-b: var(--water-mid);
+  --bg-c: var(--water-deep);
+  --bg-glow: rgba(255, 246, 200, 0.75);
+  --on-world: #FFFFFF;
+  --on-world-stroke: #0A4F7E;
+
+  --shadow-soft: 0 3px 0 rgba(10, 40, 70, 0.18), 0 8px 18px rgba(10, 30, 60, 0.22);
+}
+/* A WebView older than Chrome 108 has no dvh. A custom property cannot fall
+   back line by line (both values parse), and an unknown unit inside one turns
+   every length built on it to nothing, so the vh version goes after it.
+   (--u on the play screen does the same, after its rule.) */
+@supports not (height: 100dvh) {
+  :root { --tb: min(calc(min(100vw, 660px) / 1080), calc(100vh / 1800)); }
+}
+
+/* --- stroked display text: the one place an outline belongs ---------------- */
+.toon-text,
+.mhead__value,
+.mhead__label,
+.wincard__inner h2,
+.winover__title,
+.screen__title,
+.home__playbtn,
+.homenav__label,
+.home__name,
+.splash__title,
+.splash__tag {
+  paint-order: stroke fill;
+}
+
+/* ----------------------------------------------------------------- world */
+
+body {
+  color: var(--ink);
+  background:
+    radial-gradient(700px 380px at 78% 4%, var(--bg-glow) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, var(--sky-hi) 0%, var(--sky) 22%, var(--water-pale) 46%, var(--water-mid) 74%, var(--water-deep) 100%);
+  /* not fixed: a fixed backdrop repaints on every scroll frame, and body is the
+     screen's height anyway (styles.css), so it already covers it */
+}
+.app--home { padding: 0; gap: 0; justify-content: flex-start; }
+/* the header screens run their violet header edge to edge, like Home's bars */
+.app.app--stats,
+.app.app--league,
+.app.app--customize { padding: 0; gap: 0; }
+
+/* ============================================================ PLAY SCREEN
+   Meowdoku's game page, piece by piece. */
+
+.app--game .shell { --shell-gap: 12px; }
+
+/* top row: round back · Level · Score · round gear */
+.mhead {
+  display: grid;
+  grid-template-columns: 54px 1fr 1fr 54px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 0;
+}
+.mbtn {
+  width: 54px;
+  height: 54px;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 38% 30%, #ffffff 0%, #ffffff 55%, #EAF3F8 100%);
+  color: var(--cr-dark);
+  box-shadow: 0 4px 0 rgba(10, 60, 100, 0.25), 0 8px 16px rgba(10, 40, 80, 0.2);
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+.mbtn:hover { transform: translateY(-1px); }
+.mbtn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(10, 60, 100, 0.25); }
+.mbtn__icon { width: 52%; height: 52%; display: block; }
+.mhead__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  gap: 3px;
+}
+.mhead__label {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--on-world);
+  -webkit-text-stroke: 3px var(--on-world-stroke);
+  letter-spacing: 0.01em;
+}
+.mhead__value {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: var(--fw-chunky);
+  color: #FFF6C8;
+  -webkit-text-stroke: 5px var(--on-world-stroke);
+  text-shadow: 0 3px 0 var(--on-world-stroke);
+  letter-spacing: -0.02em;
+}
+
+/* the pond-kind ribbon (HARD, SUPER HARD, SPECIAL, SHAPED…) */
+.mbadge {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: -4px;
+}
+.mbadge__arc {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--on-world);
+  -webkit-text-stroke: 2.5px var(--on-world-stroke);
+  paint-order: stroke fill;
+}
+
+/* the testers' metrics strip (TESTER_METRICS in ladder.js) — plain and small on
+   purpose, so it never passes for part of the game */
+.tmetrics {
+  margin: 2px auto 0;
+  padding: 3px 8px;
+  max-width: 100%;
+  border-radius: 8px;
+  background: rgba(20, 24, 40, 0.72);
+  color: #e8f0ff;
+  font: 600 10px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-align: center;
+}
+.tmetrics__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 8px;
+}
+.tmetrics__row b { color: #ffd166; }
+.tmetrics__id { opacity: 0.6; }
+
+/* status pills: the frog with its hop count, and the hearts */
+.mstats {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+}
+.mpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 46px;
+  padding: 0 18px 0 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 3px 0 rgba(10, 60, 100, 0.2), 0 6px 14px rgba(10, 40, 80, 0.16);
+  color: var(--brown);
+}
+.mpill.hearts { padding: 0 14px; gap: 3px; }
+.mpill__frog { width: 36px; height: 36px; display: block; }
+.mpill b {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: var(--fw-chunky);
+  color: var(--brown);
+  line-height: 1;
+}
+.mpill b.mpill__on { color: var(--lime-dark); }
+.mpill__unit { font-size: 14px; font-weight: 800; color: var(--brown-soft); }
+.mpill .heart { font-size: 0; width: 28px; height: 27px; display: block; }
+.mpill .heart svg { width: 100%; height: 100%; display: block; }
+.mpill .heart--gone { opacity: 1; filter: none; }
+
+/* the rule card: three chips with their little diagrams, always on screen */
+.mrules {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 8px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 3px 0 rgba(10, 60, 100, 0.18), 0 8px 16px rgba(10, 40, 80, 0.14);
+}
+.mrules .rulechip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 12px;
+  background: #FFF1E4;
+  box-shadow: none;
+  color: var(--brown);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+}
+.mrules .rulechip:hover { background: #FFE6D0; }
+.mrules .rulechip__glyph { width: 28px; height: 28px; }
+
+/* the board: our flat bright tiles on Meowdoku's white card */
+.pond {
+  background: #ffffff;
+  border-radius: 22px;
+  box-shadow: 0 5px 0 rgba(10, 60, 100, 0.22), 0 14px 28px rgba(10, 40, 80, 0.22);
+}
+.pond::before { display: none; }
+.app--game .pond { --chrome: 352px; }
+/* Meowdoku's ✕: bold and white on the coloured tile */
+.cell .mark:not(.mark--wrong) { color: #ffffff; filter: drop-shadow(0 1.5px 0 rgba(0, 0, 0, 0.18)); }
+/* the board's ✕ draws that same shadow into itself (XMark baked): no filter */
+.cell .mark.mark--baked:not(.mark--wrong) { filter: none; }
+
+/* the tools: big round white buttons with a red count badge */
+.mtools {
+  display: flex;
+  justify-content: center;
+  gap: 34px;
+  padding: 6px 0 calc(10px + var(--safe-bottom));
+}
+.mtool {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 38% 30%, #ffffff 0%, #ffffff 58%, #EAF3F8 100%);
+  box-shadow: 0 5px 0 rgba(10, 60, 100, 0.25), 0 10px 20px rgba(10, 40, 80, 0.22);
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+.mtool:hover:not(:disabled) { transform: translateY(-2px); }
+.mtool:active:not(:disabled) { transform: translateY(2px); }
+.mtool:disabled { cursor: default; }
+.mtool__icon { font-size: 40px; line-height: 1; width: 52px; height: 52px; display: grid; place-items: center; }
+.mtool__icon .puart { width: 52px; height: 52px; }
+.mtool__badge {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 7px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, var(--red-hi), var(--red));
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: var(--fw-chunky);
+  box-shadow: 0 0 0 3px #ffffff, 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+.mtool--empty .mtool__badge { background: linear-gradient(180deg, var(--lime-hi), var(--lime-dark)); }
+.mtool--armed { box-shadow: 0 0 0 4px var(--gold), 0 5px 0 rgba(10, 60, 100, 0.25); }
+.mtool--full { opacity: 0.6; }
+.mtool__name {
+  position: absolute;
+  width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* the coach line under the board: a white speech card */
+.coach {
+  background: #ffffff;
+  color: var(--brown);
+  box-shadow: 0 3px 0 rgba(10, 60, 100, 0.18), 0 8px 16px rgba(10, 40, 80, 0.14);
+}
+
+/* ------------------------------------------- PLAY-SCREEN COLOUR BASELINE
+   REFERENCE BASELINE (2026-11-08): the play screen takes Meowdoku's colour roles
+   (D:\research2\meowdoku_report\colours_palettes.json, "roles"), checked against
+   a phone recording of the live game. Only colours change here; the art is ours.
+   The art team replaces these one at a time. Patch colours are in tints.js.
+   CANDY (2026-11-19): the text and the badge moved to the candy palette —
+   Meowdoku's dusty rose #935A5A read as faded next to the new chrome; the
+   page, pills, board and error colours are still Meowdoku's. */
+:root {
+  --ref-page: #F7F2EF;      /* game page background */
+  --ref-text: #4A2DB8;      /* level title, labels, rule text, tool labels (8:1 on the page) */
+  --ref-pill: #FBF4EE;      /* rule pill */
+  --ref-white-pill: rgba(255, 255, 255, 0.9);
+  --ref-board: #FFFFFF;     /* board panel */
+  --ref-badge: #E8262A;     /* tool count badge: Fluffy Drop's red */
+  --ref-error: #FF5200;     /* a cell that breaks a rule */
+  --ref-cross: #FD6A2E;     /* the wrong-move cross */
+  --ref-shadow: 0 2px 6px rgba(74, 45, 184, 0.12);
+}
+body:has(.app--game) { background: var(--ref-page); }
+.app--game { --ink: var(--ref-text); --ink-soft: var(--ref-text); color: var(--ref-text); }
+
+.app--game .mhead__label,
+.app--game .mhead__value,
+.app--game .mbadge__arc {
+  color: var(--ref-text);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+.app--game .mbtn {
+  background: #FFFFFF;
+  color: var(--ref-text);
+  box-shadow: var(--ref-shadow);
+}
+.app--game .mbtn:active { box-shadow: var(--ref-shadow); }
+.app--game .mpill {
+  background: var(--ref-white-pill);
+  color: var(--ref-text);
+  box-shadow: var(--ref-shadow);
+}
+.app--game .mpill b,
+.app--game .mpill__unit { color: var(--ref-text); }
+
+.app--game .mrules {
+  background: var(--ref-board);
+  box-shadow: var(--ref-shadow);
+}
+.app--game .mrules .rulechip { background: var(--ref-pill); color: var(--ref-text); }
+.app--game .mrules .rulechip:hover { background: var(--ref-pill); }
+
+.app--game .pond {
+  background: var(--ref-board);
+  box-shadow: var(--ref-shadow);
+}
+
+.app--game .mtool {
+  background: #FFFFFF;
+  box-shadow: var(--ref-shadow);
+}
+.app--game .mtool__badge {
+  background: var(--ref-badge);
+  box-shadow: none;
+}
+
+.app--game .cell--sinking { background: var(--ref-error); }
+.app--game .mark--wrong { color: var(--ref-cross); }
+
+.app--game .coach {
+  background: #FFFFFF;
+  color: var(--ref-text);
+  box-shadow: var(--ref-shadow);
+}
+
+/* ------------------------------------------- PLAY-SCREEN LAYOUT BASELINE
+   REFERENCE BASELINE (2026-11-08): Meowdoku's game page geometry. The
+   positions were measured from a phone recording of the live game (1080x2400
+   canvas, D:\Downloads_Archive\meowdoku.mp4). The board numbers come from its
+   source (game_grid_ui_config.gd, board_view.gd, cell_view.gd).
+
+   Every length is in --u, one pixel of their 1080-wide canvas. A phone uses the
+   full width. A short or wide window fits a 1080x1920 canvas into its height.
+
+   The bands, top to bottom, at 1080x2400 (y in canvas px):
+     air 112 · header 100 · air 105 · pills 82 · air 47 · rules 162 ·
+     air 150 · board 1008 (1050 from 8x8 up) · air 182 · tools 167 · air 285
+   The bands are fixed. The six .mgap spacers share whatever height is left, in
+   those same proportions, so a 20:9 phone reproduces the recording exactly. */
+.app.app--game {
+  --u: calc(min(100vw, 56.25dvh) / 1080);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding: var(--safe-top) 0 var(--safe-bottom);
+  gap: 0;
+  overflow: hidden;
+}
+/* no dvh (a WebView older than Chrome 108): see the --tb note at the top */
+@supports not (height: 100dvh) {
+  .app.app--game { --u: calc(min(100vw, 56.25vh) / 1080); }
+}
+.app--game .shell {
+  position: relative;
+  width: calc(1080 * var(--u));
+  max-width: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 0;
+}
+.app--game .shell > * { flex: 0 0 auto; }
+.mgap { display: block; min-height: 0; }
+.app--game .shell > .mgap--top { flex: 112 1 0px; }
+.app--game .shell > .mgap--head { flex: 105 1 0px; }
+/* the ribbon under the header is ours, not Meowdoku's: on a short screen, keep
+   enough air for it so it never runs into the pills */
+.app--game .shell:has(.mbadge) > .mgap--head { min-height: calc(84 * var(--u)); }
+.app--game .shell > .mgap--stats { flex: 47 1 0px; }
+.app--game .shell > .mgap--rules { flex: 150 1 0px; }
+.app--game .shell > .mgap--board { flex: 182 1 0px; }
+.app--game .shell > .mgap--bottom { flex: 285 1 0px; }
+
+/* header: 100px round buttons 36px in from each edge, "Pond" and "Score"
+   centred at x 402 and x 678 */
+.app--game .mhead {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  height: calc(100 * var(--u));
+  padding: 0 calc(36 * var(--u));
+  gap: 0;
+}
+.app--game .mbtn {
+  width: calc(100 * var(--u));
+  height: calc(100 * var(--u));
+}
+.app--game .mbtn__icon { width: 54%; height: 54%; }
+.app--game .mhead__stat {
+  position: absolute;
+  top: calc(-17 * var(--u));
+  transform: translateX(-50%);
+  gap: calc(8 * var(--u));
+  white-space: nowrap;
+}
+.app--game .mhead > .mhead__stat:nth-child(2) { left: calc(402 * var(--u)); }
+.app--game .mhead > .mhead__stat:nth-child(3) { left: calc(678 * var(--u)); }
+.app--game .mhead__label {
+  font-family: var(--font-display);
+  font-size: calc(52 * var(--u));
+  font-weight: 500;
+  line-height: 1;
+}
+.app--game .mhead__value {
+  font-size: calc(58 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+}
+/* not in Meowdoku: the pond-kind ribbon floats in the air under the header
+   instead of taking a band */
+.app--game .mbadge {
+  position: absolute;
+  top: calc(100% + 14 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  white-space: nowrap;
+}
+/* not in Meowdoku either: the testers' strip floats in the air at the bottom */
+.app--game .tmetrics {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: 100%;
+}
+
+/* status pills: 259 x 82, 52 apart, centred */
+.app--game .mstats {
+  height: calc(82 * var(--u));
+  gap: calc(52 * var(--u));
+}
+.app--game .mpill {
+  height: calc(82 * var(--u));
+  min-width: calc(259 * var(--u));
+  padding: 0 calc(24 * var(--u));
+  gap: calc(12 * var(--u));
+  justify-content: center;
+}
+.app--game .mpill.hearts { padding: 0 calc(24 * var(--u)); gap: calc(4 * var(--u)); }
+.app--game .mpill__frog { width: calc(64 * var(--u)); height: calc(64 * var(--u)); }
+.app--game .mpill b { font-size: calc(58 * var(--u)); }
+.app--game .mpill__unit { font-size: calc(34 * var(--u)); }
+.app--game .mpill .heart { width: calc(64 * var(--u)); height: calc(62 * var(--u)); }
+
+/* rule card: 1008 x 162, corner 28, three 310 x 120 pills 19 apart, corner 15 */
+.app--game .mrules {
+  width: calc(1008 * var(--u));
+  height: calc(162 * var(--u));
+  margin: 0 auto;
+  padding: calc(21 * var(--u)) calc(20 * var(--u));
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(19 * var(--u));
+  border-radius: calc(28 * var(--u));
+}
+.app--game .mrules .rulechip {
+  height: calc(120 * var(--u));
+  min-height: 0;
+  padding: 0 calc(14 * var(--u));
+  gap: calc(14 * var(--u));
+  justify-content: center;
+  border-radius: calc(15 * var(--u));
+  font-size: calc(30 * var(--u));
+  font-weight: 600;
+  line-height: 1.2;
+}
+.app--game .mrules .rulechip__glyph { width: calc(86 * var(--u)); height: calc(86 * var(--u)); }
+
+/* the board: Meowdoku lays an N x N board out at 108N + 30 px (100px cells,
+   4px around each, 15px padding) and scales that to 1008px wide, or to 1050px
+   from 8x8 up. Corner 30 on the card, 10 on every cell, both after scaling. */
+.app--game .playfield { position: relative; gap: 0; }
+.app--game .pond {
+  /* 1008, plus 42 once the board is 8x8 or bigger */
+  --board-w: calc((1008 + 42 * clamp(0, var(--bn, 6) - 7, 1)) * var(--u));
+  width: var(--board-w);
+  margin: 0 auto;
+  padding: calc(var(--board-w) * 15 / (108 * var(--bn, 6) + 30));
+  border-radius: calc(30 * var(--u));
+}
+.app--game .cell {
+  border-width: calc(var(--board-w) * 4 / (108 * var(--bn, 6) + 30));
+  border-radius: calc(10 * var(--u) + var(--board-w) * 4 / (108 * var(--bn, 6) + 30));
+}
+/* the coach line hangs in the air under the board instead of pushing it up */
+.app--game .coachslot {
+  position: absolute;
+  top: 100%;
+  left: calc(36 * var(--u));
+  right: calc(36 * var(--u));
+  z-index: 6;
+}
+
+/* tools: 167px white circles. Two sit 206px apart, as in the recording; more
+   close up so the row never runs past the board's 1008px. */
+.app--game .mtools {
+  height: calc(167 * var(--u));
+  padding: 0;
+  gap: min(calc(206 * var(--u)), calc((1008 - 167 * var(--tools, 1)) * var(--u) / max(var(--tools, 1) - 1, 1)));
+}
+.app--game .mtool { width: calc(167 * var(--u)); height: calc(167 * var(--u)); }
+.app--game .mtool__icon,
+.app--game .mtool__icon .puart {
+  width: calc(105 * var(--u));
+  height: calc(105 * var(--u));
+  font-size: calc(80 * var(--u));
+}
+.app--game .mtool__badge {
+  top: calc(-5 * var(--u));
+  right: calc(-28 * var(--u));
+  min-width: calc(70 * var(--u));
+  height: calc(53 * var(--u));
+  padding: 0 calc(14 * var(--u));
+  font-size: calc(36 * var(--u));
+  box-shadow: none;
+}
+
+/* ========================================================== CHROME PIECES */
+
+.chip {
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+  color: var(--gold-rim);
+  box-shadow: inset 0 -2px 0 var(--gold-dark), 0 2px 0 rgba(0, 0, 0, 0.15);
+}
+
+/* glossy pills: white gloss band, the colour, a deeper band and a hard rim.
+   Green = go. Orange = the other way. Labels are cream, stroked in the rim. */
+.btn,
+.btn--primary,
+.btn--ghost,
+.btn--hero {
+  --b-hi: var(--orange-hi); --b: var(--orange); --b-dark: var(--orange-dark); --b-rim: var(--orange-rim);
+  color: #FFFDF2;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse 70% 38% at 50% 8%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, var(--b-hi) 0%, var(--b) 42%, var(--b-dark) 100%);
+  box-shadow:
+    inset 0 -4px 0 var(--b-rim),
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    0 4px 0 color-mix(in srgb, var(--b-rim) 85%, #000),
+    0 8px 14px rgba(10, 20, 40, 0.28);
+  -webkit-text-stroke: 3px var(--b-rim);
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 var(--b-rim);
+  font-weight: 800;
+}
+.btn--primary,
+.btn--hero {
+  --b-hi: var(--lime-hi); --b: var(--lime); --b-dark: var(--lime-dark); --b-rim: var(--lime-rim);
+}
+.btn:hover,
+.btn--primary:hover,
+.btn--ghost:hover {
+  background:
+    radial-gradient(ellipse 70% 38% at 50% 8%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, var(--b-hi) 0%, var(--b) 46%, var(--b-dark) 100%);
+}
+.btn:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 var(--b-rim), 0 2px 0 var(--b-rim); }
+.btn--icon { -webkit-text-stroke: 0; text-shadow: none; }
+
+/* ================================================================ DIALOGS
+   A thick violet frame with a 3D bevel, a cream paper body, the title in candy
+   letters (gold, outlined in the darkest violet), one glossy green button. */
+.wincard__inner,
+.sheet__inner {
+  background: linear-gradient(180deg, var(--cream-hi) 0%, var(--cream) 100%);
+  border: 7px solid var(--cr);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 0 0 2px var(--cream-edge),
+    0 0 0 3px var(--cr-dark),
+    0 7px 0 3px var(--cr-deep),
+    0 22px 44px rgba(10, 5, 20, 0.5);
+  color: var(--brown);
+}
+.wincard__inner h2,
+.sheet__inner h2 {
+  color: var(--candy-hi);
+  -webkit-text-stroke: 6px var(--cr-ink);
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 var(--cr-ink);
+  font-size: 30px;
+}
+.wincard__inner p,
+.sheet__inner p { color: var(--brown-soft); }
+.sheet { background: rgba(29, 15, 110, 0.55); }
+.winover__title {
+  color: #FFFFFF;
+  -webkit-text-stroke: 6px var(--cr-ink);
+  text-shadow: 0 4px 0 var(--cr-ink);
+}
+.winover__eyebrow,
+.winover__line {
+  color: #FFFFFF;
+  -webkit-text-stroke: 3px var(--cr-ink);
+  paint-order: stroke fill;
+  opacity: 1;
+}
+.wochip {
+  background: #ffffff;
+  color: var(--brown);
+  box-shadow: 0 3px 0 rgba(29, 15, 110, 0.45);
+}
+.achtoast {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 3px var(--gold), 0 4px 0 var(--gold-dark), 0 10px 22px rgba(20, 10, 30, 0.35);
+}
+.achtoast__eyebrow { color: var(--gold-rim); }
+.toast {
+  background: #ffffff;
+  color: var(--brown);
+  box-shadow: inset 0 0 0 3px var(--cr), 0 4px 0 var(--cr-dark), 0 10px 22px rgba(20, 10, 30, 0.35);
+}
+
+/* ================================================================ SCREENS */
+
+/* the screen header, laid out like Toon Blast's tab screens (rt_026_tab_team,
+   measured in --tb), coloured like Fluffy Drop's dialog banner: a violet band
+   darkening upward, a lit lip, then the same gold trim the bottom nav wears;
+   the title big and centred in candy gold, outlined in the darkest violet;
+   back is the sky chrome button */
+.screen__head {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(118 * var(--tb)) 1fr calc(118 * var(--tb));
+  align-items: center;
+  gap: 0;
+  padding: calc(26 * var(--tb) + var(--safe-top)) calc(30 * var(--tb)) calc(30 * var(--tb));
+  margin-bottom: calc(20 * var(--tb));
+  background: linear-gradient(180deg, #3A26B8 0%, var(--cr-dark) 45%, #5A40E4 100%);
+  box-shadow: inset 0 calc(-6 * var(--tb)) 0 var(--cr-hi);
+  backdrop-filter: none;
+}
+.screen__head::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  bottom: calc(-20 * var(--tb));
+  height: calc(20 * var(--tb));
+  background: linear-gradient(180deg, var(--gold-rim) 0%, var(--gold-rim) 14%, var(--gold-hi) 15%, var(--gold) 75%, var(--cr-ink) 76%);
+  box-shadow: 0 calc(6 * var(--tb)) calc(10 * var(--tb)) rgba(29, 15, 110, 0.35);
+}
+.screen__title {
+  grid-column: 2;
+  justify-self: center;
+  font-family: var(--font-display);
+  font-size: calc(92 * var(--tb));
+  font-weight: var(--fw-chunky);
+  line-height: 1.1;
+  color: var(--candy-hi);
+  -webkit-text-stroke: calc(13 * var(--tb)) var(--cr-ink);
+  text-shadow: 0 calc(7 * var(--tb)) 0 var(--cr-ink);
+  white-space: nowrap;
+}
+.screen__back {
+  grid-column: 1;
+  width: calc(112 * var(--tb)); height: calc(112 * var(--tb));
+  padding: calc(22 * var(--tb));
+  border: none;
+  cursor: pointer;
+}
+.screen__back:hover { transform: translateY(calc(-3 * var(--tb))); }
+.screen__back .glyph { width: 100%; height: 100%; }
+.panelcard {
+  background: #ffffff;
+  box-shadow: 0 4px 0 rgba(10, 60, 100, 0.2), 0 10px 20px rgba(10, 40, 80, 0.16);
+  color: var(--brown);
+}
+.pick__kind {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--brown-soft);
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* ================================================================== SPLASH */
+.splash {
+  background:
+    radial-gradient(60% 34% at 50% 30%, rgba(255, 246, 200, 0.9) 0%, rgba(255, 246, 200, 0) 70%),
+    radial-gradient(80% 26% at 15% 100%, var(--bank) 0%, rgba(95, 203, 82, 0) 70%),
+    radial-gradient(80% 26% at 90% 100%, var(--bank) 0%, rgba(95, 203, 82, 0) 70%),
+    linear-gradient(180deg, #7FDCFF 0%, #62D0FA 38%, #22B2E4 70%, #0C82BE 100%);
+}
+.splash__frog { width: 168px; height: 168px; filter: drop-shadow(0 8px 10px rgba(10, 40, 50, 0.35)); }
+.splash__title {
+  font-size: 54px;
+  color: var(--candy-hi);
+  -webkit-text-stroke: 7px var(--cr-ink);
+  filter: drop-shadow(0 5px 0 var(--cr-ink)) drop-shadow(0 10px 14px rgba(29, 15, 110, 0.35));
+}
+.splash__tag {
+  color: #FFFFFF;
+  -webkit-text-stroke: 4px var(--on-world-stroke);
+  opacity: 1;
+}
+.splash__hint {
+  color: #FFFFFF;
+  font-weight: 800;
+  -webkit-text-stroke: 3px var(--on-world-stroke);
+  paint-order: stroke fill;
+}
+.splash__pad { opacity: 1; filter: drop-shadow(0 4px 6px rgba(10, 40, 50, 0.3)); }
+.splash__pad--2, .splash__pad--3 { opacity: 1; }
+
+/* ================================================================ HOME HUB
+   Toon Blast's home: a painted scene with the cast, a top bar, one big button,
+   and a bottom bar. */
+.home {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 660px;
+  margin: 0 auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.home__scene { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.home__scene {
+  background:
+    linear-gradient(180deg, #A9EBFF 0%, #6AD3FA 30%, #48C3F0 44%);
+}
+/* a painted backdrop (Home.jsx BACKDROP) covers the whole hub, centred a little
+   high so the frogs on it sit above the Play button; the CSS-drawn pond below
+   is only the fallback, so its pieces hide behind a painting */
+.home__painting {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.home__scene--painted > :not(.home__painting) { display: none; }
+.home__sun {
+  position: absolute; top: 6%; right: 10%;
+  width: 130px; height: 130px; border-radius: 50%;
+  background: radial-gradient(circle, #FFFBD6 0%, #FFE76A 45%, rgba(255, 220, 90, 0) 72%);
+}
+.home__cloud {
+  position: absolute; height: 34px; border-radius: 999px; background: #ffffff;
+  box-shadow: 22px -14px 0 4px #ffffff, 50px -4px 0 0 #ffffff;
+  opacity: 0.95;
+}
+.home__cloud--a { top: 15%; left: 8%; width: 90px; }
+.home__cloud--b { top: 25%; left: 58%; width: 70px; transform: scale(0.8); }
+/* the far bank: rolling green hills */
+.home__bank {
+  position: absolute; left: -10%; right: -10%; top: 30%; height: 14%;
+  background:
+    radial-gradient(60% 100% at 20% 100%, var(--bank) 0%, var(--bank) 60%, rgba(95, 203, 82, 0) 61%),
+    radial-gradient(55% 90% at 75% 100%, #4FBE47 0%, #4FBE47 60%, rgba(79, 190, 71, 0) 61%);
+}
+/* the pond itself, bright and deep */
+.home__water {
+  position: absolute; left: 0; right: 0; top: 40%; bottom: 0;
+  background:
+    radial-gradient(70% 18% at 50% 6%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 70%),
+    repeating-linear-gradient(176deg, rgba(255, 255, 255, 0.14) 0 3px, rgba(255, 255, 255, 0) 3px 38px),
+    linear-gradient(180deg, #3CC8EE 0%, #14A3DA 40%, #0B78B6 100%);
+}
+.home__reeds { position: absolute; width: 120px; height: 120px; bottom: 30%; }
+.home__reeds--l { left: -18px; }
+.home__reeds--r { right: -18px; transform: scaleX(-1); }
+.home__float { position: absolute; filter: drop-shadow(0 4px 4px rgba(0, 40, 80, 0.3)); }
+.home__float--1 { width: 64px; height: 64px; top: 56%; left: 6%; }
+.home__float--2 { width: 46px; height: 46px; top: 62%; right: 12%; }
+.home__float--3 { width: 54px; height: 54px; bottom: 21%; left: 14%; }
+.home__fly { position: absolute; top: 40%; left: 44%; width: 46px; height: 46px; animation: home-fly 9s ease-in-out infinite; }
+.home__flyart { width: 100%; height: 100%; }
+@keyframes home-fly {
+  0%, 100% { transform: translate(0, 0) rotate(20deg); }
+  50% { transform: translate(90px, -40px) rotate(70deg); }
+}
+
+/* ------------------------------------------------- the two chrome bars
+   Glass that sits on any painted scene: a deep indigo-navy tint (--chrome-glass,
+   which a scene may override), a light rim along the top and a soft dark drop.
+   No backdrop blur: a WebView recomputes one on every frame anything on Home
+   moves (pond-ui.css paints these solid enamel anyway). The top HUD is
+   separate floating capsules; the bottom is a floating dock. Icons are
+   standalone 3D objects, never on a disc. */
+:root {
+  --chrome-glass: rgba(28, 20, 78, 0.78);
+  --chrome-rim: rgba(255, 255, 255, 0.32);
+  --chrome-edge: rgba(255, 255, 255, 0.12);
+  --chrome-drop: rgba(10, 6, 40, 0.38);
+  --chrome-ink: #120A3C;
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+.home__stat,
+.home__gear,
+.homenav {
+  background: var(--chrome-glass);
+  box-shadow:
+    inset 0 calc(4 * var(--tb)) 0 var(--chrome-rim),
+    inset 0 0 0 calc(2 * var(--tb)) var(--chrome-edge),
+    0 calc(10 * var(--tb)) calc(26 * var(--tb)) var(--chrome-drop);
+}
+.home__top {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--tb));
+  margin: calc(28 * var(--tb) + var(--safe-top)) calc(24 * var(--tb)) 0 calc(20 * var(--tb));
+}
+/* the avatar badge: the gold ring on a glass rim, the face cropped inside */
+.home__avatar {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: calc(184 * var(--tb)); height: calc(184 * var(--tb));
+  padding: calc(8 * var(--tb));
+  border: none;
+  border-radius: 50%;
+  background: var(--chrome-glass);
+  box-shadow:
+    inset 0 calc(4 * var(--tb)) 0 var(--chrome-rim),
+    0 calc(10 * var(--tb)) calc(26 * var(--tb)) var(--chrome-drop);
+  cursor: pointer;
+  transition: transform 260ms var(--spring);
+}
+.home__avatar:active { transform: scale(0.9); }
+.home__avatarface {
+  display: grid;
+  place-items: center;
+  width: 100%; height: 100%;
+  overflow: hidden;
+  border: calc(14 * var(--tb)) solid;
+  border-color: var(--gold-hi) var(--gold) var(--gold-dark) var(--gold);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #E4F7FF 0%, #A6E1FA 60%, #6FC6EE 100%);
+  box-shadow:
+    inset 0 0 0 calc(3 * var(--tb)) var(--gold-rim),
+    inset 0 calc(6 * var(--tb)) calc(10 * var(--tb)) calc(3 * var(--tb)) rgba(40, 60, 100, 0.3);
+}
+/* the equipped frog's face, centred in the ring; no idle bob here, so it stays put */
+.home__avatarface .cell__art { width: 86%; height: 86%; margin: 0; }
+.home__avatarface .frog-art { animation: none; }
+/* a counter capsule: its 3D icon, 1.35x the capsule, overhangs the left end */
+.home__stat {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: calc(200 * var(--tb));
+  display: flex;
+  align-items: center;
+  height: calc(104 * var(--tb));
+  margin-left: calc(52 * var(--tb));
+  padding: 0 calc(30 * var(--tb)) 0 calc(100 * var(--tb));
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: transform 260ms var(--spring);
+}
+button.home__stat:active { transform: scale(0.92); }
+span.home__stat { cursor: default; }
+.home__stat--coins { padding-right: calc(70 * var(--tb)); }
+/* no "+" while the wardrobe is off (cosmetics.js WARDROBE_OPEN): the streak chip's padding */
+.home__stat--coins.home__stat--noplus { padding-right: calc(30 * var(--tb)); }
+.home__stat--on {
+  box-shadow:
+    inset 0 calc(4 * var(--tb)) 0 var(--chrome-rim),
+    0 0 0 calc(5 * var(--tb)) var(--gold),
+    0 calc(10 * var(--tb)) calc(26 * var(--tb)) var(--chrome-drop);
+}
+.home__staticon {
+  position: absolute;
+  left: calc(-48 * var(--tb));
+  top: 50%;
+  width: calc(140 * var(--tb)); height: calc(140 * var(--tb));
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.home__num {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: calc(76 * var(--tb));
+  font-weight: var(--fw-chunky);
+  line-height: 1;
+  color: #FFFFFF;
+  -webkit-text-stroke: calc(12 * var(--tb)) var(--chrome-ink);
+  paint-order: stroke fill;
+  text-shadow: 0 calc(5 * var(--tb)) 0 var(--chrome-ink);
+  font-variant-numeric: tabular-nums;
+}
+/* the green "+" bump on the coin capsule's right end */
+.home__plus {
+  position: absolute;
+  right: calc(-14 * var(--tb));
+  top: 50%;
+  width: calc(76 * var(--tb)); height: calc(76 * var(--tb));
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  padding: 0 0 calc(6 * var(--tb));
+  border: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 28%, var(--lime-hi) 0%, var(--lime) 55%, var(--lime-dark) 100%);
+  box-shadow:
+    inset 0 calc(-5 * var(--tb)) 0 var(--lime-rim),
+    0 calc(5 * var(--tb)) calc(10 * var(--tb)) var(--chrome-drop);
+  font-family: var(--font-display);
+  font-size: calc(70 * var(--tb));
+  font-weight: var(--fw-chunky);
+  line-height: 1;
+  color: #FFFFFF;
+  -webkit-text-stroke: calc(8 * var(--tb)) var(--lime-rim);
+  paint-order: stroke fill;
+  cursor: pointer;
+  transition: transform 260ms var(--spring);
+}
+.home__plus:active { transform: translateY(-50%) scale(0.85); }
+/* settings: a small rounded-square glass button holding a free 3D gear */
+.home__gear {
+  flex: none;
+  width: calc(112 * var(--tb)); height: calc(112 * var(--tb));
+  margin-left: auto;
+  padding: calc(12 * var(--tb));
+  border: none;
+  border-radius: calc(32 * var(--tb));
+  cursor: pointer;
+  transition: transform 260ms var(--spring);
+}
+.home__gear:active { transform: scale(0.88); }
+.home__gear img {
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 calc(5 * var(--tb)) calc(4 * var(--tb)) rgba(0, 0, 0, 0.35));
+  transition: transform 400ms var(--spring);
+}
+.home__gear--on img { transform: rotate(60deg); }
+/* the sky button: every screen's back button, the wardrobe's arrows */
+.screen__back,
+.wardrobe__nav {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 18%, #D4FAFF 0%, var(--blue-hi) 20%, #22C2F2 48%, var(--blue-dark) 74%, #0563A8 100%);
+  box-shadow:
+    inset 0 0 0 calc(5 * var(--tb)) var(--blue-rim),
+    inset 0 calc(-8 * var(--tb)) 0 calc(5 * var(--tb)) #04589E,
+    0 0 0 calc(8 * var(--tb)) var(--cr-ink),
+    0 calc(5 * var(--tb)) 0 calc(9 * var(--tb)) var(--cr-hi);
+}
+.glyph { display: block; filter: drop-shadow(0 calc(4 * var(--tb)) 0 rgba(3, 40, 90, 0.55)); }
+.glyph__ink > * { fill: #033E78; stroke: #033E78; stroke-width: 9; stroke-linejoin: round; }
+.home__pop { position: absolute; top: calc(100% + 10px); left: 0; z-index: 20; }
+.home__pop--right { left: auto; right: 0; }
+.home__howto { width: 100%; margin-top: 10px; }
+
+/* the cast on stage: your frog big in the middle, two friends either side */
+.home__stage {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  container-type: size;
+  /* seven quick taps here switch developer mode: no double-tap zoom */
+  touch-action: manipulation;
+}
+.home__hero,
+.home__friend {
+  position: absolute;
+  bottom: 4%;
+}
+/* sized by height, capped by width (the renders are ~0.72-0.76 wide per tall),
+   so Pip takes about 62% of a phone and the two friends peek out either side.
+   The current renders carry their pad's stems, which hang down into the water
+   below the pad; the caps are a touch higher than the stemless renders needed
+   so the bodies don't shrink, but no more — any bigger and Pip hides the
+   friends. */
+/* The main frog (hero-<id>.webp) is ~0.83 wide per tall, headroom included
+   for Spike's horns and Rosa's flower, so its width cap is lower to keep the
+   same ~62% of the stage width Pip had. */
+.home__hero { left: 50%; height: min(90%, 520px); height: min(90cqh, 76cqw, 520px); transform: translateX(-50%); z-index: 3; bottom: 1%; }
+/* the friends are the same squarer render, so they're capped narrower and
+   stand a little past the edges to peek out from behind your frog */
+.home__friend { height: min(56%, 280px); height: min(56cqh, 44cqw, 280px); z-index: 2; bottom: 18%; }
+.home__friend--l { left: -3%; }
+.home__friend--r { right: -3%; }
+.home__frog {
+  position: relative;
+  display: block;
+  height: 100%;
+  width: auto;
+  filter: drop-shadow(0 8px 8px rgba(0, 40, 80, 0.3));
+  animation: home-bob 2.8s ease-in-out infinite;
+  transform-origin: 50% 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.home__friend--l .home__frog { animation-delay: -0.9s; }
+.home__friend--r .home__frog { animation-delay: -1.7s; }
+/* On `translate` and `scale`, not `transform`, so it runs on the compositor
+   alongside an entrance on `transform` (Customize's wd-in / wd-new): two
+   animations on one property both fall back to the main thread. */
+@keyframes home-bob {
+  0%, 100% { translate: 0 0; scale: 1 1; }
+  50% { translate: 0 -6px; scale: 0.98 1.02; }
+}
+.home__name {
+  margin-top: -6px;
+  padding: 3px 16px;
+  border-radius: 999px;
+  background: var(--cream-hi);
+  color: var(--cr-dark);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: var(--fw-chunky);
+  box-shadow: 0 0 0 3px var(--cr), 0 4px 0 2px var(--cr-dark);
+}
+
+/* the one big call to action */
+.home__play {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  /* room for the dock's current tab, which stands up out of the dock */
+  padding: 6px 0 calc(72 * var(--tb));
+}
+.home__badge { font-size: 12px; }
+.home__mapbtn { padding: 6px 16px; min-height: 0; font-size: 13px; }
+/* testers only: the tool buttons in a tight two-column block */
+.home__testers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  justify-content: center;
+  gap: 6px;
+  max-width: 94%;
+}
+.home__testers .home__mapbtn { padding: 5px 10px; font-size: 11.5px; white-space: nowrap; }
+.home__playbtn {
+  width: min(76%, 340px);
+  padding: 16px 18px 18px;
+  font-size: 36px;
+  border-radius: 28px;
+  -webkit-text-stroke: 6px var(--lime-rim);
+  text-shadow: 0 4px 0 var(--lime-rim);
+  animation: home-cta 2.2s ease-in-out infinite;
+}
+@keyframes home-cta {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+
+/* the bottom dock: floating glass with rounded top corners, inset from the
+   sides; each tab a standalone 3D object whose top breaks above the dock. The
+   current tab is bigger, lifted onto a soft spotlight and named; the rest are
+   smaller and a little muted. A red dot marks news (the Daily is ready, a
+   league prize waiting). */
+/* "Developer mode on / off" (Home.jsx): a toast up in the sky, clear of the
+   top bar, the Play button and the bottom bar */
+.home__toast { top: 24%; bottom: auto; }
+.homenav {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  height: calc(150 * var(--tb) + var(--safe-bottom));
+  margin: 0 calc(18 * var(--tb));
+  padding: 0 calc(10 * var(--tb)) calc(14 * var(--tb) + var(--safe-bottom));
+  border-radius: calc(36 * var(--tb)) calc(36 * var(--tb)) 0 0;
+}
+.homenav__slot {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.homenav__slot:disabled { cursor: default; }
+.homenav__slot:disabled .homenav__btn { filter: saturate(0.2) brightness(0.8); opacity: 0.8; }
+.homenav__btn {
+  position: relative;
+  z-index: 1;
+  width: calc(164 * var(--tb)); height: calc(164 * var(--tb));
+  transform: translateY(calc(-24 * var(--tb))) scale(0.9);
+  transform-origin: 50% 100%;
+  filter: saturate(0.82);
+  transition: transform 320ms var(--spring), filter 200ms ease;
+}
+.homenav__btn .glyph {
+  width: 100%; height: 100%;
+  filter: drop-shadow(0 calc(8 * var(--tb)) calc(6 * var(--tb)) rgba(8, 4, 30, 0.45));
+}
+.homenav__slot:hover:not(:disabled) .homenav__btn { transform: translateY(calc(-32 * var(--tb))) scale(0.96); }
+.homenav__slot:active:not(:disabled) .homenav__btn { transform: scale(0.78); transition-duration: 90ms; }
+/* the current tab: lifted, 1.25x, full colour, on a glowing spotlight */
+.homenav__slot--on::before {
+  content: '';
+  position: absolute;
+  left: 4%; right: 4%;
+  top: calc(10 * var(--tb));
+  bottom: calc(4 * var(--tb));
+  border-radius: calc(30 * var(--tb));
+  background:
+    radial-gradient(60% 55% at 50% 40%, rgba(255, 236, 140, 0.55) 0%, rgba(255, 210, 60, 0.18) 55%, rgba(255, 210, 60, 0) 100%),
+    rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 calc(3 * var(--tb)) 0 rgba(255, 255, 255, 0.25);
+}
+.homenav__slot--on .homenav__btn,
+.homenav__slot--on:hover .homenav__btn {
+  transform: translateY(calc(-26 * var(--tb))) scale(1.25);
+  filter: none;
+}
+.homenav__slot--on .homenav__btn .glyph { animation: homenav-wobble 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes homenav-wobble {
+  0%, 70%, 100% { transform: rotate(0) scale(1); }
+  76% { transform: rotate(-6deg) scale(1.04); }
+  84% { transform: rotate(5deg) scale(1.02); }
+  92% { transform: rotate(-2deg) scale(1); }
+}
+.homenav__label {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(2 * var(--tb));
+  font-family: var(--font-display);
+  font-size: calc(32 * var(--tb));
+  font-weight: var(--fw-chunky);
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: nowrap;
+}
+.homenav__slot--on .homenav__label {
+  margin-top: calc(-10 * var(--tb));
+  font-size: calc(44 * var(--tb));
+  color: #FFFFFF;
+  -webkit-text-stroke: calc(9 * var(--tb)) var(--chrome-ink);
+}
+/* news: a red dot on the icon's top right */
+.homenav__dot {
+  position: absolute;
+  z-index: 2;
+  top: calc(-64 * var(--tb));
+  left: calc(50% + 38 * var(--tb));
+  width: calc(36 * var(--tb)); height: calc(36 * var(--tb));
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, var(--red-hi) 0%, var(--red) 60%, var(--red-dark) 100%);
+  box-shadow: 0 0 0 calc(5 * var(--tb)) #FFFFFF, 0 calc(4 * var(--tb)) calc(8 * var(--tb)) var(--chrome-drop);
+  animation: homenav-dot 1.6s ease-in-out infinite;
+}
+@keyframes homenav-dot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) {
+  .homenav__slot--on .homenav__btn .glyph, .homenav__dot { animation: none; }
+}
+
+/* ======================================================== PAINTED UI ART
+   Icons and frames generated for this game (UI_ICON_PROMPTS.md), cut into
+   assets/ui/ by tools/cast/cut-sheet.mjs. Loaded last so it overrides the
+   drawn chrome above. Icons render as <img> (UiIcon in art.jsx). */
+
+.uiicon,
+.line__icon,
+.btn__icon {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  object-fit: contain;
+  vertical-align: -0.28em;
+  -webkit-text-stroke: 0;
+}
+.btn__icon { width: 1.35em; height: 1.35em; margin-right: 2px; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.18)); }
+.line__icon { width: 1.15em; height: 1.15em; }
+img.glyph { width: 100%; height: 100%; object-fit: contain; }
+.glyph--face { transform: scale(1.12); }
+.puart { object-fit: contain; }
+.home__staticon img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 calc(6 * var(--tb)) calc(5 * var(--tb)) rgba(8, 4, 30, 0.45)); }
+.mpill .heart img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.mhead__icon { display: inline-block; height: 1em; width: 1.1em; object-fit: contain; vertical-align: -0.1em; }
+.winover__star-art { object-fit: contain; }
+.wochip i .uiicon { width: 18px; height: 18px; vertical-align: -4px; }
+.winover__reward .puart { width: 1.5em; height: 1.5em; }
+
+/* small badges that were text glyphs on a coloured disc are now the art itself */
+.sday__check { background: none; }
+.sday__check .uiicon { width: 100%; height: 100%; display: block; }
+.streakpop__fire .uiicon { width: 34px; height: 34px; display: block; }
+.pick__on { top: 3px; right: 3px; }
+.pick__on .uiicon { width: 20px; height: 20px; display: block; }
+.pick__lock { gap: 4px; align-content: center; }
+.pick__lockicon { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+.ach__icon .uiicon { width: 40px; height: 40px; display: block; margin: 0 auto; }
+.league__tiericon .uiicon { width: 56px; height: 56px; display: block; }
+.update-toast__frog { width: 30px; height: 30px; object-fit: contain; }
+
+/* close buttons: the painted ✕ alone, no disc behind it */
+.ruledlg__close,
+.tut__close,
+.admodal__x,
+.update-toast__x { background: none; padding: 0; box-shadow: none; }
+.ruledlg__close .uiicon,
+.tut__close .uiicon,
+.admodal__x .uiicon,
+.update-toast__x .uiicon { width: 100%; height: 100%; display: block; }
+.ruledlg__close:hover,
+.tut__close:hover { background: none; }
+.update-toast__x { width: 26px; height: 26px; }
+.reward-btn__play { background: none; width: 28px; height: 28px; padding: 0; }
+.reward-btn__play .uiicon { width: 100%; height: 100%; display: block; }
+.btn__coin .uiicon { width: 1.3em; height: 1.3em; }
+
+/* glossy pills: the painted button (assets/ui/frame/btn-*.webp, 386×192) as a
+   9-slice. Each end is a quarter-round corner drawn at --cap, so a button of
+   any height or width keeps round ends and an unstretched rim. */
+.btn,
+.btn--primary,
+.btn--ghost,
+.btn--hero,
+.btn--buy,
+.reward-btn {
+  --cap: 22px;
+  --art: url('./assets/ui/frame/btn-orange.webp');
+  border-style: solid;
+  border-color: transparent;
+  border-width: calc(var(--cap) * 0.92) var(--cap);
+  border-image: var(--art) 88 96 fill / calc(var(--cap) * 0.92) var(--cap) stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0 4px;
+  min-height: calc(var(--cap) * 2.5);
+}
+.btn--primary,
+.btn--hero,
+.reward-btn { --art: url('./assets/ui/frame/btn-green.webp'); }
+.btn--buy {
+  --art: url('./assets/ui/frame/btn-gold.webp');
+  --b-rim: var(--gold-rim);
+  color: #FFFDF2;
+  -webkit-text-stroke: 3px var(--gold-rim);
+  text-shadow: 0 2px 0 var(--gold-rim);
+}
+.btn:disabled,
+.btn--primary:disabled,
+.btn--buy:disabled {
+  --art: url('./assets/ui/frame/btn-grey.webp');
+  -webkit-text-stroke-color: #5E5A54;
+  text-shadow: 0 2px 0 #5E5A54;
+  opacity: 1;
+}
+.btn:hover,
+.btn--primary:hover,
+.btn--ghost:hover,
+.btn--buy:hover:not(:disabled) { background: none; filter: brightness(1.06); }
+.btn:active { transform: translateY(2px); box-shadow: none; filter: brightness(0.96); }
+/* the old drawn hero button's hover/press shadows (styles.css) outrank the
+   base rule above and showed as a green bar under the painted art */
+.btn--hero:hover,
+.btn--hero:active { box-shadow: none; }
+.home__playbtn { --cap: 34px; padding: 0 6px; border-radius: 0; }
+
+/* dialogs: the painted cream panel with its violet rim, 9-sliced */
+.wincard__inner,
+.sheet__inner {
+  border: 26px solid transparent;
+  border-image: url('./assets/ui/frame/panel-violet.webp') 70 fill / 26px stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 18px 30px rgba(10, 5, 20, 0.45));
+}
+
+/* toasts: the painted white pill with its gold rim */
+.toast {
+  border: 18px solid transparent;
+  border-image: url('./assets/ui/frame/toast.webp') 64 fill / 18px stretch;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 8px 14px rgba(20, 10, 30, 0.3));
+}
+
+/* progress bars: a recessed violet track in a cream rim, a glossy green fill
+   (the look of frame/progress-*; drawn in CSS so the fill can be any width) */
+.progbar {
+  height: 14px;
+  background: linear-gradient(180deg, var(--cr-ink), #3A26B8);
+  box-shadow: 0 0 0 3px var(--cream), inset 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+.progbar__fill {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0 30%, rgba(255, 255, 255, 0) 30%),
+    linear-gradient(180deg, var(--lime-hi), var(--lime) 55%, var(--lime-dark));
+}
+/* the tester buttons stay packed small under the Play button */
+.home__testers .home__mapbtn { --cap: 13px; padding: 0 2px; min-height: 0; }
+/* a locked achievement: the badge in grey, dark enough to read on the white card */
+.ach--locked .ach__icon { filter: grayscale(1) brightness(0.8) contrast(1.1); opacity: 0.6; }
+/* the win screen's two side-by-side buttons: the frame's caps already pad them */
+.winover__row .btn { padding: 0 2px; white-space: nowrap; }
+/* the pretend ad wears the same painted panel as every other dialog */
+.admodal__inner {
+  border: 22px solid transparent;
+  border-image: url('./assets/ui/frame/panel-violet.webp') 70 fill / 22px stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 2px;
+  filter: drop-shadow(0 18px 30px rgba(10, 5, 20, 0.45));
+}
+
+/* =============================================================== TYPE SYSTEM
+   One set of text properties for the whole game, measured off the three
+   references (each on a 1080-wide phone):
+     • Toon Blast (AguBlack): button labels ~0.55 of the button's height,
+       outlines ~7% of the letter size plus a same-colour drop of about the same,
+       cream fill on every coloured surface, dark-brown ink on cream;
+     • Meowdoku (Roboto): primary labels 0.41-0.51 of the button, HUD label 50 /
+       value 58 (bold), dialog title 86 / body 54-60 (1.6x), win title 120 = 11%
+       of the screen width, warm brown ink instead of black;
+     • Fluffy Drop (Lilita One, baked titles): yellow-to-gold fill, a thick
+       outline in one cool colour, a soft drop under it.
+   Ours keeps Fredoka (display) and Nunito (reading) and takes the proportions:
+     1. outlines and drops are set in em, so a 12px label and a 46px title get
+        the same look instead of the same pixel count (a fixed 3px stroke was a
+        quarter of an 11px letter and filled the counters);
+     2. labels are sized against their buttons (primary ~0.43, standard ~0.38);
+     3. a stroked word gets a hair of extra tracking, so outlines never touch;
+     4. Nunito body text is never stroked; it carries the reading.
+   ========================================================================== */
+:root {
+  /* text-stroke is centred on the glyph edge and paint-order hides the inner
+     half, so 0.15em shows ~0.075em of outline: Toon Blast's 7% */
+  --type-stroke: 0.15em;
+  --type-stroke-thin: 0.11em;   /* labels under ~14px */
+  --type-drop: 0.07em;
+  --type-track: 0.012em;        /* stroked display words */
+  --btn-text: 19px;
+}
+
+/* --- stroked display text: one thickness rule ------------------------------ */
+.btn,
+.btn--primary,
+.btn--ghost,
+.btn--hero,
+.btn--buy,
+.wincard__inner h2,
+.sheet__inner h2,
+.winover__title,
+.screen__title,
+.home__playbtn,
+.homenav__label,
+.splash__title,
+.splash__tag,
+.mhead__value,
+.mhead__label {
+  -webkit-text-stroke-width: var(--type-stroke);
+  letter-spacing: var(--type-track);
+  line-height: 1.05;
+}
+.btn--icon { -webkit-text-stroke-width: 0; }
+.btn,
+.btn--primary,
+.btn--ghost,
+.btn--hero { text-shadow: 0 var(--type-drop) 0 var(--b-rim); }
+.btn--buy { text-shadow: 0 var(--type-drop) 0 var(--gold-rim); }
+.btn--icon { text-shadow: none; }
+.btn:disabled,
+.btn--primary:disabled,
+.btn--buy:disabled { text-shadow: 0 var(--type-drop) 0 #5E5A54; }
+.home__playbtn { text-shadow: 0 var(--type-drop) 0 var(--lime-rim); }
+.wincard__inner h2,
+.sheet__inner h2,
+.winover__title { text-shadow: 0 var(--type-drop) 0 var(--cr-ink); }
+.screen__title { text-shadow: 0 var(--type-drop) 0 var(--cr-ink); }
+.homenav__label { -webkit-text-stroke-color: var(--chrome-ink); text-shadow: 0 var(--type-drop) 0 var(--chrome-ink); }
+
+/* --- buttons: the label sized to the button -------------------------------- */
+.btn { font-size: var(--btn-text); }
+.btn--hero { font-size: 25px; }                             /* the one primary on a card */
+.home__playbtn { font-size: 44px; padding: 0 6px; }         /* ~0.43 of its height */
+.tut2__btn { font-size: 21px; }
+.home__testers .home__mapbtn {
+  font-size: 11.5px;
+  -webkit-text-stroke-width: var(--type-stroke-thin);
+}
+
+/* --- dialogs: title 1.75x the body, body readable at arm's length ---------- */
+.wincard__inner h2,
+.sheet__inner h2 { font-size: 30px; text-wrap: balance; }
+.wincard__inner p { font-size: 16px; line-height: 1.45; font-weight: 600; }
+.sheet__inner p { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
+
+/* --- the win praise: the banner (WinBanner.jsx) is the headline now, so the
+   line under it ("Perfect crossing!", a HARD pond's boast) steps down a size
+   and lands just after the last letter --------------------------------------- */
+.winover__title {
+  margin-top: 4px;
+  font-size: clamp(22px, 6.6vw, 28px);
+  text-wrap: balance;
+  animation-delay: calc(var(--t-title) + 520ms);
+}
+.winover__eyebrow,
+.winover__line {
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  -webkit-text-stroke-width: var(--type-stroke-thin);
+}
+
+/* --- the play-screen header: Meowdoku's 50 / 58, value bold ----------------- */
+.app--game .mhead__label { font-size: calc(50 * var(--u)); font-weight: 500; -webkit-text-stroke-width: 0; }
+.app--game .mhead__value { font-size: calc(60 * var(--u)); font-weight: 700; -webkit-text-stroke-width: 0; }
+
+/* --- reading text on the play screen ---------------------------------------- */
+.app--game .mrules .rulechip { font-size: calc(31 * var(--u)); font-weight: 700; line-height: 1.15; letter-spacing: 0; }
+.cbub--under .cbub__bubble { font-size: 15px; }
+.toast { font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--brown); }
+
+/* --- numbers that count: fixed-width digits, so a counter never jiggles ------ */
+.mhead__value,
+.mpill b,
+.home__num,
+.mtool__badge,
+.winover__reward { font-variant-numeric: tabular-nums; }
+
+/* ============================================================ WIN SCREEN
+   Candy, like Fluffy Drop's level complete, on Pip's own sky: the flat blue of
+   his renders with no glow or ray burst behind him (Zayan: no sun), so the
+   frog stands on the screen exactly as he stands in his portrait and the gold
+   letters, the stars and the green button are the brightest things on it. */
+.winover__wash {
+  background: var(--pip);
+  box-shadow: none;
+}
+/* the banner is taller than the one-line title it replaced, and a card with
+   every chip on it only just fits an 860px phone, so the frog also answers to
+   the height; with the testers' three questions on it, it gives back more, or
+   the way out falls off the bottom */
+.winover__hero { width: min(74vw, 284px, 30vh); }
+.winover__stage:has(.testerask) .winover__hero { width: min(48vw, 188px, 22vh); }
+
+/* ------------------------------------------------- the pond-complete banner
+   (WinBanner.jsx). Two rows; each word is centred on its own smear, row A a
+   little smaller and tipped one way, row B the other, overlapping like stacked
+   stickers. Letters are sized from --len so a long word still fits --bw.
+   h2.wbanner: the dialogs' own h2 rules (stroke, drop, size) must not reach in. */
+h2.wbanner {
+  --bw: min(92vw, 420px);
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  margin: -30px 0 0;
+  font-family: var(--font-display);
+  font-size: inherit;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  filter: drop-shadow(0 8px 10px rgba(29, 15, 110, 0.35));
+}
+/* the dialog cut: smaller, heading a panel, clear of its close button */
+h2.wbanner--dialog {
+  --bw: min(66vw, 248px);
+  margin: -8px auto 10px;
+  filter: drop-shadow(0 4px 6px rgba(29, 15, 110, 0.25));
+}
+.wbanner--dialog .wbanner__row--a { --max: 34px; }
+.wbanner--dialog .wbanner__row--b { --max: 46px; }
+/* a title split over two rows (balance() in WinBanner.jsx): the lower row is
+   often the longer, smaller one, so the rows only just touch rather than
+   overlap — the top row sits over the lower one and would cover its letters */
+.wbanner--dialog .wbanner__row--a { margin-bottom: -0.06em; }
+.wbanner__row {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0.16em 0.5em 0.24em;
+  font-size: min(var(--max), calc(var(--bw) / (var(--len) * 0.74)));
+}
+.wbanner__row--a { --max: 48px; rotate: -3deg; margin-bottom: -0.28em; z-index: 1; }
+.wbanner__row--b { --max: 60px; rotate: 1.5deg; }
+/* the four passes of the word (WinBanner.jsx), stacked in one cell */
+.wbanner__word { position: relative; display: grid; }
+.wbanner__layer { grid-area: 1 / 1; display: flex; align-items: center; paint-order: stroke fill; }
+.wbanner__gap { width: 0.42em; }
+
+/* the smear: painted lilac with a lit streak and a darker underside */
+.wbanner__smear {
+  position: absolute;
+  inset: 4% -2% 0;
+  width: 104%;
+  height: 96%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 0 var(--lilac-dark));
+  animation: wb-smear 300ms cubic-bezier(0.3, 0.8, 0.3, 1) calc(var(--t-title, 0ms) - 80ms) both;
+}
+.wbanner__row--b .wbanner__smear { inset: 6% -3% -12%; width: 106%; height: 108%; animation-delay: calc(var(--t-title, 0ms) + 90ms); }
+.wbanner__paint { fill: var(--lilac); }
+.wbanner__streak { fill: none; stroke: var(--lilac-hi); stroke-width: 7; stroke-linecap: round; opacity: 0.7; }
+@keyframes wb-smear {
+  from { clip-path: inset(0 100% 0 0); transform: scaleY(0.4); }
+  to   { clip-path: inset(0 0 0 0);    transform: scaleY(1); }
+}
+
+/* a letter. A hair of space each side, so neighbouring faces never touch and
+   the thin purple line can run between them */
+.wbanner__ch {
+  display: inline-block;
+  margin: 0 0.02em;
+  transform-origin: 50% 85%;
+  transform: translateY(var(--lift)) rotate(var(--tilt));
+  animation:
+    wb-pop 460ms cubic-bezier(0.2, 0.9, 0.3, 1.15) calc(var(--t-title, 0ms) + var(--i) * 38ms) both,
+    wb-bob 2400ms ease-in-out calc(var(--t-title, 0ms) + 1000ms + var(--i) * 90ms) infinite;
+}
+.wbanner__layer--deep { color: var(--plum); -webkit-text-stroke: 0.24em var(--plum); translate: 0 0.08em; }
+.wbanner__layer--rim  { color: var(--lilac); -webkit-text-stroke: 0.2em var(--lilac); }
+.wbanner__layer--line { color: #8A2BC2; -webkit-text-stroke: 0.075em #8A2BC2; }
+/* the face: lemon at the top, gold through the middle, orange at the foot,
+   with the gloss break a third of the way down (the stops sit on the caps) */
+.wbanner__layer--face .wbanner__ch {
+  -webkit-text-stroke: 0;
+  background: linear-gradient(180deg,
+    var(--candy-top) 16%, var(--candy-hi) 42%, var(--candy) 50%, var(--candy-foot) 86%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+@keyframes wb-pop {
+  0%   { opacity: 0; transform: translateY(70%) scale(0.2) rotate(calc(var(--tilt) - 28deg)); }
+  50%  { opacity: 1; transform: translateY(-16%) scale(1.24, 1.12) rotate(var(--tilt)); }
+  72%  { transform: translateY(5%) scale(0.92, 1.06) rotate(var(--tilt)); }
+  100% { opacity: 1; transform: translateY(var(--lift)) scale(1) rotate(var(--tilt)); }
+}
+/* The bob moves `translate`, which sits in front of the letter's own transform
+   (lift and tilt), so the letter lands exactly where a transform bob put it.
+   Two animations on `transform` cannot run on the compositor together: with
+   the pop's held last frame and the bob both on it, all 56 letter animations
+   ran on the main thread, every frame of the win screen. */
+@keyframes wb-bob {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -7%; }
+}
+@media (max-height: 700px) {
+  .winover__hero { width: min(40vw, 150px); }   /* styles.css's short-screen size, restated after the cap above */
+  h2.wbanner--win { margin-top: -18px; }
+  .wbanner--win .wbanner__row--a { --max: 38px; }
+  .wbanner--win .wbanner__row--b { --max: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wbanner__smear, .wbanner__ch { animation: none; }
+}
+
+/* ================================================================ PIP SKY
+   Every screen that sits over the game, and every screen of its own, is Pip's
+   sky (--pip, the blue behind his renders), with a soft white light in the
+   middle. The panels on it stay cream in the violet frame, headed by the candy
+   letters (CandyBanner), so a dialog reads as a card held up against the sky. */
+.sheet,
+.wincard,
+.ruledlg,
+.howto {
+  background:
+    radial-gradient(circle at 50% 40%, var(--pip-glow) 0%, rgba(255, 255, 255, 0) 55%),
+    var(--pip);
+  backdrop-filter: none;
+}
+body:has(.splash),
+body:has(.app--stats),
+body:has(.app--league),
+body:has(.app--customize) { background: var(--pip); }
+.splash {
+  background:
+    radial-gradient(60% 34% at 50% 34%, rgba(255, 252, 226, 0.85) 0%, rgba(255, 252, 226, 0) 70%),
+    var(--pip);
+}
+
+/* the rules and how-to cards wear the same painted panel as every dialog */
+.howto__inner,
+.ruledlg__inner {
+  border: 26px solid transparent;
+  border-image: url('./assets/ui/frame/panel-violet.webp') 70 fill / 26px stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 12px 8px 6px;
+  filter: drop-shadow(0 18px 30px rgba(10, 60, 110, 0.35));
+}
+.ruledlg__close { top: 0; right: 0; width: 34px; height: 34px; }
+/* the title stays centred and clear of the ✕: the card is the screen less
+   ~176px of margin, frame and close button, and the letters' padding adds ~13% */
+.howto .wbanner--dialog,
+.ruledlg .wbanner--dialog { --bw: min(calc((100vw - 176px) * 0.88), 196px); }
+/* only the top row shares its line with the ✕; a second row has the card's
+   full width */
+.howto .wbanner--two .wbanner__row--b,
+.ruledlg .wbanner--two .wbanner__row--b { --bw: min(calc(100vw - 132px), 240px); }
+/* the rule popup has its "RULE 2 OF 3" line above the title: no pulling up into it */
+.ruledlg h2.wbanner--dialog { margin-top: 4px; }
+
+/* text on the cream: indigo, never the old pastel greys and greens */
+.sheet__inner p,
+.ruledlg__eyebrow,
+.howto__lede { color: var(--indigo-soft); }
+.ruledlg__eyebrow { font-weight: 800; margin-top: -2px; }
+.ruledlg__line { color: var(--indigo); }
+
+/* ---- the Home popovers (settings, the daily streak): small Pip-sky cards in a
+   white ring and the violet edge, each row a white pill */
+.settingsmenu,
+.streakpop {
+  --ink: var(--indigo);
+  --ink-soft: var(--indigo);
+  --ink-faint: var(--indigo);
+  background: var(--pip);
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 4px #FFFFFF,
+    0 0 0 7px var(--cr-dark),
+    0 6px 0 7px var(--cr-ink),
+    0 18px 30px rgba(10, 60, 110, 0.35);
+}
+.settingsmenu { top: calc(100% + 14px); padding: 12px 12px 14px; }
+.streakpop { top: calc(100% + 14px); }
+.settingsmenu h4 {
+  margin: 0 0 2px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: var(--fw-chunky);
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  -webkit-text-stroke: 0.15em var(--cr-ink);
+  paint-order: stroke fill;
+  text-shadow: 0 0.07em 0 var(--cr-ink);
+  text-align: center;
+}
+.settingsmenu .setrow {
+  margin-top: 8px;
+  padding: 8px 10px 8px 14px;
+  border: none;
+  border-radius: 14px;
+  background: #FFFFFF;
+  box-shadow: 0 3px 0 rgba(29, 15, 110, 0.2);
+}
+.settingsmenu .setrow__label { font-weight: 800; }
+.settingsmenu .home__howto { margin-top: 12px; }
+.streakpop__headtext b { font-family: var(--font-display); font-size: 18px; }
+.streakpop .sday { background: #FFFFFF; box-shadow: 0 2px 0 rgba(29, 15, 110, 0.18); }
+.streakpop .sday--done { background: color-mix(in srgb, var(--pad) 22%, #FFFFFF); }
+.streakpop .sday--today { background: var(--gold-hi); box-shadow: inset 0 0 0 2px var(--gold-dark), 0 2px 0 rgba(29, 15, 110, 0.18); }
+.streakpop .sday--big:not(.sday--done) { background: color-mix(in srgb, var(--lilac) 22%, #FFFFFF); }
+.streakpop__note { font-weight: 700; }
+.settingsmenu .toggle:not(.toggle--on) { background: #B8ADEB; }
+/* the rule popup's demo board is a .pond inside the play screen, so the play
+   board's fixed width (.app--game .pond) reached it and cropped it; it takes
+   the card's width instead */
+.app--game .ruledlg__board .pond { --board-w: min(236px, 100vw - 124px, 28vh); }
+
+/* ================================================================ WARDROBE
+   Customize (Customize.jsx): one frog at a time on Pip's sky, head to toe, a
+   sky disc either side to walk the cast, the name in candy letters, and one
+   button. Every line under the frog keeps its height from frog to frog, so the
+   button never moves under the thumb. */
+.wardrobe__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 16px calc(18px + var(--safe-bottom));
+}
+.wardrobe__purse {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 14px 3px 5px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: 0 3px 0 rgba(29, 15, 110, 0.2);
+}
+.wardrobe__purse .uiicon { width: 26px; height: 26px; vertical-align: 0; }
+.wardrobe__purse b {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: var(--fw-chunky);
+  color: var(--indigo);
+  font-variant-numeric: tabular-nums;
+}
+.wardrobe__stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 150px;
+  width: 100%;
+  margin-top: 4px;
+  touch-action: pan-y;
+  user-select: none;
+}
+.wardrobe__frog {
+  position: absolute;
+  top: 0;
+  left: 48px;
+  width: calc(100% - 96px);
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 12px 14px rgba(10, 60, 110, 0.3));
+  -webkit-user-drag: none;
+  animation:
+    wd-in 380ms cubic-bezier(0.2, 1.4, 0.4, 1) both,
+    home-bob 2.8s ease-in-out 600ms infinite;
+}
+.wardrobe__frog--new {
+  animation:
+    wd-new 720ms cubic-bezier(0.2, 1.5, 0.4, 1) both,
+    home-bob 2.8s ease-in-out 900ms infinite;
+}
+@keyframes wd-in {
+  from { opacity: 0; transform: translateY(6%) scale(0.86); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes wd-new {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.14, 0.9); }
+  60%  { transform: scale(0.95, 1.08); }
+  100% { transform: none; }
+}
+/* The bought frog's gold flare. It was a drop-shadow animated inside wd-new,
+   and a filter in keyframes re-rasterises the frog every frame. Now a copy of
+   the frog sits under it (Customize.jsx) wearing the gold glow as a FIXED
+   drop-shadow, squashing in step with the frog and fading in and out by
+   opacity alone — the same halo hugging the frog's outline, at its peak 60%
+   of the way through, with no filter animated. */
+.wardrobe__flare {
+  position: absolute;
+  top: 0;
+  left: 48px;
+  width: calc(100% - 96px);
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 22px rgba(255, 210, 60, 0.95));
+  opacity: 0;
+  animation:
+    wd-new 720ms cubic-bezier(0.2, 1.5, 0.4, 1) both,
+    wd-flare 720ms linear both;
+}
+@keyframes wd-flare {
+  0%   { opacity: 0; }
+  60%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+.wardrobe__nav {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 56px;
+  height: 56px;
+  padding: 13px;
+  border: none;
+  cursor: pointer;
+  translate: 0 -50%;
+}
+.wardrobe__nav:active { scale: 0.92; }
+.wardrobe__nav .glyph { width: 100%; height: 100%; }
+.wardrobe__nav--prev { left: 0; }
+.wardrobe__nav--next { right: 0; }
+.wardrobe__nav--next .glyph { transform: scaleX(-1); }
+.wardrobe__lock,
+.wardrobe__on {
+  position: absolute;
+  top: 4px;
+  width: 46px;
+  height: 46px;
+  filter: drop-shadow(0 3px 3px rgba(10, 60, 110, 0.35));
+}
+.wardrobe__lock { left: 58px; }
+.wardrobe__on { right: 58px; }
+.wardrobe__lock .uiicon,
+.wardrobe__on .uiicon { width: 100%; height: 100%; display: block; }
+
+.wardrobe__info {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  animation: wo-up 320ms ease-out both;
+}
+.wardrobe__info h2.wbanner--dialog { margin: 6px auto 0; }
+.wardrobe__species,
+.wardrobe__blurb,
+.wardrobe__need { margin: 0; max-width: 330px; text-align: center; color: var(--indigo); }
+.wardrobe__species {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: var(--fw-chunky);
+}
+.wardrobe__blurb { min-height: 2.9em; margin-top: 2px; font-size: 14px; font-weight: 600; line-height: 1.45; }
+.wardrobe__dots { display: flex; gap: 8px; margin: 10px 0 6px; }
+.wardrobe__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 2px var(--cr-dark);
+  transition: transform 160ms ease, background 160ms ease;
+}
+.wardrobe__dot--on { background: var(--gold); transform: scale(1.35); }
+.wardrobe__need { min-height: 1.4em; font-size: 13.5px; font-weight: 800; }
+/* .btn grows to fill a flex row; in this column that would be height */
+.wardrobe__btn { flex: none; width: min(100%, 340px); height: 72px; margin-top: 6px; }
+.wardrobe__coin { margin: 0 2px 0 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .wardrobe__frog, .wardrobe__frog--new, .wardrobe__info { animation: none; }
+  .wardrobe__flare { display: none; }
+}
+
+/* Praise (praise.js), in the pond-complete candy artwork. It hangs in the strip
+   between the board and the tray (.mgap--board keeps that strip at least 72px,
+   58px on short screens), like the coach line, so it never covers a tile the
+   player is looking at or a tool they might reach for, and it never takes a
+   tap. The biggest words are kept for the biggest moments: a sharp read is the
+   smallest cut, a stall-breaking Try it the largest. */
+.app--game .praiseslot {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 72px;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: praise-slot 1900ms ease-out both;   /* praise.js SHOW_MS */
+}
+h2.wbanner--praise {
+  --bw: min(78vw, 300px);
+  margin: 0;
+  filter: drop-shadow(0 4px 6px rgba(29, 15, 110, 0.25));
+}
+.wbanner--praise .wbanner__row--b { --max: 40px; }
+.praiseslot--read .wbanner--praise .wbanner__row--b { --max: 34px; }
+.praiseslot--eureka .wbanner--praise .wbanner__row--b { --max: 46px; }
+@keyframes praise-slot {
+  0%   { opacity: 0; scale: 0.7; }
+  14%  { opacity: 1; scale: 1.06; }
+  22%  { scale: 1; }
+  82%  { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 0.94; }
+}
+@media (max-height: 650px) {
+  .app--game .praiseslot { height: 58px; }
+  .app--game .praiseslot .wbanner--praise .wbanner__row--b { --max: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app--game .praiseslot { animation: none; }
+}

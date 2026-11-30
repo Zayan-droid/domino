@@ -1,0 +1,273 @@
+/* Pond Atelier — final UI layer. The puzzle's tile palette and rules remain
+   independent of these surfaces. Live type and scalable bevels keep controls
+   sharp at every screen size; rendered props supply the character. */
+:root {
+  --cr-hi: #ad83ff; --cr: #7948e8; --cr-dark: #5631b7; --cr-deep: #362071;
+  --cr-ink: #281454; --indigo: #29205f; --indigo-soft: #433674;
+  --brown: #29205f; --brown-soft: #433674; --ink: #29205f;
+  --ink-soft: #433674; --ink-faint: #514081;
+  --cream: #7948e8; --cream-hi: #a477ff; --cream-dark: #5431b1;
+  --lime-hi: #c5ff66; --lime: #8ce12b; --lime-dark: #4ba21c; --lime-rim: #2c641a;
+  --gold: #ffcd35; --gold-hi: #ffe575; --gold-dark: #df901e;
+  --on-world-stroke: #174e50;
+  --ui-shadow: 0 8px 0 #163f4033, 0 18px 40px #0c3b4430;
+}
+body:has(.splash), body:has(.app--stats), body:has(.app--league), body:has(.app--customize) {
+  background: var(--pip);
+}
+/* taps answer at once: no double-tap zoom wait. The board keeps its own
+   touch-action: none (styles.css), which wins for every cell inside it. */
+button, a, [role="button"], label, summary, select { touch-action: manipulation; }
+button:focus-visible, [role="button"]:focus-visible {
+  outline: 3px solid #ffe5a0; outline-offset: 5px;
+  filter: drop-shadow(0 0 2px #173e43);
+}
+.app--home { overflow: hidden; }
+
+/* Sculpted controls: a soft specular face, a substantial underside, and a
+   deliberate 4px press. Secondary actions use saturated mango and turquoise enamel. */
+.btn, .btn--primary, .btn--ghost, .btn--hero, .btn--buy, .reward-btn {
+  --face-top: #ffdd71; --face-mid: #ffbd38; --face-bottom: #ed9123;
+  --edge: #ffe16b; --foot: #a95d18; --label: #42265c;
+  border: 2px solid var(--edge); border-image: none; border-radius: 19px;
+  min-height: 54px; padding: 12px 22px;
+  background: var(--face-mid);
+  color: var(--label); font: 600 19px/1.15 var(--font-display);
+  letter-spacing: .01em; -webkit-text-stroke: 0;
+  text-shadow: none;
+  box-shadow: inset 0 2px 0 #ffe88199, inset 0 -3px 0 #0000000d, 0 5px 0 var(--foot), 0 9px 14px #28145426;
+  /* the press is the drop and the foot; the 2-4% brightness step snaps rather
+     than re-filtering the whole button on every frame of every tap */
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.btn--primary, .btn--hero, .reward-btn {
+  --face-top: #cbff78; --face-mid: #8ce12b; --face-bottom: #62bb16;
+  --edge: #d4ff71; --foot: #40831b; --label: #224412;
+}
+.btn--buy { --face-top: #ffe877; --face-mid: #ffcf36; --face-bottom: #eea120; --edge: #ffe97a; --foot: #ab6517; --label: #583317; }
+.btn--ghost { --face-top: #8af5ff; --face-mid: #3fd4ee; --face-bottom: #1daacb; --edge: #8aefff; --foot: #17739d; }
+.btn:hover:not(:disabled), .btn--primary:hover:not(:disabled), .btn--ghost:hover:not(:disabled), .btn--buy:hover:not(:disabled), .btn--hero:hover:not(:disabled) {
+  background: var(--face-mid);
+  filter: brightness(1.045); transform: translateY(-2px);
+  box-shadow: inset 0 2px 0 #ffe88199, inset 0 -3px 0 #0000000d, 0 7px 0 var(--foot), 0 12px 18px #28145426;
+}
+.btn:active:not(:disabled), .btn--hero:active:not(:disabled) {
+  transform: translateY(4px); filter: brightness(.98);
+  box-shadow: inset 0 2px 3px #00000015, 0 1px 0 var(--foot), 0 3px 6px #28145426;
+}
+.btn:disabled, .btn--primary:disabled, .btn--buy:disabled {
+  --face-top: #9e9bd9; --face-mid: #9494c4; --face-bottom: #797fb0;
+  --edge: #bdbee7; --foot: #535981; --label: #343b67;
+  opacity: .85; filter: none; text-shadow: none; -webkit-text-stroke: 0; cursor: not-allowed;
+}
+.btn__icon { width: 29px; height: 29px; flex: 0 0 auto; }
+.btn--hero { font-size: 23px; min-height: 62px; }
+.btn--icon { padding: 12px; }
+.screen__back, .mhead__btn, .wardrobe__nav, .pond-close {
+  border: 2px solid #85ecff; border-image: none; border-radius: 17px;
+  background: #14b9df;
+  box-shadow: inset 0 2px 0 #ffffff66, 0 4px 0 #156b9f, 0 7px 12px #28145433;
+  width: 48px; height: 48px; padding: 10px; flex-shrink: 0; cursor: pointer;
+  transition: transform 150ms ease;
+}
+.screen__back:active, .mhead__btn:active, .wardrobe__nav:active, .pond-close:active { transform: translateY(3px); }
+.pond-close .uiicon { width: 100%; height: 100%; }
+
+/* Home: keep the adventure painting open, with a small enamel HUD and dock. */
+/* 16px, not max(16px, the status bar): toon.css's margin already adds the bar,
+   and both together pushed the HUD down by the bar twice (2026-11-25) */
+.home__top { padding-top: 16px; }
+.home__top:has(.home__pop) { z-index: 21; }
+/* solid enamel, so no glass blur to recompute under the popovers */
+.home__stat, .home__gear, .homenav { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.home__stat {
+  background: #ffbf38; border: 2px solid #ffe575;
+  box-shadow: 0 4px 0 #8f541e99, 0 7px 14px #163d4733;
+}
+.home__num { color: #302050; -webkit-text-stroke: 0; text-shadow: 0 1px 0 #fff; }
+.home__gear { background: #7342d9; border-radius: 18px; padding: 5px; box-shadow: 0 4px 0 #321d6c99; }
+.home__play { gap: 12px; padding-bottom: 44px; }
+.home__playbtn {
+  width: min(78%, 340px); min-height: 80px; padding: 12px 24px;
+  display: flex; align-items: center; justify-content: center; gap: 18px;
+  border-radius: 26px; border-width: 3px; font-size: 32px;
+  animation: none; -webkit-text-stroke: 0; text-shadow: 0 1px 0 #eeffbb99;
+}
+.home__playbtn > span { display: flex; flex-direction: column; align-items: flex-start; }
+.home__playbtn small { font: 800 11px/1.3 'Nunito', sans-serif; letter-spacing: .15em; text-transform: uppercase; }
+.home__playicon { width: 46px; height: 46px; filter: drop-shadow(0 2px 2px #33552955); }
+.home__testers .home__mapbtn { font-size: 11px; min-height: 30px; padding: 4px 8px; border-radius: 9px; }
+
+/* All destinations retain the original plain blue background. */
+.screen { background: var(--pip); }
+/* the violet runs up under the status bar; the back button and title stay below it
+   (the flat 14px padding put them under the bar's clock on an edge-to-edge phone) */
+.screen__head { min-height: calc(82px + var(--safe-top)); padding: calc(14px + var(--safe-top)) 20px 14px; gap: 18px; background: #7040d7; border-bottom: 2px solid #ac79ff; box-shadow: 0 4px 15px #1e4e3b14; }
+.screen__head::after { display: none; }
+.screen__title { color: #ffe36b; font-size: 25px; -webkit-text-stroke: 0; text-shadow: none; letter-spacing: .01em; }
+.screen__body { padding: 22px 18px 32px; }
+.screen__inner { gap: 20px; }
+.screenintro { display: flex; align-items: center; gap: 16px; padding: 6px 2px 10px; }
+.screenintro__art { width: 82px; height: 82px; flex: 0 0 auto; filter: drop-shadow(0 7px 7px #2c554530); }
+.screenintro__eyebrow, .wardrobe__eyebrow { display: block; color: #433474; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .16em; }
+.screenintro h1 { margin: 5px 0 6px; font: 600 clamp(24px, 6vw, 33px)/1.05 var(--font-display); color: #332062; }
+.screenintro p { margin: 0; font-size: 13px; line-height: 1.5; color: #41336c; }
+.panelcard { background: #7544db; border: 2px solid #b386ff; border-radius: 24px; box-shadow: 0 5px 0 #432286aa, 0 10px 22px #2c146b33; padding: 20px; }
+.panelcard h3 { color: #ffe573; font-size: 12px; letter-spacing: .1em; }
+.stat { background: #4ad9ed; border: 1px solid #8af0ff; border-radius: 17px; padding: 19px 10px; box-shadow: inset 0 2px 4px #5162420c; }
+.stat:nth-child(2n) { background: #ffcb42; border-color: #ffe778; }
+.stat b { font-family: var(--font-display); font-weight: 600; font-size: 36px; color: #2f2060; }
+.stat span { color: #3d2d66; font-size: 12px; }
+.ach { background: #9e79ee; border: 1px solid #bd97ff; border-radius: 16px; }
+.ach__name { color: #2e175e; }
+.progbar { background: #3e2384; box-shadow: inset 0 2px 4px #123a394d, 0 1px 0 #fff; }
+.progbar__fill { background: #99eb35; }
+.app--league .screen { background: var(--pip); }
+.app--league .screenintro__eyebrow { color: #5c348f; }
+.app--league .screenintro h1 { color: #442080; }
+.app--league .panelcard { border-color: #c199ff; box-shadow: 0 5px 0 #47228488, 0 12px 22px #33395b20; }
+.league__tier { padding: 12px; border-radius: 18px; background: #ffca3d; }
+.league__tiericon .uiicon { width: 78px; height: 78px; }
+.league__row { margin: 6px 0; padding: 12px; border-radius: 13px; background: #a97df3; }
+.league__row:nth-child(-n+3) { background: #ffca55; }
+.league__row--you { background: #4ddbe9; box-shadow: inset 0 0 0 2px #19a7c5; }
+.league__rank { color: #653318; font-family: var(--font-display); }
+.league__note { color: #ffe59b; line-height: 1.6; }
+.app--customize .screen { background: var(--pip); }
+.wardrobe__eyebrow { margin: 10px 0 0; }
+.wardrobe__stage::before { content: ''; position: absolute; left: 15%; right: 15%; bottom: 0; height: 17%; border-radius: 50%; background: #7edb35; box-shadow: 0 10px 0 #39812a, 0 20px 24px #254b4d40; }
+.wardrobe__frog { padding-bottom: 12px; }
+.wardrobe__nav { border-radius: 50%; }
+.wardrobe__info { margin-top: 8px; }
+.wardrobe__purse { background: #ffcb3d; border: 1px solid #ffe776; }
+.wardrobe__species, .wardrobe__blurb, .wardrobe__need { color: #3c246e; }
+.wardrobe__dots { gap: 12px; }
+.wardrobe__dot { background: #8852dd; box-shadow: 0 0 0 2px #5935a4; }
+.wardrobe__dot--on { background: #ffce37; }
+
+/* Bright violet cards on the original plain blue screen. The sky is solid, so
+   no backdrop blur behind it: a WebView would recompute one over the whole
+   screen on every frame of every tap and transition in a dialog. */
+.sheet, .wincard, .ruledlg, .howto, .admodal, .tut2card {
+  background: var(--pip); backdrop-filter: none;
+}
+.sheet__inner, .wincard__inner, .howto__inner, .ruledlg__inner, .admodal__inner, .tut2card__inner {
+  border: 3px solid #b78bff; border-image: none; border-radius: 30px;
+  background: #7544db;
+  box-shadow: 0 0 0 5px #6130ba, 0 9px 0 5px #3b1d80, 0 26px 70px #082b4566;
+  padding: 26px 22px; filter: none; max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); overflow-y: auto;
+}
+.sheet__inner p { font-size: 14px; line-height: 1.55; letter-spacing: 0; font-weight: 600; }
+.sheet__actions { gap: 13px; }
+.menuscrim { background: var(--pip); backdrop-filter: none; }
+/* Centred with inset + auto margins, not translate(-50%, -50%): the `rise`
+   open animation also sets transform, and fought the centring (the card
+   opened off-centre and snapped into place). */
+.settingsmenu.home__pop {
+  position: fixed; inset: 0; margin: auto; height: fit-content;
+  width: min(370px, calc(100vw - 40px)); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); overflow-y: auto;
+  overscroll-behavior: contain; contain: layout paint;
+  padding: 26px 22px; border: 3px solid #b78bff; border-radius: 30px;
+  background: #7544db; text-align: center;
+  box-shadow: 0 0 0 5px #6130ba, 0 9px 0 5px #3b1d80, 0 26px 60px #082b4566;
+}
+.pond-close { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; padding: 9px; border-radius: 14px; }
+.settingsmenu__art { display: block; width: 78px; height: 78px; margin: 0 auto 12px; }
+.settingsmenu h4 { color: #ffe368; -webkit-text-stroke: 0; text-shadow: none; font-size: 30px; margin: 6px 0; letter-spacing: -.02em; }
+.settingsmenu__intro { margin: 0 0 22px; color: #ffdf93; font-size: 13px; }
+.settingsmenu .setrow { min-height: 64px; padding: 10px 13px; background: #49d8e9; border: 1px solid #8cefff; border-radius: 17px; box-shadow: inset 0 2px 3px #486b4210; }
+.settingsmenu .setrow__label { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #342160; }
+.setrow__art { width: 33px; height: 33px; }
+.toggle, .settingsmenu .toggle:not(.toggle--on) { min-width: 54px; height: 32px; background: #5a58a5; border: 2px solid #39377d; box-shadow: inset 0 3px 5px #1b392b30; }
+.toggle--on { background: #8cdd30; border-color: #5ca021; }
+.toggle::after { background: #ffde59; box-shadow: 0 2px 4px #273e3260; }
+.settingsmenu .home__howto { width: 100%; margin-top: 22px; }
+.settingsmenu__done { width: 100%; margin-top: 14px; font-size: 16px; }
+.streakpop { background: #8350e8; border: 3px solid #c599ff; box-shadow: 0 5px 0 #4f258f, 0 16px 34px #163e4644; border-radius: 25px; padding: 18px; }
+.streakpop__headtext b { color: #ffe477; }
+.streakpop .sday { border-radius: 12px; background: #ad80fa; }
+.streakpop .sday--today { background: #ffd13b; box-shadow: inset 0 0 0 2px #ffeb81, 0 3px 0 #c38620; }
+
+/* Gameplay chrome stays calm around the colorful logic grid. */
+.mtool { border: 2px solid #8ceeff; border-radius: 26px; background: #ffbf38; box-shadow: inset 0 2px 0 #ffe36b, 0 5px 0 #b4741e, 0 10px 18px #244f4c33; }
+.mtool__badge { background: #ff647a; color: #473719; box-shadow: 0 0 0 2px #ffb559, 0 3px 4px #674f2c33; }
+.mtool__name { color: #322162; -webkit-text-stroke: 0; text-shadow: 0 1px 0 #e7f4dd; }
+.tut2__pip--now { background: #ffce31; }
+.tut2__hint { color: #3a2372; }
+
+/* Titles are dimensional but never sacrifice legibility to thick outlines. */
+.wbanner__smear { display: none; }
+.wbanner__layer--deep { color: #43207f; -webkit-text-stroke-color: #43207f; }
+.wbanner__layer--rim { color: #be7fff; -webkit-text-stroke-color: #be7fff; }
+.wbanner__layer--line { color: #632598; -webkit-text-stroke-color: #632598; }
+.wbanner__layer--face .wbanner__ch { background: none; color: #ffdb38; -webkit-text-fill-color: #ffdb38; }
+.wbanner__ch { --tilt: 0deg !important; --lift: 0% !important; }
+
+/* Victory and failure keep the original plain blue background. */
+.winover__wash { background: var(--pip); }
+.winover { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+.winover__stage { min-width: 0; max-width: 440px; padding: 0 8px; justify-self: center; }
+.winover h2.wbanner { --bw: min(calc(100vw - 88px), 350px); max-width: 100%; }
+.winover__title { color: #332062; -webkit-text-stroke: 0; text-shadow: 0 1px 0 #fff4c7; font-size: 24px; }
+.winover__eyebrow, .winover__line { color: #3c286a; -webkit-text-stroke: 0; text-shadow: none; }
+.winover__chips { gap: 12px; }
+.wochip { background: #ffcc36; border: 2px solid #ffe57a; border-radius: 18px; color: #5a321c; box-shadow: 0 3px 0 #bb7d1d; }
+.winover__reward { background: #a77af3; color: #322060; border-radius: 16px; padding: 10px 16px; }
+.winover__actions { width: min(100%, 360px); gap: 16px; }
+.winover__row .btn { padding: 12px 10px; white-space: normal; font-size: 16px; }
+.wincard--fail .wincard__inner { background: #7544db; box-shadow: 0 0 0 5px #b478f6, 0 9px 0 5px #612f9e, 0 26px 70px #082b4566; }
+.splash { background: var(--pip); }
+.splash__frog { width: 210px; height: 210px; }
+.splash__title { color: #ffda3c; -webkit-text-stroke: 5px #63309f; text-shadow: 0 5px 0 #421c78; }
+.splash__tag { color: #3c246e; -webkit-text-stroke: 0; text-shadow: none; font-size: 17px; }
+.splash__hint { padding: 12px 24px; border-radius: 20px; background: #ffcc3c; color: #493065; }
+.toast { border: 2px solid #ffe77b; border-image: none; border-radius: 18px; padding: 12px 20px; background: #ffcb3e; color: #422465; box-shadow: 0 4px 0 #ac6d1c, 0 9px 24px #143e4840; }
+.map__head { background: #7948dc; }
+.node { border-radius: 20px; }
+
+/* Original dark dock with raised 3D props, against bright scene artwork. */
+.homenav {
+  background: #281951; border: none;
+  box-shadow: inset 0 2px 0 #9b78db88, 0 -3px 16px #23104233;
+}
+.homenav__slot--on::before { background: #6944ad; box-shadow: inset 0 2px 0 #b28aff88; }
+.homenav__label { color: #d7c7ff; text-shadow: 0 2px 0 #1b103f; }
+.homenav__slot--on .homenav__label { color: #ffdd49; }
+.home__num { text-shadow: none; }
+.screen__back:hover { background: #1fc5e7; }
+.sheet__inner, .wincard__inner, .howto__inner, .ruledlg__inner, .admodal__inner, .tut2card__inner,
+.settingsmenu, .streakpop, .panelcard { color: #ffe9a0; }
+.sheet__inner p, .wincard__inner p, .howto__lede, .ruledlg__line,
+.ruledlg__eyebrow, .tut2card__line, .tut2card__title, .tut2card__eyebrow,
+.streakpop__headtext span, .streakpop__note, .arcrow__name, .arcrow__n { color: #ffe9a0; }
+.tut2card__line b { color: #ffda35; }
+.panelcard .league__tier, .panelcard .league__row, .streakpop .sday { color: #33205d; }
+.wardrobe__purse b { color: #482661; }
+.winover__reward { color: #2c1858; }
+.btn--ghost { --label: #30205e; }
+.settingsmenu .screenintro__eyebrow { color: #ffd85a; }
+
+@media (max-width: 370px) {
+  .btn { padding-left: 14px; padding-right: 14px; font-size: 17px; }
+  .home__playbtn { font-size: 28px; }
+  .screen__body { padding: 18px 12px 26px; }
+  .screenintro { gap: 10px; }
+  .screenintro__art { width: 66px; height: 66px; }
+  .settingsmenu.home__pop { padding: 22px 16px; }
+  .panelcard { padding: 16px; }
+}
+@media (max-height: 740px) {
+  .home__play { padding-bottom: 34px; }
+  .home__playbtn { min-height: 66px; padding-top: 8px; padding-bottom: 8px; }
+  .wardrobe__eyebrow { margin: 0; }
+  .wardrobe__btn { height: 58px; min-height: 54px; }
+  .screen__head { min-height: calc(72px + var(--safe-top)); padding-top: calc(10px + var(--safe-top)); padding-bottom: 10px; }
+  .winover__actions { gap: 12px; margin-top: 14px; }
+  .winover__hero { width: min(34vw, 130px, 22vh); }
+  .winover__row { flex-direction: row; gap: 10px; }
+  .winover__row .btn { font-size: 14px; min-height: 46px; }
+  .winover__title { font-size: 20px; margin-top: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app *, .app *::before, .app *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

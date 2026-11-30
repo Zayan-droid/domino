@@ -1,0 +1,32 @@
+{
+  "config": {
+    "frequency": 400,
+    "firstDuration": 0.095,
+    "secondStart": 0.14,
+    "secondDuration": 0.11,
+    "attack": 0.002,
+    "release": 0.012,
+    "gain": 0.11,
+    "duration": 0.275,
+    "haptics": [
+      0,
+      40,
+      100,
+      40
+    ]
+  },
+  "metrics": {
+    "rms": 0.02557825761198915,
+    "padFullRms": 0.04179866205313042,
+    "padFirst275msRms": 0.07426001111928947,
+    "peak": 0.08971267193555832,
+    "firstRms": 0.028871357186170968,
+    "secondRms": 0.03280835954094669,
+    "gapPeak": 0,
+    "tailPeak": 0,
+    "below250": 1.598479683816381e-13,
+    "above7000": 4.230503521352173e-12,
+    "vowelResonance": 0.5719344407374322,
+    "presence": 0.04764703799524872
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "appId": "com.enablers.dominopath",
+  "appName": "Domino Path",
+  "webDir": "dist",
+  "loggingBehavior": "none",
+  "backgroundColor": "#74D2FB",
+  "android": {
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#74D2FB"
+  }
+}

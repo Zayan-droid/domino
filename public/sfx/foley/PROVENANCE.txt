@@ -1,0 +1,21 @@
+Original cartoon foley, synthesized from scratch by
+tools/audio/build-foley-v1.mjs --ship (designs in tools/audio/foley/designs.mjs,
+synthesis kit in tools/audio/foley/dsp.mjs). No third-party samples or recordings.
+Picked by Zayan from the round-1 auditions on 2026-11-26:
+  mark     B  Marker swipe
+  paint    B  Marker swipe
+  clear    A  Suction pop
+  region   C  Bubble chime
+  connect  A  Zip-snap
+  tap      C  Gummy press
+  enter    B  Swoosh-pop
+  hop      A  Leap thwip
+  splash   B  Fwee-ploosh
+  powerup  A  Fairy harp
+  wings    A  Dragonfly whirr
+  shield   A  Bubble shield
+  life     B  Bubble-up bell
+  fail     A  Sink & bubbles
+  landing  B  Pad bounce
+  star     A  Glass ting
+Each file is levelled against the approved pad and plays at unity gain.

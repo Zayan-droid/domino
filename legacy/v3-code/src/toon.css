@@ -1,0 +1,977 @@
+/* =============================================================================
+   Domino Path — the house look (ART_DIRECTION.md), loaded AFTER styles.css.
+
+   Three sources, each for one thing:
+     • the PLAY SCREEN copies Meowdoku's game page: round header buttons, level
+       and score, status pills, the rule card, a white board card, round tools;
+     • the BOARD is our own original one — flat bright patch tiles — on that
+       white card, the way Meowdoku presents its grid;
+     • the COLOUR IMPACT and the character presentation follow Toon Blast:
+       saturated, bright, warm chrome; glossy buttons; stroked display text; the
+       frog cast on the home hub and on every result screen. Our hues, their
+       intensity — Toon Blast's crimson role is our lotus raspberry.
+   ========================================================================== */
+
+:root {
+  /* --- chrome roles (Toon Blast's crimson role → lotus raspberry) --------- */
+  --cr-hi: #FF6FA2;   --cr: #EA2F71;    --cr-dark: #A9124D;  --cr-deep: #690A2E;
+  --cream-hi: #FFFAEE; --cream: #FBEBCB; --cream-dark: #EBCB92; --cream-edge: #D6A962;
+  --brown: #5A2A16;   --brown-soft: #8A5134;
+
+  --lime-hi: #D2FF6B; --lime: #6FD11B;  --lime-dark: #3E9B0B; --lime-rim: #276806;
+  --blue-hi: #8EDBFF; --blue: #1E98F2;  --blue-dark: #0F63C8; --blue-rim: #08398A;
+  --teal-hi: #7CF6EE; --teal: #12BFC6;  --teal-dark: #08818C; --teal-rim: #04505A;
+  --gold-hi: #FFF2A0; --gold: #FFC414;  --gold-dark: #E58A00; --gold-rim: #8A4B00;
+
+  /* the old token names, pointed at the new roles */
+  --ink: var(--brown);
+  --ink-soft: var(--brown-soft);
+  --ink-faint: #A5714E;
+  --card: #FFFFFF;
+  --card-2: #FFFFFF;
+  --card-ghost: rgba(255, 255, 255, 0.78);
+  --pad: var(--lime);
+  --pad-top: var(--lime-hi);
+  --pad-dark: var(--lime-dark);
+  --pad-rim: var(--lime-rim);
+  --gold-soft: #FFE9A8;
+  --gold-ink: var(--gold-rim);
+  --halo: rgba(255, 255, 255, 0);
+
+  /* --- the lilypad: a deep, glossy leaf --------------------------------- */
+  --lily-hi: #EFFFA8;
+  --lily-top: #A6E844;
+  --lily: #4DB320;
+  --lily-edge: #237A12;
+  --lily-rim: #0F4A0A;
+  --lily-line: #237A12;
+  --lily-dim-top: #CFEFE8;
+  --lily-dim: #9ED6CC;
+  --lily-dim-edge: #6CB2A6;
+  --lily-dim-rim: #3F7E74;
+  --lily-dim-line: #6CB2A6;
+
+  /* --- the world: a bright, sunny pond, as vivid as Toon Blast's scenes ---- */
+  --sky-hi: #BDF0FF;
+  --sky: #62D0FA;
+  --water-pale: #3CC3EA;
+  --water-mid: #129ED6;
+  --water-deep: #0A6EAA;
+  --bank: #5FCB52;
+  --bank-dark: #2E9440;
+  --bg-a: var(--sky);
+  --bg-b: var(--water-mid);
+  --bg-c: var(--water-deep);
+  --bg-glow: rgba(255, 246, 200, 0.75);
+  --on-world: #FFFFFF;
+  --on-world-stroke: #0A4F7E;
+
+  --shadow-soft: 0 3px 0 rgba(10, 40, 70, 0.18), 0 8px 18px rgba(10, 30, 60, 0.22);
+}
+
+/* --- stroked display text: the one place an outline belongs ---------------- */
+.toon-text,
+.mhead__value,
+.mhead__label,
+.wincard__inner h2,
+.winover__title,
+.screen__title,
+.home__playbtn,
+.homenav__label,
+.home__name,
+.splash__title,
+.splash__tag {
+  paint-order: stroke fill;
+}
+
+/* ----------------------------------------------------------------- world */
+
+body {
+  color: var(--ink);
+  background:
+    radial-gradient(700px 380px at 78% 4%, var(--bg-glow) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, var(--sky-hi) 0%, var(--sky) 22%, var(--water-pale) 46%, var(--water-mid) 74%, var(--water-deep) 100%);
+  background-attachment: fixed;
+}
+.app--home { padding: 0; gap: 0; justify-content: flex-start; }
+
+/* ============================================================ PLAY SCREEN
+   Meowdoku's game page, piece by piece. */
+
+.app--game .shell { --shell-gap: 12px; }
+
+/* top row: round back · Level · Score · round gear */
+.mhead {
+  display: grid;
+  grid-template-columns: 54px 1fr 1fr 54px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 0;
+}
+.mbtn {
+  width: 54px;
+  height: 54px;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 38% 30%, #ffffff 0%, #ffffff 55%, #EAF3F8 100%);
+  color: var(--cr-dark);
+  box-shadow: 0 4px 0 rgba(10, 60, 100, 0.25), 0 8px 16px rgba(10, 40, 80, 0.2);
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+.mbtn:hover { transform: translateY(-1px); }
+.mbtn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(10, 60, 100, 0.25); }
+.mbtn__icon { width: 52%; height: 52%; display: block; }
+.mhead__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  gap: 3px;
+}
+.mhead__label {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--on-world);
+  -webkit-text-stroke: 3px var(--on-world-stroke);
+  letter-spacing: 0.01em;
+}
+.mhead__value {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: var(--fw-chunky);
+  color: #FFF6C8;
+  -webkit-text-stroke: 5px var(--on-world-stroke);
+  text-shadow: 0 3px 0 var(--on-world-stroke);
+  letter-spacing: -0.02em;
+}
+
+/* the pond-kind ribbon (HARD, SUPER HARD, SPECIAL, SHAPED…) */
+.mbadge {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: -4px;
+}
+.mbadge__arc {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--on-world);
+  -webkit-text-stroke: 2.5px var(--on-world-stroke);
+  paint-order: stroke fill;
+}
+
+/* the testers' metrics strip (TESTER_METRICS in ladder.js) — plain and small on
+   purpose, so it never passes for part of the game */
+.tmetrics {
+  margin: 2px auto 0;
+  padding: 3px 8px;
+  max-width: 100%;
+  border-radius: 8px;
+  background: rgba(20, 24, 40, 0.72);
+  color: #e8f0ff;
+  font: 600 10px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-align: center;
+}
+.tmetrics__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 8px;
+}
+.tmetrics__row b { color: #ffd166; }
+.tmetrics__id { opacity: 0.6; }
+
+/* status pills: the frog with its hop count, and the hearts */
+.mstats {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+}
+.mpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 46px;
+  padding: 0 18px 0 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 3px 0 rgba(10, 60, 100, 0.2), 0 6px 14px rgba(10, 40, 80, 0.16);
+  color: var(--brown);
+}
+.mpill.hearts { padding: 0 14px; gap: 3px; }
+.mpill__frog { width: 36px; height: 36px; display: block; }
+.mpill b {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: var(--fw-chunky);
+  color: var(--brown);
+  line-height: 1;
+}
+.mpill b.mpill__on { color: var(--lime-dark); }
+.mpill__unit { font-size: 14px; font-weight: 800; color: var(--brown-soft); }
+.mpill .heart { font-size: 0; width: 28px; height: 27px; display: block; }
+.mpill .heart svg { width: 100%; height: 100%; display: block; }
+.mpill .heart--gone { opacity: 1; filter: none; }
+
+/* the rule card: three chips with their little diagrams, always on screen */
+.mrules {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 8px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 3px 0 rgba(10, 60, 100, 0.18), 0 8px 16px rgba(10, 40, 80, 0.14);
+}
+.mrules .rulechip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 12px;
+  background: #FFF1E4;
+  box-shadow: none;
+  color: var(--brown);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+}
+.mrules .rulechip:hover { background: #FFE6D0; }
+.mrules .rulechip__glyph { width: 28px; height: 28px; }
+
+/* the board: our flat bright tiles on Meowdoku's white card */
+.pond {
+  background: #ffffff;
+  border-radius: 22px;
+  box-shadow: 0 5px 0 rgba(10, 60, 100, 0.22), 0 14px 28px rgba(10, 40, 80, 0.22);
+}
+.pond::before { display: none; }
+.app--game .pond { --chrome: 352px; }
+/* Meowdoku's ✕: bold and white on the coloured tile */
+.cell .mark:not(.mark--wrong) { color: #ffffff; filter: drop-shadow(0 1.5px 0 rgba(0, 0, 0, 0.18)); }
+
+/* the tools: big round white buttons with a red count badge */
+.mtools {
+  display: flex;
+  justify-content: center;
+  gap: 34px;
+  padding: 6px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+}
+.mtool {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 38% 30%, #ffffff 0%, #ffffff 58%, #EAF3F8 100%);
+  box-shadow: 0 5px 0 rgba(10, 60, 100, 0.25), 0 10px 20px rgba(10, 40, 80, 0.22);
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+.mtool:hover:not(:disabled) { transform: translateY(-2px); }
+.mtool:active:not(:disabled) { transform: translateY(2px); }
+.mtool:disabled { cursor: default; }
+.mtool__icon { font-size: 40px; line-height: 1; width: 52px; height: 52px; display: grid; place-items: center; }
+.mtool__icon .puart { width: 52px; height: 52px; }
+.mtool__badge {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 7px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #FF5B5B, #E3172C);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: var(--fw-chunky);
+  box-shadow: 0 0 0 3px #ffffff, 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+.mtool--empty .mtool__badge { background: linear-gradient(180deg, var(--lime-hi), var(--lime-dark)); }
+.mtool--armed { box-shadow: 0 0 0 4px var(--gold), 0 5px 0 rgba(10, 60, 100, 0.25); }
+.mtool--full { opacity: 0.6; }
+.mtool__name {
+  position: absolute;
+  width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* the coach line under the board: a white speech card */
+.coach {
+  background: #ffffff;
+  color: var(--brown);
+  box-shadow: 0 3px 0 rgba(10, 60, 100, 0.18), 0 8px 16px rgba(10, 40, 80, 0.14);
+}
+
+/* ------------------------------------------- PLAY-SCREEN COLOUR BASELINE
+   REFERENCE BASELINE (2026-11-08): the play screen takes Meowdoku's colour roles
+   (D:\research2\meowdoku_report\colours_palettes.json, "roles"), checked against
+   a phone recording of the live game. Only colours change here; the art is ours.
+   The art team replaces these one at a time. Patch colours are in tints.js. */
+:root {
+  --ref-page: #F7F2EF;      /* game page background */
+  --ref-text: #935A5A;      /* level title, labels, rule text, tool labels */
+  --ref-pill: #FBF4EE;      /* rule pill */
+  --ref-white-pill: rgba(255, 255, 255, 0.9);
+  --ref-board: #FFFFFF;     /* board panel */
+  --ref-badge: #E93636;     /* tool count badge */
+  --ref-error: #FF5200;     /* a cell that breaks a rule */
+  --ref-cross: #FD6A2E;     /* the wrong-move cross */
+  --ref-shadow: 0 2px 6px rgba(147, 90, 90, 0.10);
+}
+body:has(.app--game) { background: var(--ref-page); }
+.app--game { --ink: var(--ref-text); --ink-soft: var(--ref-text); color: var(--ref-text); }
+
+.app--game .mhead__label,
+.app--game .mhead__value,
+.app--game .mbadge__arc {
+  color: var(--ref-text);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+.app--game .mbtn {
+  background: #FFFFFF;
+  color: var(--ref-text);
+  box-shadow: var(--ref-shadow);
+}
+.app--game .mbtn:active { box-shadow: var(--ref-shadow); }
+.app--game .mpill {
+  background: var(--ref-white-pill);
+  color: var(--ref-text);
+  box-shadow: var(--ref-shadow);
+}
+.app--game .mpill b,
+.app--game .mpill__unit { color: var(--ref-text); }
+
+.app--game .mrules {
+  background: var(--ref-board);
+  box-shadow: var(--ref-shadow);
+}
+.app--game .mrules .rulechip { background: var(--ref-pill); color: var(--ref-text); }
+.app--game .mrules .rulechip:hover { background: var(--ref-pill); }
+
+.app--game .pond {
+  background: var(--ref-board);
+  box-shadow: var(--ref-shadow);
+}
+
+.app--game .mtool {
+  background: #FFFFFF;
+  box-shadow: var(--ref-shadow);
+}
+.app--game .mtool__badge {
+  background: var(--ref-badge);
+  box-shadow: none;
+}
+
+.app--game .cell--sinking { background: var(--ref-error); }
+.app--game .mark--wrong { color: var(--ref-cross); }
+
+.app--game .coach {
+  background: #FFFFFF;
+  color: var(--ref-text);
+  box-shadow: var(--ref-shadow);
+}
+
+/* ------------------------------------------- PLAY-SCREEN LAYOUT BASELINE
+   REFERENCE BASELINE (2026-11-08): Meowdoku's game page geometry. The
+   positions were measured from a phone recording of the live game (1080x2400
+   canvas, D:\Downloads_Archive\meowdoku.mp4). The board numbers come from its
+   source (game_grid_ui_config.gd, board_view.gd, cell_view.gd).
+
+   Every length is in --u, one pixel of their 1080-wide canvas. A phone uses the
+   full width. A short or wide window fits a 1080x1920 canvas into its height.
+
+   The bands, top to bottom, at 1080x2400 (y in canvas px):
+     air 112 · header 100 · air 105 · pills 82 · air 47 · rules 162 ·
+     air 150 · board 1008 (1050 from 8x8 up) · air 182 · tools 167 · air 285
+   The bands are fixed. The six .mgap spacers share whatever height is left, in
+   those same proportions, so a 20:9 phone reproduces the recording exactly. */
+.app.app--game {
+  --u: calc(min(100vw, 56.25dvh) / 1080);
+  height: 100dvh;
+  min-height: 0;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+  gap: 0;
+  overflow: hidden;
+}
+.app--game .shell {
+  position: relative;
+  width: calc(1080 * var(--u));
+  max-width: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 0;
+}
+.app--game .shell > * { flex: 0 0 auto; }
+.mgap { display: block; min-height: 0; }
+.app--game .shell > .mgap--top { flex: 112 1 0px; }
+.app--game .shell > .mgap--head { flex: 105 1 0px; }
+/* the ribbon under the header is ours, not Meowdoku's: on a short screen, keep
+   enough air for it so it never runs into the pills */
+.app--game .shell:has(.mbadge) > .mgap--head { min-height: calc(84 * var(--u)); }
+.app--game .shell > .mgap--stats { flex: 47 1 0px; }
+.app--game .shell > .mgap--rules { flex: 150 1 0px; }
+.app--game .shell > .mgap--board { flex: 182 1 0px; }
+.app--game .shell > .mgap--bottom { flex: 285 1 0px; }
+
+/* header: 100px round buttons 36px in from each edge, "Pond" and "Score"
+   centred at x 402 and x 678 */
+.app--game .mhead {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  height: calc(100 * var(--u));
+  padding: 0 calc(36 * var(--u));
+  gap: 0;
+}
+.app--game .mbtn {
+  width: calc(100 * var(--u));
+  height: calc(100 * var(--u));
+}
+.app--game .mbtn__icon { width: 54%; height: 54%; }
+.app--game .mhead__stat {
+  position: absolute;
+  top: calc(-17 * var(--u));
+  transform: translateX(-50%);
+  gap: calc(8 * var(--u));
+  white-space: nowrap;
+}
+.app--game .mhead > .mhead__stat:nth-child(2) { left: calc(402 * var(--u)); }
+.app--game .mhead > .mhead__stat:nth-child(3) { left: calc(678 * var(--u)); }
+.app--game .mhead__label {
+  font-family: var(--font-display);
+  font-size: calc(52 * var(--u));
+  font-weight: 500;
+  line-height: 1;
+}
+.app--game .mhead__value {
+  font-size: calc(58 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+}
+/* not in Meowdoku: the pond-kind ribbon floats in the air under the header
+   instead of taking a band */
+.app--game .mbadge {
+  position: absolute;
+  top: calc(100% + 14 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  white-space: nowrap;
+}
+/* not in Meowdoku either: the testers' strip floats in the air at the bottom */
+.app--game .tmetrics {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: 100%;
+}
+
+/* status pills: 259 x 82, 52 apart, centred */
+.app--game .mstats {
+  height: calc(82 * var(--u));
+  gap: calc(52 * var(--u));
+}
+.app--game .mpill {
+  height: calc(82 * var(--u));
+  min-width: calc(259 * var(--u));
+  padding: 0 calc(24 * var(--u));
+  gap: calc(12 * var(--u));
+  justify-content: center;
+}
+.app--game .mpill.hearts { padding: 0 calc(24 * var(--u)); gap: calc(4 * var(--u)); }
+.app--game .mpill__frog { width: calc(64 * var(--u)); height: calc(64 * var(--u)); }
+.app--game .mpill b { font-size: calc(58 * var(--u)); }
+.app--game .mpill__unit { font-size: calc(34 * var(--u)); }
+.app--game .mpill .heart { width: calc(64 * var(--u)); height: calc(62 * var(--u)); }
+
+/* rule card: 1008 x 162, corner 28, three 310 x 120 pills 19 apart, corner 15 */
+.app--game .mrules {
+  width: calc(1008 * var(--u));
+  height: calc(162 * var(--u));
+  margin: 0 auto;
+  padding: calc(21 * var(--u)) calc(20 * var(--u));
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(19 * var(--u));
+  border-radius: calc(28 * var(--u));
+}
+.app--game .mrules .rulechip {
+  height: calc(120 * var(--u));
+  min-height: 0;
+  padding: 0 calc(14 * var(--u));
+  gap: calc(14 * var(--u));
+  justify-content: center;
+  border-radius: calc(15 * var(--u));
+  font-size: calc(30 * var(--u));
+  font-weight: 600;
+  line-height: 1.2;
+}
+.app--game .mrules .rulechip__glyph { width: calc(86 * var(--u)); height: calc(86 * var(--u)); }
+
+/* the board: Meowdoku lays an N x N board out at 108N + 30 px (100px cells,
+   4px around each, 15px padding) and scales that to 1008px wide, or to 1050px
+   from 8x8 up. Corner 30 on the card, 10 on every cell, both after scaling. */
+.app--game .playfield { position: relative; gap: 0; }
+.app--game .pond {
+  /* 1008, plus 42 once the board is 8x8 or bigger */
+  --board-w: calc((1008 + 42 * clamp(0, var(--bn, 6) - 7, 1)) * var(--u));
+  width: var(--board-w);
+  margin: 0 auto;
+  padding: calc(var(--board-w) * 15 / (108 * var(--bn, 6) + 30));
+  border-radius: calc(30 * var(--u));
+}
+.app--game .cell {
+  border-width: calc(var(--board-w) * 4 / (108 * var(--bn, 6) + 30));
+  border-radius: calc(10 * var(--u) + var(--board-w) * 4 / (108 * var(--bn, 6) + 30));
+}
+/* the coach line hangs in the air under the board instead of pushing it up */
+.app--game .coachslot {
+  position: absolute;
+  top: 100%;
+  left: calc(36 * var(--u));
+  right: calc(36 * var(--u));
+  z-index: 6;
+}
+
+/* tools: 167px white circles. Two sit 206px apart, as in the recording; more
+   close up so the row never runs past the board's 1008px. */
+.app--game .mtools {
+  height: calc(167 * var(--u));
+  padding: 0;
+  gap: min(calc(206 * var(--u)), calc((1008 - 167 * var(--tools, 1)) * var(--u) / max(var(--tools, 1) - 1, 1)));
+}
+.app--game .mtool { width: calc(167 * var(--u)); height: calc(167 * var(--u)); }
+.app--game .mtool__icon,
+.app--game .mtool__icon .puart {
+  width: calc(105 * var(--u));
+  height: calc(105 * var(--u));
+  font-size: calc(80 * var(--u));
+}
+.app--game .mtool__badge {
+  top: calc(-5 * var(--u));
+  right: calc(-28 * var(--u));
+  min-width: calc(70 * var(--u));
+  height: calc(53 * var(--u));
+  padding: 0 calc(14 * var(--u));
+  font-size: calc(36 * var(--u));
+  box-shadow: none;
+}
+
+/* ========================================================== CHROME PIECES */
+
+.chip {
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+  color: var(--gold-rim);
+  box-shadow: inset 0 -2px 0 var(--gold-dark), 0 2px 0 rgba(0, 0, 0, 0.15);
+}
+
+/* glossy pills: white gloss band, the colour, a deeper band and a hard rim.
+   Lime = go. Blue = the other way. Labels are cream, stroked in the rim. */
+.btn,
+.btn--primary,
+.btn--ghost,
+.btn--hero {
+  --b-hi: var(--blue-hi); --b: var(--blue); --b-dark: var(--blue-dark); --b-rim: var(--blue-rim);
+  color: #FFFDF2;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse 70% 38% at 50% 8%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, var(--b-hi) 0%, var(--b) 42%, var(--b-dark) 100%);
+  box-shadow:
+    inset 0 -4px 0 var(--b-rim),
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    0 4px 0 color-mix(in srgb, var(--b-rim) 85%, #000),
+    0 8px 14px rgba(10, 20, 40, 0.28);
+  -webkit-text-stroke: 3px var(--b-rim);
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 var(--b-rim);
+  font-weight: 800;
+}
+.btn--primary,
+.btn--hero {
+  --b-hi: var(--lime-hi); --b: var(--lime); --b-dark: var(--lime-dark); --b-rim: var(--lime-rim);
+}
+.btn:hover,
+.btn--primary:hover,
+.btn--ghost:hover {
+  background:
+    radial-gradient(ellipse 70% 38% at 50% 8%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, var(--b-hi) 0%, var(--b) 46%, var(--b-dark) 100%);
+}
+.btn:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 var(--b-rim), 0 2px 0 var(--b-rim); }
+.btn--icon { -webkit-text-stroke: 0; text-shadow: none; }
+
+/* ================================================================ DIALOGS
+   Toon Blast's dialog grammar, in our raspberry: a thick frame with a 3D bevel,
+   the title stroked in the frame's darkest shade, a cream paper body, one
+   glossy lime button. */
+.wincard__inner,
+.sheet__inner {
+  background: linear-gradient(180deg, var(--cream-hi) 0%, var(--cream) 100%);
+  border: 7px solid var(--cr);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 0 0 2px var(--cream-edge),
+    0 0 0 3px var(--cr-dark),
+    0 7px 0 3px var(--cr-deep),
+    0 22px 44px rgba(10, 5, 20, 0.5);
+  color: var(--brown);
+}
+.wincard__inner h2,
+.sheet__inner h2 {
+  color: #FFF6D8;
+  -webkit-text-stroke: 6px var(--cr-dark);
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 var(--cr-deep);
+  font-size: 30px;
+}
+.wincard__inner p,
+.sheet__inner p { color: var(--brown-soft); }
+.sheet { background: rgba(20, 8, 30, 0.6); }
+.winover__title {
+  color: #FFF6D8;
+  -webkit-text-stroke: 6px var(--cr-dark);
+  text-shadow: 0 4px 0 var(--cr-deep);
+}
+.winover__eyebrow,
+.winover__line {
+  color: #FFFFFF;
+  -webkit-text-stroke: 3px rgba(20, 30, 60, 0.85);
+  paint-order: stroke fill;
+  opacity: 1;
+}
+.wochip {
+  background: #ffffff;
+  color: var(--brown);
+  box-shadow: 0 3px 0 rgba(10, 30, 60, 0.3);
+}
+.achtoast {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 3px var(--gold), 0 4px 0 var(--gold-dark), 0 10px 22px rgba(20, 10, 30, 0.35);
+}
+.achtoast__eyebrow { color: var(--gold-rim); }
+.toast {
+  background: #ffffff;
+  color: var(--brown);
+  box-shadow: inset 0 0 0 3px var(--cr), 0 4px 0 var(--cr-dark), 0 10px 22px rgba(20, 10, 30, 0.35);
+}
+
+/* ================================================================ SCREENS */
+
+.screen__head {
+  background: linear-gradient(180deg, var(--cr-hi) 0%, var(--cr) 45%, var(--cr-dark) 100%);
+  box-shadow: inset 0 -4px 0 var(--cr-deep), 0 4px 12px rgba(20, 10, 30, 0.3);
+}
+.screen__title {
+  color: #FFF6D8;
+  -webkit-text-stroke: 4px var(--cr-deep);
+  text-shadow: 0 3px 0 var(--cr-deep);
+}
+.screen__back {
+  color: #fff;
+  background: radial-gradient(circle at 35% 30%, var(--teal-hi) 0%, var(--teal) 45%, var(--teal-dark) 100%);
+  box-shadow: inset 0 -3px 0 var(--teal-rim);
+}
+.panelcard {
+  background: #ffffff;
+  box-shadow: 0 4px 0 rgba(10, 60, 100, 0.2), 0 10px 20px rgba(10, 40, 80, 0.16);
+  color: var(--brown);
+}
+.pick__kind {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--brown-soft);
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* ================================================================== SPLASH */
+.splash {
+  background:
+    radial-gradient(60% 34% at 50% 30%, rgba(255, 246, 200, 0.9) 0%, rgba(255, 246, 200, 0) 70%),
+    radial-gradient(80% 26% at 15% 100%, var(--bank) 0%, rgba(95, 203, 82, 0) 70%),
+    radial-gradient(80% 26% at 90% 100%, var(--bank) 0%, rgba(95, 203, 82, 0) 70%),
+    linear-gradient(180deg, #7FDCFF 0%, #62D0FA 38%, #22B2E4 70%, #0C82BE 100%);
+}
+.splash__frog { width: 168px; height: 168px; filter: drop-shadow(0 8px 10px rgba(10, 40, 50, 0.35)); }
+.splash__title {
+  font-size: 54px;
+  color: #FFF1B8;
+  -webkit-text-stroke: 7px var(--cr-dark);
+  filter: drop-shadow(0 5px 0 var(--cr-deep)) drop-shadow(0 10px 14px rgba(20, 10, 30, 0.35));
+}
+.splash__tag {
+  color: #FFFFFF;
+  -webkit-text-stroke: 4px var(--on-world-stroke);
+  opacity: 1;
+}
+.splash__hint {
+  color: #FFFFFF;
+  font-weight: 800;
+  -webkit-text-stroke: 3px var(--on-world-stroke);
+  paint-order: stroke fill;
+}
+.splash__pad { opacity: 1; filter: drop-shadow(0 4px 6px rgba(10, 40, 50, 0.3)); }
+.splash__pad--2, .splash__pad--3 { opacity: 1; }
+
+/* ================================================================ HOME HUB
+   Toon Blast's home: a painted scene with the cast, a top bar, one big button,
+   and a bottom bar. */
+.home {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  max-width: 660px;
+  margin: 0 auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.home__scene { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.home__scene {
+  background:
+    linear-gradient(180deg, #A9EBFF 0%, #6AD3FA 30%, #48C3F0 44%);
+}
+.home__sun {
+  position: absolute; top: 6%; right: 10%;
+  width: 130px; height: 130px; border-radius: 50%;
+  background: radial-gradient(circle, #FFFBD6 0%, #FFE76A 45%, rgba(255, 220, 90, 0) 72%);
+}
+.home__cloud {
+  position: absolute; height: 34px; border-radius: 999px; background: #ffffff;
+  box-shadow: 22px -14px 0 4px #ffffff, 50px -4px 0 0 #ffffff;
+  opacity: 0.95;
+}
+.home__cloud--a { top: 15%; left: 8%; width: 90px; }
+.home__cloud--b { top: 25%; left: 58%; width: 70px; transform: scale(0.8); }
+/* the far bank: rolling green hills */
+.home__bank {
+  position: absolute; left: -10%; right: -10%; top: 30%; height: 14%;
+  background:
+    radial-gradient(60% 100% at 20% 100%, var(--bank) 0%, var(--bank) 60%, rgba(95, 203, 82, 0) 61%),
+    radial-gradient(55% 90% at 75% 100%, #4FBE47 0%, #4FBE47 60%, rgba(79, 190, 71, 0) 61%);
+}
+/* the pond itself, bright and deep */
+.home__water {
+  position: absolute; left: 0; right: 0; top: 40%; bottom: 0;
+  background:
+    radial-gradient(70% 18% at 50% 6%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 70%),
+    repeating-linear-gradient(176deg, rgba(255, 255, 255, 0.14) 0 3px, rgba(255, 255, 255, 0) 3px 38px),
+    linear-gradient(180deg, #3CC8EE 0%, #14A3DA 40%, #0B78B6 100%);
+}
+.home__reeds { position: absolute; width: 120px; height: 120px; bottom: 30%; }
+.home__reeds--l { left: -18px; }
+.home__reeds--r { right: -18px; transform: scaleX(-1); }
+.home__float { position: absolute; filter: drop-shadow(0 4px 4px rgba(0, 40, 80, 0.3)); }
+.home__float--1 { width: 64px; height: 64px; top: 56%; left: 6%; }
+.home__float--2 { width: 46px; height: 46px; top: 62%; right: 12%; }
+.home__float--3 { width: 54px; height: 54px; bottom: 21%; left: 14%; }
+.home__fly { position: absolute; top: 40%; left: 44%; width: 46px; height: 46px; animation: home-fly 9s ease-in-out infinite; }
+.home__flyart { width: 100%; height: 100%; }
+@keyframes home-fly {
+  0%, 100% { transform: translate(0, 0) rotate(20deg); }
+  50% { transform: translate(90px, -40px) rotate(70deg); }
+}
+
+/* top bar: a raspberry pill carrying avatar, streak, coins and the gear */
+.home__top {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: calc(10px + env(safe-area-inset-top, 0px)) 10px 0;
+  padding: 6px 8px 6px 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--cr-hi) 0%, var(--cr) 42%, var(--cr-dark) 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -4px 0 var(--cr-deep), 0 6px 14px rgba(20, 10, 30, 0.3);
+}
+.home__avatar {
+  width: 62px; height: 62px; margin: -10px 0 -10px -4px;
+  border: 4px solid var(--cream-hi);
+  border-radius: 50%;
+  padding: 4px;
+  background: radial-gradient(circle at 40% 35%, #FFFFFF 0%, #E7F7FF 100%);
+  box-shadow: 0 0 0 3px var(--cr-dark), 0 4px 8px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+.home__pills { flex: 1 1 auto; display: flex; gap: 8px; }
+.home__pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 38px; padding: 0 14px 0 8px;
+  border: none; border-radius: 999px;
+  background: linear-gradient(180deg, #FFFBEF, var(--cream));
+  box-shadow: inset 0 -3px 0 var(--cream-dark), inset 0 2px 0 rgba(255, 255, 255, 0.8);
+  color: var(--brown); font: inherit; cursor: pointer;
+}
+.home__pill b { font-family: var(--font-display); font-size: 20px; font-weight: var(--fw-chunky); }
+.home__pillicon { font-size: 20px; line-height: 1; }
+.home__pill--on { box-shadow: inset 0 0 0 2px var(--gold), inset 0 -3px 0 var(--cream-dark); }
+.home__gear {
+  width: 46px; height: 46px; border: none; border-radius: 50%;
+  display: grid; place-items: center; font-size: 22px; cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, var(--teal-hi) 0%, var(--teal) 45%, var(--teal-dark) 100%);
+  box-shadow: inset 0 -3px 0 var(--teal-rim), inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 3px 0 var(--cr-deep);
+}
+.home__pop { position: absolute; top: calc(100% + 10px); left: 0; z-index: 20; }
+.home__pop--right { left: auto; right: 0; }
+.home__howto { width: 100%; margin-top: 10px; }
+
+/* the cast on stage: your frog big in the middle, two friends either side */
+.home__stage {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  container-type: size;
+}
+.home__hero,
+.home__friend {
+  position: absolute;
+  bottom: 4%;
+}
+/* sized by height, capped by width (the renders are ~0.72-0.76 wide per tall),
+   so Pip takes about 62% of a phone and the two friends peek out either side.
+   The current renders carry their pad's stems, which hang down into the water
+   below the pad; the caps are a touch higher than the stemless renders needed
+   so the bodies don't shrink, but no more — any bigger and Pip hides the
+   friends. */
+.home__hero { left: 50%; height: min(90%, 520px); height: min(90cqh, 82cqw, 520px); transform: translateX(-50%); z-index: 3; bottom: 1%; }
+.home__friend { height: min(56%, 280px); height: min(58cqh, 50cqw, 280px); z-index: 2; bottom: 18%; }
+.home__friend--l { left: 0; }
+.home__friend--r { right: 0; }
+.home__frog {
+  position: relative;
+  display: block;
+  height: 100%;
+  width: auto;
+  filter: drop-shadow(0 8px 8px rgba(0, 40, 80, 0.3));
+  animation: home-bob 2.8s ease-in-out infinite;
+  transform-origin: 50% 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.home__friend--l .home__frog { animation-delay: -0.9s; }
+.home__friend--r .home__frog { animation-delay: -1.7s; }
+@keyframes home-bob {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-6px) scale(0.98, 1.02); }
+}
+.home__name {
+  margin-top: -6px;
+  padding: 3px 16px;
+  border-radius: 999px;
+  background: var(--cream-hi);
+  color: var(--cr-dark);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: var(--fw-chunky);
+  box-shadow: 0 0 0 3px var(--cr), 0 4px 0 2px var(--cr-dark);
+}
+
+/* the one big call to action */
+.home__play {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 6px 0 14px;
+}
+.home__badge { font-size: 12px; }
+.home__mapbtn { padding: 6px 16px; min-height: 0; font-size: 13px; }
+.home__playbtn {
+  width: min(76%, 340px);
+  padding: 16px 18px 18px;
+  font-size: 36px;
+  border-radius: 28px;
+  -webkit-text-stroke: 6px var(--lime-rim);
+  text-shadow: 0 4px 0 var(--lime-rim);
+  animation: home-cta 2.2s ease-in-out infinite;
+}
+@keyframes home-cta {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+
+/* the bottom bar: raspberry, five teal buttons, the current one raised */
+.homenav {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  padding: 10px 8px calc(28px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, var(--cr-hi) 0%, var(--cr) 35%, var(--cr-dark) 100%);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.3), inset 0 -4px 0 var(--cr-deep), 0 -4px 12px rgba(20, 10, 30, 0.25);
+}
+.homenav__btn {
+  position: relative;
+  width: 56px; height: 56px;
+  border: none; border-radius: 50%; padding: 12px;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, var(--teal-hi) 0%, var(--teal) 45%, var(--teal-dark) 100%);
+  box-shadow: inset 0 -4px 0 var(--teal-rim), inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 3px 0 var(--cr-deep);
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+.homenav__btn svg { width: 100%; height: 100%; display: block; }
+.homenav__btn:hover:not(:disabled) { transform: translateY(-2px); }
+.homenav__btn:disabled { filter: saturate(0.2) brightness(0.9); cursor: default; }
+.homenav__btn--on {
+  width: 74px; height: 74px; margin-top: -30px; padding: 15px;
+  box-shadow: 0 0 0 4px var(--cream-hi), 0 0 0 7px var(--cr-dark), inset 0 -4px 0 var(--teal-rim), 0 6px 12px rgba(0, 0, 0, 0.3);
+}
+.homenav__label {
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: var(--fw-chunky);
+  color: #FFF6D8;
+  -webkit-text-stroke: 3px var(--cr-deep);
+  white-space: nowrap;
+}
+
+/* ============================================================ POND THEMES
+   Toon Blast changes the WORLD per episode and keeps the chrome. Ours do the
+   same: each theme repaints only the scene, and stays bright. */
+html.theme-sunset { --sky-hi: #FFE2B8; --sky: #FFB36B; --water-pale: #FF8F7A; --water-mid: #E9567C; --water-deep: #8E2A6E; --bg-glow: rgba(255, 230, 160, 0.8); --on-world-stroke: #6E1F46; }
+html.theme-lagoon { --sky-hi: #C9FBFF; --sky: #5FE6F0; --water-pale: #20D3D8; --water-mid: #08AAB8; --water-deep: #05728A; --on-world-stroke: #034E5E; }
+html.theme-orchard{ --sky-hi: #E8FFC8; --sky: #A8EE6A; --water-pale: #62D46A; --water-mid: #2FA84E; --water-deep: #18733A; --on-world-stroke: #0F4A24; }
+html.theme-berry  { --sky-hi: #FFD6F0; --sky: #FF9AD8; --water-pale: #E86CC8; --water-mid: #B83FB0; --water-deep: #6E2280; --on-world-stroke: #4A1458; }
+html.theme-dusk   { --sky-hi: #6E7FD8; --sky: #4A58B8; --water-pale: #34419A; --water-mid: #232E78; --water-deep: #141B4E; --bg-glow: rgba(255, 220, 150, 0.35); --on-world-stroke: #0C1238; }
+html.theme-aurora { --sky-hi: #8AF5D8; --sky: #6A7CF0; --water-pale: #6A4FD8; --water-mid: #4A2FA8; --water-deep: #24145E; --bg-glow: rgba(140, 255, 220, 0.4); --on-world-stroke: #1A0E44; }
+html.theme-dusk,
+html.theme-aurora {
+  --ink: var(--brown); --ink-soft: var(--brown-soft); --ink-faint: #A5714E;
+  --card: #FFFFFF; --card-2: #FFFFFF; --card-ghost: rgba(255, 255, 255, 0.78);
+}

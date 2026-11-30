@@ -1,0 +1,291 @@
+<!doctype html>
+<!-- The frog cast on one character board, laid out like a model sheet: the
+     contrast pair and the casting rules, the whole cast, then the featured
+     frog's moods and poses and how the cast reads on a pond. Uses the game's
+     own art (src/assets). ?frog=<species id> picks the featured frog (Pip by
+     default). Rendered to cast-board.png with headless Chrome:
+       chrome --headless --screenshot=cast-board.png --window-size=1600,1712
+              --hide-scrollbars --virtual-time-budget=5000 file:///…/cast-board.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Frog Pond Cast</title>
+<style>
+  @font-face { font-family: 'Fredoka'; src: url('../../src/fonts/fredoka-variable-latin.woff2') format('woff2'); font-weight: 300 700; }
+  @font-face { font-family: 'Nunito'; src: url('../../src/fonts/nunito-variable-latin.woff2') format('woff2'); font-weight: 200 1000; }
+
+  :root {
+    --page: #FBF1DF;        /* Meowdoku cream */
+    --card: #FFFAF1;
+    --card-line: #F0E2C8;
+    --tag: #F4EAD8;
+    --indigo: #2E1A87;      /* ink on cream */
+    --indigo-soft: #6A50C8;
+    --violet: #4B2BC2;      /* candy chrome */
+    --cr-ink: #1D0F6E;
+    --gold: #FFC21A;
+    --go: #3DB54A;          /* FD green */
+    --pip: #74D2FB;
+    --pip-soft: #E2F5FE;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: var(--page); }
+  body {
+    width: 1600px;
+    padding: 28px 30px 32px;
+    font-family: 'Nunito', system-ui, sans-serif;
+    color: var(--indigo);
+  }
+  img { display: block; user-select: none; }
+
+  /* ---------- header ---------- */
+  .head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 22px; }
+  .title {
+    font-family: 'Fredoka'; font-weight: 700; font-size: 58px; line-height: 1;
+    color: var(--gold);
+    -webkit-text-stroke: 9px var(--cr-ink); paint-order: stroke fill;
+    text-shadow: 0 6px 0 var(--cr-ink);
+    letter-spacing: 0.5px;
+  }
+  .title small { font-size: 34px; color: #fff; margin-left: 10px; }
+  .meta { text-align: right; font-weight: 700; font-size: 17px; color: var(--indigo-soft); line-height: 1.4; }
+  .meta b { color: var(--indigo); font-weight: 900; }
+
+  /* ---------- cards ---------- */
+  .row { display: grid; gap: 24px; margin-bottom: 26px; }
+  .card {
+    position: relative;
+    background: var(--card);
+    border: 1.5px solid var(--card-line);
+    border-radius: 30px;
+    box-shadow: 0 6px 18px rgba(90, 60, 20, 0.08);
+    overflow: hidden;
+  }
+  .card h2 {
+    font-family: 'Fredoka'; font-weight: 700; font-size: 27px; line-height: 1.1;
+    color: var(--indigo); padding: 22px 26px 0;
+  }
+  .card h2 small { font-size: 18px; font-weight: 600; color: var(--indigo-soft); }
+  .tag {
+    display: inline-block; background: var(--tag); border-radius: 999px;
+    padding: 5px 16px; font-weight: 800; font-size: 16px; color: var(--indigo);
+    white-space: nowrap;
+  }
+  .tag--sub { display: block; margin-top: 6px; background: none; padding: 0; font-weight: 700; font-size: 14px; color: var(--indigo-soft); }
+  .pill {
+    position: absolute; top: 0; left: 0; z-index: 2;
+    background: var(--violet); color: #fff;
+    font-family: 'Fredoka'; font-weight: 700; font-size: 25px;
+    padding: 10px 26px 11px 24px; border-radius: 30px 0 24px 0;
+    box-shadow: inset 0 -4px 0 rgba(0,0,0,0.18);
+  }
+
+  /* ---------- row 1: contrast pair + rules ---------- */
+  .r1 { grid-template-columns: 1fr 1fr 1.18fr; height: 500px; }
+  .hero { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 18px 18px 22px; }
+  .hero img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+  .hero .cap { text-align: center; margin-top: 10px; }
+
+  .rules { background: var(--pip-soft); border-color: #BFE6FA; padding: 30px 34px; }
+  .rules h3 { font-family: 'Fredoka'; font-weight: 700; font-size: 38px; color: var(--indigo); margin-bottom: 14px; }
+  .rules li { list-style: none; display: grid; grid-template-columns: 38px 1fr; gap: 14px; margin-bottom: 16px; font-size: 20px; font-weight: 700; line-height: 1.36; }
+  .keys { margin-top: 6px; padding-top: 14px; border-top: 2px dashed #BFE6FA; }
+  .keys__t { font-family: 'Fredoka'; font-weight: 700; font-size: 18px; margin-bottom: 8px; }
+  .keys__row { display: flex; justify-content: space-between; }
+  .key { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; font-weight: 800; }
+  .key i { width: 38px; height: 38px; border-radius: 50%; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.12), 0 2px 4px rgba(46,26,135,0.15); }
+  .rules ul { padding: 0; }
+  .rules b { font-weight: 900; }
+  .check { width: 34px; height: 34px; border-radius: 50%; background: var(--go); margin-top: 1px;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.18); display: grid; place-items: center; }
+  .check svg { width: 20px; height: 20px; }
+
+  /* ---------- row 2: the cast ---------- */
+  .r2 { grid-template-columns: 1fr; height: 474px; }
+  .cast { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding: 62px 22px 20px; height: 100%; }
+  .castee { display: flex; flex-direction: column; align-items: center; min-height: 0; }
+  .castee img { width: 100%; flex: 1; min-height: 0; object-fit: contain; object-position: center bottom; }
+  .castee .nm { font-family: 'Fredoka'; font-weight: 700; font-size: 24px; margin-top: 8px; line-height: 1; }
+  .castee .sp { font-size: 14px; font-weight: 700; color: var(--indigo-soft); margin-top: 4px; text-align: center; line-height: 1.25; }
+  .castee .un { margin-top: 8px; font-size: 13px; font-weight: 900; padding: 3px 12px; border-radius: 999px; color: #fff; }
+  .castee .body { font-size: 13px; font-weight: 600; color: #7d6aa8; margin-top: 4px; text-align: center; line-height: 1.25; height: 33px; padding: 0 4px; }
+
+  /* ---------- row 3: moods, poses, on the board ---------- */
+  .r3 { grid-template-columns: 1.08fr 0.98fr 1fr; height: 548px; margin-bottom: 0; }
+  .moods { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 4px 10px; padding: 14px 22px 22px; height: calc(100% - 50px); }
+  .mood { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .mood .face { position: relative; width: 152px; height: 152px; }
+  .mood img { width: 100%; height: 100%; object-fit: contain; }
+  .mood .lbl { font-weight: 800; font-size: 16px; margin-top: 4px; }
+  .fx { position: absolute; font-family: 'Fredoka'; font-weight: 700; line-height: 1; }
+
+  .poses { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 4px 10px; padding: 12px 20px 20px; height: calc(100% - 50px); }
+  .pose { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 0; }
+  .pose img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+  .pose .lbl { font-weight: 800; font-size: 16px; margin-top: 4px; }
+  /* the drum art is cut flat where it stands on a pond tile: give it the tile */
+  .pose--drum .art { position: relative; height: 178px; margin-bottom: 8px; }
+  .pose--drum .art img { height: 100%; width: auto; position: relative; z-index: 1; }
+  .pose--drum .art::after { content: ''; position: absolute; left: 4%; right: 4%; bottom: -9px; height: 22px; border-radius: 11px; background: var(--tint); }
+
+  .onboard { display: flex; flex-direction: column; align-items: center; padding: 0 22px 18px; }
+  .onboard h2 { align-self: stretch; }
+  .boardcard { margin-top: 14px; background: #fff; border-radius: 26px; padding: 9px; box-shadow: 0 5px 14px rgba(46, 26, 135, 0.12); }
+  .board { display: grid; grid-template-columns: repeat(5, 62px); grid-template-rows: repeat(5, 62px); }
+  .cell { position: relative; border: 3px solid transparent; border-radius: 16px; background: var(--tint); background-clip: padding-box; display: grid; place-items: center; }
+  .cell > * { position: absolute; }
+  .cell .pad { width: 86%; height: 86%; object-fit: contain; }
+  .cell .rider { width: 94%; height: 94%; top: 3%; left: 3%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(40, 80, 60, 0.22)); }
+  .cell .bloom { width: 80%; height: 80%; top: 10%; left: 10%; }
+  .cell .mark { width: 52%; height: 52%; color: #fff; }
+  .ob-note { font-size: 15px; font-weight: 700; color: var(--indigo-soft); margin-top: 12px; text-align: center; }
+  .tiles { display: flex; gap: 6px; margin-top: 8px; }
+  .tile { position: relative; width: 52px; height: 52px; border-radius: 14px; background: var(--tint); display: grid; place-items: center; }
+  .tile img { width: 94%; height: 94%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(40, 80, 60, 0.22)); }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="title">Frog Pond<small>The Cast</small></div>
+    <div class="meta"><b>Domino Path</b> · character board<br>7 frogs · 6 moods · 4 poses each</div>
+  </div>
+
+  <section class="row r1">
+    <div class="card hero" id="pairA"></div>
+    <div class="card hero" id="pairB"></div>
+    <div class="card rules">
+      <h3>Casting Rules</h3>
+      <ul>
+        <li><span class="check"></span><span><b>Contrasting body types and colour temperatures</b>: no two frogs share a silhouette or a colour key.</span></li>
+        <li><span class="check"></span><span><b>One clothing accent each</b>, and every frog painted on its own: a hero, six faces, a leap, a cheer and two drum beats.</span></li>
+        <li><span class="check"></span><span><b>Readable at 64 px</b>: the face nearly fills a pond tile, with no ink outline. The rim is the edge.</span></li>
+      </ul>
+      <div class="keys"><div class="keys__t">Colour keys</div><div class="keys__row" id="keys"></div></div>
+    </div>
+  </section>
+
+  <section class="row r2">
+    <div class="card">
+      <div class="pill">Meet the Cast</div>
+      <div class="cast" id="cast"></div>
+    </div>
+  </section>
+
+  <section class="row r3">
+    <div class="card">
+      <h2 id="moodsTitle"></h2>
+      <div class="moods" id="moods"></div>
+    </div>
+    <div class="card">
+      <h2 id="posesTitle"></h2>
+      <div class="poses" id="poses"></div>
+    </div>
+    <div class="card onboard">
+      <h2>On the Pond <small>(size &amp; readability)</small></h2>
+      <div class="boardcard"><div class="board" id="board"></div></div>
+      <div class="ob-note">Every frog at tile size</div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+  </section>
+
+<script>
+  const A = '../../src/assets/';
+  // the cast, in unlock order (src/species.js + ART_DIRECTION.md §4)
+  const CAST = [
+    { id: 'classic',  name: 'Pip',    species: 'Green tree frog',     body: 'Compact, big domed eyes',    unlock: 0,   ramp: ['#B6F23A', '#7FD414', '#3E9A08'] },
+    { id: 'lagoon',   name: 'Boris',  species: 'Bullfrog',            body: 'Heavy, wide jaw',            unlock: 5,   ramp: ['#A9BE57', '#7E9336', '#4E5E1C'] },
+    { id: 'gold',     name: 'Indi',   species: 'Blue poison dart frog', body: 'Slim and sporty',          unlock: 15,  ramp: ['#4FB2FF', '#1673E6', '#0B3FA8'] },
+    { id: 'coral',    name: 'Rosa',   species: 'Tomato frog',         body: 'Round as a ball',            unlock: 30,  ramp: ['#FF7D45', '#EC4318', '#B3240B'] },
+    { id: 'violet',   name: 'Goldie', species: 'Golden mantella',     body: 'Tiny and sleek',             unlock: 60,  ramp: ['#FFD21F', '#F5A300', '#C26A00'] },
+    { id: 'midnight', name: 'Spike',  species: 'Horned frog',         body: 'Huge mouth, brow horns',     unlock: 120, ramp: ['#B57CF2', '#8A41D8', '#5B1FA0'] },
+    { id: 'prism',    name: 'Nova',   species: 'Glass frog',          body: 'Delicate, see-through belly', unlock: 230, ramp: ['#FFCFE2', '#F5A3C7', '#D96E9E'] },
+  ];
+  const byId = (id) => CAST.find((f) => f.id === id) || CAST[0];
+  const q = new URLSearchParams(location.search);
+  const F = byId(q.get('frog') || 'classic');
+  // the contrast pair: the featured frog against the one built most unlike it
+  const FOIL = { classic: 'lagoon', lagoon: 'gold', gold: 'coral', coral: 'gold', violet: 'lagoon', midnight: 'prism', prism: 'midnight' };
+  const unlockText = (f) => (f.unlock ? `Pond ${f.unlock} · ${f.unlock * 10} coins` : 'Free · the hero');
+  const $ = (id) => document.getElementById(id);
+  const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
+
+  // row 1: the contrast pair
+  const pair = (f, role) => `
+    <img src="${A}cast/hero-${f.id}.webp" alt="">
+    <div class="cap"><span class="tag">${f.name} · ${role}</span><span class="tag tag--sub">${f.species} · ${f.body.toLowerCase()}</span></div>`;
+  const foil = byId(FOIL[F.id]);
+  $('pairA').innerHTML = pair(F, F.id === 'classic' ? 'The Hero' : 'Featured');
+  $('pairB').innerHTML = pair(foil, 'The Contrast');
+  const tick = '<svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  document.querySelectorAll('.check').forEach((c) => { c.innerHTML = tick; });
+  // each frog's skin ramp (top · mid · shadow, src/species.js)
+  for (const f of CAST) {
+    const [t, m, s] = f.ramp;
+    $('keys').append(el(`<div class="key"><i style="background:radial-gradient(circle at 36% 30%, ${t} 0%, ${m} 55%, ${s} 100%)"></i>${f.name}</div>`));
+  }
+
+  // row 2: the whole cast
+  for (const f of CAST) {
+    $('cast').append(el(`<div class="castee">
+      <img src="${A}cast/hero-${f.id}.webp" alt="">
+      <div class="nm">${f.name}</div>
+      <div class="sp">${f.species}</div>
+      <div class="body">${f.body}</div>
+      <div class="un" style="background:${f.unlock ? 'var(--violet)' : 'var(--go)'}">${unlockText(f)}</div>
+    </div>`));
+  }
+
+  // row 3: moods (the board swaps these as you play) with a little accent each
+  $('moodsTitle').innerHTML = `Expressions <small>(${F.name}'s core set)</small>`;
+  const MOODS = [
+    ['idle', 'Idle', ''],
+    ['blink', 'Blink', '<span class="fx" style="right:14px;top:14px;font-size:26px;color:#6FA8FF">z<span style="font-size:18px">z</span></span>'],
+    ['look', 'Thinking', '<span class="fx" style="right:12px;top:6px;font-size:34px;color:#9A6BFF">?</span>'],
+    ['happy', 'Happy', '<span class="fx" style="right:14px;top:12px;font-size:26px;color:#FFB21A">✦</span>'],
+    ['cheer', 'Solved / Proud', '<span class="fx" style="right:8px;top:4px;font-size:30px;color:#FF8A1A">★</span><span class="fx" style="left:14px;top:20px;font-size:18px;color:#FFC21A">✦</span>'],
+    ['worried', 'Worried', '<span class="fx" style="right:16px;top:4px;font-size:32px;color:#FF6A3D">!</span>'],
+  ];
+  for (const [m, label, fx] of MOODS) {
+    $('moods').append(el(`<div class="mood"><div class="face">${fx}<img src="${A}faces/${F.id}-${m}.webp" alt=""></div><div class="lbl">${label}</div></div>`));
+  }
+
+  // row 3: poses
+  $('posesTitle').innerHTML = `Poses <small>(win screen &amp; drum)</small>`;
+  for (const [p, label] of [['leap', 'Leap'], ['cheer', 'Cheer']]) {
+    $('poses').append(el(`<div class="pose"><img src="${A}poses/${F.id}-${p}.webp" alt=""><div class="lbl">${label}</div></div>`));
+  }
+  for (const [p, label, tint] of [['drum-a', 'Drum · beat 1', '#8DE18D'], ['drum-b', 'Drum · beat 2', '#A5C6E7']]) {
+    $('poses').append(el(`<div class="pose pose--drum" style="--tint:${tint}"><div class="art"><img src="${A}poses/${F.id}-${p}.webp" alt=""></div><div class="lbl">${label}</div></div>`));
+  }
+
+  // row 3: a small pond. Patches by letter; the route goes frog (4,0) → flower
+  // (0,3), one hop (two pads) in each patch it crosses, no 2×2 of pads.
+  const PATCHES = ['AACBB', 'ACCBF', 'EEDDF', 'HEDFF', 'HHIIF'];
+  const TINT = { A: '#A5C6E7', B: '#F89BE5', C: '#997BE1', D: '#FF9957', E: '#8DE18D', F: '#FFD581', H: '#33A5BD', I: '#D36F8F' };
+  const ROUTE = ['4,0', '4,1', '3,1', '2,1', '2,2', '2,3', '1,3', '0,3'];
+  const MARKS = ['3,0', '2,0', '3,2', '1,2', '2,4', '0,4'];
+  const xmark = `<svg class="mark" viewBox="0 0 100 100"><g stroke="#000" stroke-width="13" stroke-linecap="round" opacity="0.18" transform="translate(0 6)"><line x1="24" y1="24" x2="76" y2="76"/><line x1="76" y1="24" x2="24" y2="76"/></g><g stroke="currentColor" stroke-width="13" stroke-linecap="round"><line x1="24" y1="24" x2="76" y2="76"/><line x1="76" y1="24" x2="24" y2="76"/></g></svg>`;
+  const petals = [0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<ellipse cx="50" cy="26" rx="11" ry="21" fill="url(#bp)" transform="rotate(${a} 50 50)"/>`).join('');
+  const bloom = `<svg class="bloom" viewBox="0 0 100 100"><defs>
+    <radialGradient id="bp" cx="40%" cy="20%" r="90%"><stop offset="0%" stop-color="#FFE3EE"/><stop offset="22%" stop-color="#FF9FC3"/><stop offset="56%" stop-color="#FF5C98"/><stop offset="86%" stop-color="#D6286E"/><stop offset="100%" stop-color="#8E0F45"/></radialGradient>
+    <radialGradient id="bb" cx="36%" cy="28%" r="78%"><stop offset="0%" stop-color="#FFFBD0"/><stop offset="22%" stop-color="#FFE45C"/><stop offset="56%" stop-color="#FFC21A"/><stop offset="86%" stop-color="#E08A00"/><stop offset="100%" stop-color="#9A5200"/></radialGradient>
+    <radialGradient id="bh"><stop offset="0%" stop-color="#fff" stop-opacity="0.85"/><stop offset="55%" stop-color="#fff" stop-opacity="0.32"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    </defs>${petals}<circle cx="50" cy="50" r="14" fill="url(#bb)"/><ellipse cx="45" cy="44.5" rx="5" ry="3.4" fill="url(#bh)"/></svg>`;
+  const pad = `<img class="pad" src="${A}lily/pad-shadow.webp" alt="">`;
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+    const k = `${r},${c}`;
+    let inner = '';
+    if (k === ROUTE[0]) inner = pad + `<img class="rider" src="${A}faces/${F.id}-happy.webp" alt="">`;
+    else if (k === ROUTE[ROUTE.length - 1]) inner = pad + bloom;
+    else if (ROUTE.includes(k)) inner = pad;
+    else if (MARKS.includes(k)) inner = xmark;
+    $('board').append(el(`<div class="cell" style="--tint:${TINT[PATCHES[r][c]]}">${inner}</div>`));
+  }
+  // every frog's face on a tile, in patch colours
+  const TILE = ['#A5C6E7', '#FFD581', '#F89BE5', '#8DE18D', '#33A5BD', '#FF9957', '#997BE1'];
+  CAST.forEach((f, i) => {
+    $('tiles').append(el(`<div class="tile" style="--tint:${TILE[i]}"><img src="${A}faces/${f.id}-idle.webp" alt=""></div>`));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+{
+  "date": "2026-11-19",
+  "tool": "built-in image_gen",
+  "styleReference": "01-roller-coaster-v2.png",
+  "common": "Create one portrait 1:2 full-bleed illustration for a mobile game home screen. Reference image 1 is the APPROVED ART STYLE AND SIMPLICITY reference: match its bright Pixar-style 3D animated movie rendering, appealing sculpted forms, sunny clean lighting, detailed materials on a FEW objects, and clear playful activity. Do NOT copy its roller coaster or cast. The remaining references are the exact individual characters for THIS scene; preserve their skin colours, proportions, markings and distinctive clothing/accessories. All listed frogs appear once, interacting naturally, hilarious cheerful expressions, not posing. Keep the central group and activity in the central middle half of the canvas, fully visible with environment around them; faces readable but no huge cropped heads. A clear single activity with an immediately understandable funny moment. Only 2 or 3 simple supporting setting elements, breathing room, no clutter or unrelated attractions. Detail means crafted seams, hinges, bolts and materials on existing objects, NOT adding more things. Everything equally crisp, no blur, no bokeh or atmospheric haze. Balanced saturated colour blocks with cream neutral areas; do not wash the whole image in one hue, pink only as small accents or a character's natural skin. Bright Pixar-style polished animation, not photographic grit. No text, lettering, UI, watermarks or added characters. Lower portion has simple setting rather than critical faces, suitable for eventual home controls. ",
+  "scenes": [
+    {
+      "file": "02-circus-cannon-v1",
+      "cast": [
+        "Pip",
+        "Boris",
+        "Spike"
+      ],
+      "activity": "A whimsical circus CORK-CANNON contest on a small open-air practice stage. The central oversized cobalt-blue and cream cannon on chunky red wheels has just popped out a giant harmless champagne-style cork toward a simple hanging round target at upper right; one clean white smoke puff and three paper streamers. Pip in orange tee pulls the long firing cord with both hands, leaning backward in gleeful surprise. Heavy olive Boris in purple jersey steadies the cannon's adjustment wheel, eyes wide laughing; violet Spike in black leather and orange bandana covers his golden horns as his star sunglasses bounce slightly upward. Exactly these three frogs. The cannon and their interaction dominate the central activity, all fully visible. Simple cream circular stage, one yellow-and-teal tent entrance behind, blue sky and a small patch of grass. Craft the cannon's rounded rivets, brass angle wheel, rubber tire treads and rope fibres beautifully. Cheerful theatrical toy cannon; no weapons realism. Balanced blue cannon, red wheels, warm cream stage, yellow tent and small green surroundings."
+    },
+    {
+      "file": "03-desert-land-yacht-v1",
+      "cast": [
+        "Indi",
+        "Nova",
+        "Rosa"
+      ],
+      "activity": "Three friends LAND-SAILING a little three-wheel sand yacht across a sunny dune. Cobalt-blue sporty Indi steers the wooden tiller from the front padded seat; pearly-pink Nova in indigo star scarf and cape pulls the sail rope as the cape flutters; tomato-red Rosa with pearls and flower is laughing as she tries to keep her teal handbag from swinging. They ride together in a compact teal-and-cream wheeled boat with an orange-and-white triangular sail. Funny exuberant expressions, show coherent wheel contact and sail rigging. Central full vehicle and frogs, sail extends above them but remains in frame. Setting only pale golden sculpted dunes, one simple red-and-cream windsock on a pole and a few low green succulent tufts, crisp blue sky. Material detail in the sewn sail panels, wooden deck, rope knots, pulleys and wheel bearings. No sea, buildings, crowds or additional vehicles. Balance cream sand with teal craft, orange sail, blue sky and diverse cast colours."
+    },
+    {
+      "file": "04-clocktower-bell-v1",
+      "cast": [
+        "Boris",
+        "Goldie",
+        "Nova"
+      ],
+      "activity": "A comical CLOCKTOWER BELL-RINGING rehearsal in an airy open-sided tower. A single large polished bronze bell hangs centrally above a wooden platform with a thick pull rope. Heavy olive Boris in purple jersey gives the rope an enthusiastic tug while golden-yellow Goldie in blue winter knitwear clings to the rope a little above the floor, feet lifted, laughing; pearly pink Nova in indigo cape tries to steady Goldie with outstretched hands, giggling. Harmless playful team effort, all three faces fully visible near centre. Detailed bell lip, hinge, rope braid, wood planks and ONE exposed oversized gear mechanism. Setting just three cream stone arches, blue daylight sky through them and distant simple green hills, a small red tiled roof edge. Rich bright cream, bronze, teal gear enamel, blue sky and red accents, not a sepia or gold wash. No crowds or extra bells, no numerals or text."
+    },
+    {
+      "file": "05-giant-bubble-workshop-v1",
+      "cast": [
+        "Rosa",
+        "Pip",
+        "Goldie"
+      ],
+      "activity": "A GIANT SOAP-BUBBLE experiment on a sunny garden terrace. Tomato-red Rosa with yellow flower and pearls and lime Pip in orange tee hold opposite handles of one oversized rope bubble wand, stretching a single huge luminous transparent bubble between them. Golden-yellow Goldie in blue beanie and scarf leans backward laughing as the bubble lightly touches the white pom-pom; bubble distorts around the pom-pom without hiding any face. Central activity includes all three frogs, one large bubble, and a low cobalt basin containing soap solution; TWO small escaped bubbles only. Main bubble beautifully transparent with fine rainbow edge and crisp reflections, no distorted duplicated characters inside. Setting simple cream terrace paving, low terracotta wall and one leafy lemon tree, clear blue sky. Real detail in woven wand rope, glazed basin lip, stone joints and knitwear. Balanced red/green/yellow characters, blue basin, cream terrace, tiny iridescent accents; no pink scenery, clutter or flower displays."
+    },
+    {
+      "file": "06-pottery-wheel-mishap-v1",
+      "cast": [
+        "Spike",
+        "Rosa",
+        "Indi"
+      ],
+      "activity": "A mischievous POTTERY-WHEEL lesson in a bright open-air ceramics studio. Violet Spike in black vest and orange bandana sits at a single teal pottery wheel sculpting one tall wobbling terracotta vase. Tomato-red Rosa with pearls and flower gently guides the clay rim with both hands while laughing. Cobalt-blue sporty Indi accidentally presses the large foot pedal too enthusiastically, eyes comically wide, sending exactly three small clay droplets outward; all remain delighted. Show hands logically touching the one central vessel, no extra limbs, coherent wheel and pedal. One beautiful funny action centred, medium-wide view. Setting only cream plaster arch opening onto blue sky and green lawn, wooden workbench with two finished simple glazed pots, neutral tiled floor. Detail in wet clay throwing grooves, pottery-wheel enamel, pedal mechanism, a few clay fingerprints and wood grain. Balanced teal equipment, warm terracotta clay, cream architecture, green outdoors and vivid frog colours. No wall of pots or shelf clutter."
+    },
+    {
+      "file": "07-pancake-flipping-machine-v1",
+      "cast": [
+        "Pip",
+        "Nova",
+        "Boris"
+      ],
+      "activity": "Testing a ridiculous HAND-CRANK PANCAKE-FLIPPING MACHINE at a sunny breakfast workshop. Lime Pip in orange tee excitedly turns one red crank on a chunky cream-and-teal machine with visible simple brass gears and a hinged frying pan. One golden pancake flips in the air immediately above it. Pearly-pink Nova in indigo star cape waits with a blue plate held under the pancake, laughing; heavy olive Boris in purple jersey looks up with mouth open in playful anticipation, holding a fork well away from others. Exactly one airborne pancake, one pan, one plate, three frogs, coherent readable mechanism. Main action compact and centred. Setting just a sturdy wooden counter, one open cream window with blue sky and a small green herb plant, clean warm tile floor. Details in pan rivets, crank handle, gear teeth, pancake bubbles and butter glint, not excessive extra foods or kitchen utensils. Bright natural daylight, balanced teal, cream, cherry red accent, golden food, warm wood; no pink-dominated room."
+    },
+    {
+      "file": "08-ice-curling-prank-v1",
+      "cast": [
+        "Goldie",
+        "Indi",
+        "Spike"
+      ],
+      "activity": "A playful CURLING match on a small sunlit alpine rink. Golden-yellow Goldie in blue beanie, earmuffs and mittens crouches in the classic curling delivery pose, releasing one polished grey granite curling stone with bright orange handle toward a simple target ring near foreground. Cobalt-blue athletic Indi sweeps ice ahead with one red-handled curling broom. Violet Spike in leather vest and orange bandana gets overenthusiastic sweeping with a yellow-handled broom, slides sideways in a harmless comic balancing pose, laughing with one foot lifted. All three centred around the stone, natural expressive teamwork. No falling injury, no duplicated stones, no extra frogs. Setting limited to smooth pale ice with crisp coloured target rings, one low red-and-cream rink barrier, one simple small wooden chalet and one evergreen backed by blue sky and a distant clean snowy peak. Fine crafted detail in granite stone speckles, rubber handle, broom bristles, ice skate scratches and chalet shingles. Bright sunshine, balance white ice, orange and red equipment, green tree, warm wood and multicolour frogs; avoid monochrome blue wash."
+    }
+  ]
+}

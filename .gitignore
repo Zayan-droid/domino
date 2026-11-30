@@ -1,0 +1,52 @@
+# dependencies
+node_modules
+
+# build output
+dist
+dist-ssr
+dev-dist
+
+# vite / tooling caches
+.vite
+*.local
+
+# deploy
+.vercel
+
+# the Play upload key and its passwords (android/app/build.gradle): never shared
+android/keystore.properties
+*.jks
+*.keystore
+
+# python tooling
+tools/__pycache__
+tools/pool/*.tmp
+
+# os / editor
+.DS_Store
+Thumbs.db
+*.log
+
+# scratch screenshot scripts
+shot.mjs
+shot2.mjs
+shots.mjs
+
+# other games' files, kept here for research only: never published
+meowdoku_assets/
+meodoku level decode/
+art_reference/
+tools/audio/meowdoku-local/
+
+# tester play logs, and local agent and session files
+tools/playtest/.inbox/
+.data/
+.agent-logs/
+.claude/settings.local.json
+.claude/worktrees/
+
+# built apps and generated tool output (rebuilt on demand)
+*.apk
+*.aab
+tools/build/.out/
+tools/flow/.flow*.json

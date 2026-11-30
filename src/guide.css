@@ -1,0 +1,659 @@
+/* Domino Path — the teaching layer: the tutorial (Tutorial.jsx), the coach
+   frog (CoachBubble.jsx), the rule pictures (RuleFx.jsx) and the guiding hand.
+   Imported by the tutorial and the play screen. */
+
+/* ================================================================ the hand
+   It TAPS now, not just bobs: the finger presses down, and one soft ripple
+   opens out of the fingertip on every press, like a touch on water — the gesture shown, not described. A double
+   tap is two quick presses and two rings. The ring sits at the fingertip, which
+   is (32%, 7%) of the art (see Hand in art.jsx). */
+.handcursor { filter: drop-shadow(0 8px 9px rgba(30, 40, 50, 0.22)); }
+.handcursor::before,
+.handcursor::after {
+  content: '';
+  position: absolute;
+  left: 32%;
+  top: 7%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+@keyframes hand-press {
+  0%, 30%, 100% { transform: translate(-32%, -7%) scale(1); }
+  42%           { transform: translate(-32%, -4%) scale(0.86); }
+  58%           { transform: translate(-32%, -7%) scale(1); }
+}
+@keyframes hand-ring {
+  0%, 40% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+  44%     { opacity: 1; }
+  80%     { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
+  100%    { opacity: 0; }
+}
+.handcursor--tapping { animation: hand-press 1400ms ease-in-out infinite; }
+.handcursor--tapping::after { animation: hand-ring 1400ms ease-out infinite; }
+
+@keyframes hand-double {
+  0%, 20%, 100% { transform: translate(-32%, -7%) scale(1); }
+  28%           { transform: translate(-32%, -4%) scale(0.86); }
+  36%           { transform: translate(-32%, -7%) scale(1); }
+  44%           { transform: translate(-32%, -4%) scale(0.86); }
+  54%           { transform: translate(-32%, -7%) scale(1); }
+}
+@keyframes hand-ring-a {
+  0%, 26% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+  29%     { opacity: 1; }
+  60%     { transform: translate(-50%, -50%) scale(1.2); opacity: 0; }
+  100%    { opacity: 0; }
+}
+@keyframes hand-ring-b {
+  0%, 42% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+  45%     { opacity: 1; }
+  78%     { transform: translate(-50%, -50%) scale(1.2); opacity: 0; }
+  100%    { opacity: 0; }
+}
+.handcursor--double { animation: hand-double 1600ms ease-in-out infinite; }
+.handcursor--double::before { animation: hand-ring-a 1600ms ease-out infinite; }
+.handcursor--double::after { animation: hand-ring-b 1600ms ease-out infinite; }
+/* A drag: the hand presses on the first tile, slides to the last and lifts,
+   then comes round again (Meowdoku's swipe hand, _start_swipe_hand_loop). The
+   slide moves the one-cell .handspot on `translate`, so it never fights the
+   `transform` that places it; --swipe-x/y are the run in cells (Tutorial.jsx). */
+@keyframes hand-swipe-move {
+  0%, 22%   { translate: 0 0; }
+  68%, 100% { translate: var(--swipe-x, 0) var(--swipe-y, 0); }
+}
+@keyframes hand-swipe-press {
+  0%        { opacity: 0; transform: translate(-32%, -7%) scale(1); }
+  8%        { opacity: 1; transform: translate(-32%, -7%) scale(1); }
+  20%, 68%  { opacity: 1; transform: translate(-32%, -4%) scale(0.86); }
+  78%       { opacity: 1; transform: translate(-32%, -7%) scale(1); }
+  92%, 100% { opacity: 0; transform: translate(-32%, -7%) scale(1); }
+}
+.handspot--swipe { animation: hand-swipe-move 2000ms ease-in-out infinite; }
+.handcursor--swipe { animation: hand-swipe-press 2000ms ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .handspot--swipe, .handcursor--swipe { animation: none; }
+}
+/* the play screen's resting hand gets the tap too */
+.handcursor--rest { animation: hand-press 1400ms ease-in-out infinite; }
+.handcursor--rest::after { animation: hand-ring 1400ms ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .handcursor--tapping, .handcursor--double, .handcursor--rest { animation: none; }
+  .handcursor::before, .handcursor::after { animation: none !important; }
+}
+
+/* =========================================================== coach bubble */
+.cbub {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 78px;
+}
+.cbub__face {
+  flex: 0 0 auto;
+  width: 74px;
+  height: 74px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #ffffff 0%, #eafbf3 60%, #c9efdf 100%);
+  box-shadow: 0 4px 0 rgba(10, 60, 50, 0.16), 0 10px 18px rgba(10, 50, 40, 0.18), inset 0 0 0 3px #ffffff;
+  animation: cbub-face 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.cbub__frog { width: 64px; height: 64px; display: block; }
+.cbub__frog .frog-art, .cbub__frog .frog-face { width: 100%; height: 100%; }
+.cbub__bubble {
+  position: relative;
+  flex: 1 1 auto;
+  margin-left: 12px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #3d2f2a;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+  box-shadow: 0 4px 0 rgba(10, 60, 50, 0.14), 0 10px 20px rgba(10, 50, 40, 0.14);
+  animation: cbub-in 300ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  transform-origin: 0 50%;
+}
+/* the tail, pointing back at the frog */
+.cbub__bubble::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  background: inherit;
+  border-radius: 4px;
+  transform: translateY(-50%) rotate(45deg);
+}
+.cbub__text { position: relative; }
+.cbub__bubble b { color: #0b7e63; font-weight: 900; }
+.cbub--good .cbub__bubble { background: #e3f8e9; color: #1f5c38; }
+.cbub--good .cbub__bubble b { color: #128a45; }
+.cbub--good .cbub__face { background: radial-gradient(circle at 40% 35%, #ffffff 0%, #e3f8e9 60%, #9fe0b4 100%); }
+.cbub--bad .cbub__bubble { background: #fff0ec; color: #8a2a17; }
+.cbub--bad .cbub__bubble b { color: #d6372a; }
+.cbub--bad .cbub__face {
+  background: radial-gradient(circle at 40% 35%, #ffffff 0%, #ffe3dc 60%, #ffb3a3 100%);
+  animation: cbub-face 420ms cubic-bezier(0.34, 1.56, 0.64, 1), cbub-shake 420ms ease-in-out 120ms;
+}
+.cbub--hint .cbub__bubble { background: #fff8e3; color: #6b4a08; }
+.cbub--hint .cbub__bubble b { color: #b9760a; }
+.cbub--hint .cbub__face { background: radial-gradient(circle at 40% 35%, #ffffff 0%, #fff4d1 60%, #ffd773 100%); }
+@keyframes cbub-in {
+  from { opacity: 0; transform: scale(0.82); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes cbub-face {
+  0%   { transform: scale(0.6) translateY(6px); }
+  100% { transform: none; }
+}
+@keyframes cbub-shake {
+  0%, 100% { transform: none; }
+  25% { transform: translateX(-5px) rotate(-6deg); }
+  75% { transform: translateX(5px) rotate(6deg); }
+}
+
+/* under the board on the play screen: the same frog, smaller */
+.cbub--under { min-height: 0; }
+.cbub--under .cbub__face { width: 52px; height: 52px; }
+.cbub--under .cbub__frog { width: 46px; height: 46px; }
+.cbub--under .cbub__bubble { font-size: 14px; padding: 9px 13px; border-radius: 16px; margin-left: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .cbub__face, .cbub__bubble, .cbub--bad .cbub__face { animation: none; }
+}
+
+/* ========================================================== rule pictures
+   RuleFx.jsx. Matte, solid marks with soft shadows, lit from above — the same
+   way the painted frog and pads are lit. Nothing glows, nothing has a second
+   outline. Widths come from the JSX (fractions of a cell). */
+.rfxlayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 5;
+}
+.rband path, .rcrack, .rcrack__shadow { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.rband__shadow, .rcrack__shadow { stroke: rgba(40, 30, 40, 0.28); }
+.rband { animation: rband-in 420ms cubic-bezier(0.34, 1.3, 0.64, 1); transform-box: fill-box; transform-origin: center; }
+@keyframes rband-in { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: none; } }
+
+/* the crack between two pads that don't touch draws itself across */
+.rcrack { stroke: #b8332a; }
+.rcrack, .rcrack__shadow { stroke-dasharray: 200; stroke-dashoffset: 200; animation: rcrack-draw 420ms ease-out 140ms forwards; }
+@keyframes rcrack-draw { to { stroke-dashoffset: 0; } }
+
+/* the route: an arc of dots over every hop. They pop in one after another
+   from the frog, then a little wave keeps running along them toward the
+   flower — the direction of the route, at a glance. */
+.rhops__shadow circle { fill: rgba(40, 30, 40, 0.3); }
+.rhops__dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    rhop-pop 320ms cubic-bezier(0.34, 1.6, 0.64, 1) calc(var(--i) * 45ms) backwards,
+    rhop-wave var(--cycle) ease-in-out calc(var(--i) * 70ms + 400ms) infinite;
+}
+@keyframes rhop-pop { from { transform: scale(0); } to { transform: none; } }
+@keyframes rhop-wave {
+  0%, 18%, 100% { transform: none; }
+  8%            { transform: translateY(-22%) scale(1.3); }
+}
+
+/* badges: little clay balls, lit from the top left, sitting on the pond */
+.rbadge {
+  position: absolute;
+  z-index: 7;
+  aspect-ratio: 1;
+  min-width: 22px;
+  max-width: 60px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #f6907c 0%, #e2513f 42%, #b9352b 100%);
+  box-shadow:
+    inset 0 -3px 6px rgba(90, 15, 10, 0.25),
+    0 5px 9px rgba(60, 20, 20, 0.28),
+    0 1px 2px rgba(60, 20, 20, 0.2);
+  pointer-events: none;
+  animation: rbadge-in 520ms cubic-bezier(0.34, 1.45, 0.64, 1) 160ms backwards;
+}
+.rbadge--good { background: radial-gradient(circle at 35% 28%, #a8e07f 0%, #5cb84a 42%, #378a33 100%); box-shadow: inset 0 -3px 6px rgba(10, 60, 20, 0.25), 0 5px 9px rgba(20, 50, 20, 0.26), 0 1px 2px rgba(20, 50, 20, 0.2); }
+.rbadge svg { width: 56%; height: 56%; fill: none; stroke: #fffaf3; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes rbadge-in { from { opacity: 0; transform: translate(-50%, -30%) scale(0.4); } to { opacity: 1; transform: translate(-50%, -50%); } }
+
+/* the missing pad: a faint lily where it should be, and one slow ripple */
+.rmissing {
+  position: absolute;
+  z-index: 6;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.rmissing__pad {
+  position: absolute;
+  inset: 12%;
+  width: 76%;
+  height: 76%;
+  opacity: 0.4;
+  filter: saturate(0.5) brightness(1.15);
+  animation: rmissing-bob 1400ms ease-in-out infinite alternate;
+}
+.rmissing__ripple {
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  animation: rsplash-ring 2000ms ease-out infinite;
+}
+.rmissing__ripple--2 { display: none; }
+@keyframes rmissing-bob { from { transform: scale(0.94); opacity: 0.32; } to { transform: scale(1); opacity: 0.48; } }
+
+/* the label that names the picture: a soft rounded card with a small tail */
+.rcallout {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  max-width: 94%;
+  width: max-content;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 15px 7px 7px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: #fffaf3;
+  background: linear-gradient(180deg, #e9604c 0%, #c9402f 100%);
+  box-shadow: 0 6px 14px rgba(70, 20, 15, 0.25), 0 1px 3px rgba(70, 20, 15, 0.2);
+  pointer-events: none;
+  animation: rcallout-in 460ms cubic-bezier(0.34, 1.35, 0.64, 1) 120ms backwards;
+}
+.rcallout::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  transform: translateX(-50%) rotate(45deg);
+  z-index: -1;
+}
+.rcallout--below::after { top: -4px; background: #e9604c; }
+.rcallout--above::after { bottom: -4px; background: #c9402f; }
+.rcallout--good { background: linear-gradient(180deg, #6fc157 0%, #42963b 100%); box-shadow: 0 6px 14px rgba(20, 50, 20, 0.22), 0 1px 3px rgba(20, 50, 20, 0.18); }
+.rcallout--good.rcallout--below::after { background: #6fc157; }
+.rcallout--good.rcallout--above::after { background: #42963b; }
+.rcallout__icon {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f6efe6 100%);
+}
+.rcallout__icon svg { width: 66%; height: 66%; fill: none; stroke: #c9402f; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.rcallout--good .rcallout__icon svg { stroke: #42963b; }
+@keyframes rcallout-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(0.85); }
+  to   { opacity: 1; transform: translateX(-50%); }
+}
+
+/* a splash where a pad goes under: one ring and a few drops of water */
+.rsplash {
+  position: absolute;
+  z-index: 6;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.rsplash__ring {
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.85);
+  animation: rsplash-ring 760ms ease-out forwards;
+}
+.rsplash__ring--2 { display: none; }
+.rsplash b {
+  position: absolute;
+  left: 45%;
+  top: 40%;
+  width: 9%;
+  height: 12%;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 38% 32%, #ffffff 0%, #cfeefa 45%, #86c9e6 100%);
+  --a: calc(var(--d) * 45deg - 90deg);
+  animation: rsplash-drop 700ms cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+}
+@keyframes rsplash-ring {
+  from { transform: scale(0.35); opacity: 0.9; }
+  to   { transform: scale(1.5); opacity: 0; }
+}
+@keyframes rsplash-drop {
+  0%   { transform: rotate(var(--a)) translateY(0) scale(0.6); opacity: 1; }
+  60%  { opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(-260%) scale(0.85); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rband, .rhops__dot, .rcrack, .rcrack__shadow, .rbadge, .rmissing__pad, .rmissing__ripple, .rcallout { animation: none; }
+  .rcrack, .rcrack__shadow { stroke-dashoffset: 0; }
+}
+
+/* ======================================================= tiles that react
+   Physical, not lit up: a broken pad wobbles and sinks, a good one bounces.
+   The tile under it stays the colour it is. */
+@keyframes tile-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-5%) rotate(-6deg); }
+  40% { transform: translateX(5%) rotate(5deg); }
+  60% { transform: translateX(-3%) rotate(-3deg); }
+  80% { transform: translateX(2%) rotate(2deg); }
+}
+.cell--bad { z-index: 4; }
+.cell--bad .cell__art--pad { animation: tile-shake 600ms ease-in-out infinite; }
+/* transform and opacity only: it also darkened through brightness() and
+   saturate(), and a filter in keyframes re-rasterises the pad every frame.
+   It is nearly gone by the time that darkening showed. */
+@keyframes pad-sink {
+  0%   { transform: none; opacity: 1; }
+  25%  { transform: rotate(-12deg) scale(1.05); }
+  100% { transform: translateY(14%) rotate(16deg) scale(0.2); opacity: 0; }
+}
+.cell--sink .cell__art--pad { animation: pad-sink 700ms cubic-bezier(0.5, 0, 0.8, 0.6) forwards; }
+.cell--good { z-index: 4; }
+.cell--good .cell__art--pad { animation: pad-cheer 560ms cubic-bezier(0.34, 1.6, 0.64, 1); }
+@keyframes pad-cheer { 0% { transform: scale(0.8) translateY(6%); } 100% { transform: none; } }
+.cell--frogaway .cell__art--rider { opacity: 0; }
+
+/* the guide's lit patch: one calm warm line round its edge, no pulsing */
+.cell--focus {
+  --line: rgba(255, 184, 64, 0.95);
+  --ft: 0; --fb: 0; --fl: 0; --fr: 0;
+  box-shadow:
+    inset 0 calc(4px * var(--ft)) 0 0 var(--line),
+    inset 0 calc(-4px * var(--fb)) 0 0 var(--line),
+    inset calc(4px * var(--fl)) 0 0 0 var(--line),
+    inset calc(-4px * var(--fr)) 0 0 0 var(--line);
+  animation: none;
+  filter: none;
+  z-index: 2;
+}
+.cell--focus.cell--t { --ft: 1; }
+.cell--focus.cell--b { --fb: 1; }
+.cell--focus.cell--l { --fl: 1; }
+.cell--focus.cell--r { --fr: 1; }
+
+/* the tile the hand is on: a steady soft ring, not a flashing one */
+.cell--spot { animation: none; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.9), inset 0 0 0 7px rgba(255, 184, 64, 0.55); }
+@media (prefers-reduced-motion: reduce) {
+  .cell--bad .cell__art--pad { animation: none !important; }
+}
+
+/* ========================================================= the walking frog */
+/* placed by a translate in whole cells (RuleFx.jsx Walker); it used to sit on
+   left/top and transition them, which re-ran layout on every frame of a hop */
+.rwalker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.rwalker__travel, .rwalker__hop { width: 100%; height: 100%; }
+.rwalker__hop { position: relative; transform-origin: 50% 82%; }
+.rwalker--hop .rwalker__travel, .rwalker--fall .rwalker__travel {
+  animation: walker-travel var(--hop-duration) linear both;
+}
+@keyframes walker-travel {
+  0%, 16% { transform: translate(var(--hop-x), var(--hop-y)); }
+  76%, 100% { transform: translate(0, 0); }
+}
+.rwalker--hop .rwalker__hop { animation: walker-hop var(--hop-duration) linear both; }
+.rwalker__frog { width: 100%; height: 100%; display: block; }
+.rwalker__poses { position: absolute; width: 120%; height: 120%; left: -10%; bottom: -8%; }
+.rwalker__pose { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.rwalker__pose--0 { opacity: 1; }
+.rwalker--hop .rwalker__pose, .rwalker--fall .rwalker__pose {
+  animation: var(--pose-animation) var(--hop-duration) step-end both;
+}
+.rwalker__pose--0 { --pose-animation: hop-pose-0; }
+.rwalker__pose--1 { --pose-animation: hop-pose-1; }
+.rwalker__pose--2 { --pose-animation: hop-pose-2; }
+.rwalker__pose--3 { --pose-animation: hop-pose-3; }
+.rwalker__pose--4 { --pose-animation: hop-pose-4; }
+.rwalker__pose--5 { --pose-animation: hop-pose-5; }
+.rwalker__pose--6 { --pose-animation: hop-pose-6; }
+.rwalker__pose--7 { --pose-animation: hop-pose-7; }
+@keyframes hop-pose-0 { 0%, 100% { opacity: 1; } 7% { opacity: 0; } }
+@keyframes hop-pose-1 { 0%, 15%, 100% { opacity: 0; } 7%, 90% { opacity: 1; } }
+@keyframes hop-pose-2 { 0%, 23% { opacity: 0; } 15% { opacity: 1; } }
+@keyframes hop-pose-3 { 0%, 32% { opacity: 0; } 23% { opacity: 1; } }
+@keyframes hop-pose-4 { 0%, 43% { opacity: 0; } 32% { opacity: 1; } }
+@keyframes hop-pose-5 { 0%, 59% { opacity: 0; } 43% { opacity: 1; } }
+@keyframes hop-pose-6 { 0%, 76% { opacity: 0; } 59% { opacity: 1; } }
+@keyframes hop-pose-7 { 0%, 90% { opacity: 0; } 76% { opacity: 1; } }
+@keyframes walker-hop {
+  0%, 100% { transform: translateY(0); }
+  16% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.65, 0.35, 1); }
+  46% { transform: translateY(-34%); animation-timing-function: cubic-bezier(0.65, 0, 0.8, 0.35); }
+  76% { transform: translateY(0); }
+}
+.rwalker__shadow {
+  position: absolute; left: 24%; bottom: 12%; width: 52%; height: 13%;
+  border-radius: 50%; background: rgba(16, 65, 49, 0.25);
+}
+.rwalker--hop .rwalker__shadow { animation: walker-shadow var(--hop-duration) ease-in-out both; }
+@keyframes walker-shadow {
+  0%, 16%, 76%, 100% { transform: scale(1); opacity: 1; }
+  46% { transform: scale(0.62); opacity: 0.4; }
+}
+.rwalker--fall .rwalker__hop { animation: walker-fall 700ms ease-in forwards; }
+@keyframes walker-fall {
+  0%   { transform: translateY(0); opacity: 1; }
+  12%  { transform: translateY(3%) scale(1.09, 0.88); }
+  32%  { transform: translateY(-30%) scale(0.96, 1.06); }
+  52%  { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(12%) scale(0.35); opacity: 0; }
+}
+.rwalker--fall .rwalker__shadow { display: none; }
+.rwalker--win .rwalker__hop { animation: walker-win 700ms cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate; }
+@keyframes walker-win { from { transform: translateY(0) scale(1); } to { transform: translateY(-22%) scale(1.12); } }
+.rwalker__splash { position: absolute; inset: 0; }
+.rwalker__splash .rsplash { left: 50%; top: 50%; width: 130%; }
+.rwalker--fall .rwalker__splash { animation: walker-splash 700ms linear both; }
+.rwalker--fall .rsplash__ring, .rwalker--fall .rsplash b { animation-delay: 350ms; }
+@keyframes walker-splash { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .rwalker .rwalker__travel, .rwalker .rwalker__hop, .rwalker .rwalker__shadow, .rwalker .rwalker__splash, .rwalker .rwalker__pose { animation: none; }
+  .rwalker--fall .rwalker__hop { opacity: 0; }
+}
+
+/* ============================================================ the tutorial */
+.app--tutorial {
+  background:
+    radial-gradient(120% 60% at 50% 0%, #e9fbff 0%, rgba(233, 251, 255, 0) 60%),
+    linear-gradient(180deg, #bfeefc 0%, #8fdcec 55%, #5fc9be 100%);
+}
+.tut2 {
+  position: relative;
+  gap: 14px;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 480px;
+}
+/* the bubble, the pond and the action sit together in the middle of the
+   screen; the lesson pips stay at the top */
+.tut2 > .cbub { margin-top: auto; }
+.tut2 > .tut2__act { margin-bottom: auto; }
+.tut2__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tut2 .tut__close { position: static; }
+.tut2__pips { display: flex; gap: 8px; }
+.tut2__pip {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 900;
+  color: #3e6b60;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.06);
+  transition: transform 200ms ease, background 200ms ease;
+}
+.tut2__pip--done { background: #29c46b; color: #ffffff; }
+.tut2__pip--now { background: #ffffff; color: #0b7e63; transform: scale(1.15); box-shadow: 0 3px 0 rgba(10, 60, 50, 0.18), 0 0 0 3px #29c46b; }
+
+.tut2__pond { position: relative; }
+.tut2__pond .pond { width: min(100%, 52vh); width: min(100%, 52dvh); }
+.tut2__burst { position: absolute; inset: -20px 0 auto; height: 120%; }
+
+.tut2__act { min-height: 58px; display: grid; place-items: center; animation: tutsay-in 260ms ease-out; }
+.tut2__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px 9px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  font-size: 15px;
+  font-weight: 800;
+  color: #2f5347;
+  box-shadow: 0 3px 0 rgba(10, 60, 50, 0.12);
+}
+.tut2__hint b { color: #0b7e63; }
+.tut2__tapicon { width: 22px; height: 26px; display: block; }
+.tut2__tapicon svg { width: 100%; height: 100%; display: block; }
+.tut2__btn { min-width: 200px; font-size: 18px; padding: 14px 28px; }
+.tut2__btn--go { animation: btn-throb 1100ms ease-in-out infinite; }
+@keyframes btn-throb { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+/* the lesson card: the rule as a picture, right and wrong */
+.tut2card {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(16, 60, 70, 0.42);
+  animation: tut2card-fade 220ms ease-out;
+}
+.tut2card__inner {
+  width: min(100%, 420px);
+  padding: 22px 20px 20px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #ffffff 0%, #f3fbf8 100%);
+  box-shadow: 0 8px 0 rgba(10, 60, 50, 0.18), 0 24px 48px rgba(10, 40, 50, 0.32);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: tut2card-in 420ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.tut2card__eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #29a36a;
+}
+.tut2card__title { margin: 0; font-size: 28px; font-weight: 900; color: #0f3d33; letter-spacing: -0.02em; }
+.tut2card__line { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.4; color: #3e6b60; text-wrap: balance; }
+.tut2card__line b { color: #0b7e63; font-weight: 900; }
+.tut2card__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; }
+.tut2card__hero { width: 150px; height: 150px; object-fit: contain; animation: walker-win 900ms ease-in-out infinite alternate; }
+@keyframes tut2card-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tut2card-in { from { opacity: 0; transform: translateY(30px) scale(0.9); } to { opacity: 1; transform: none; } }
+
+/* a little finished pond, stamped right or wrong */
+.minipond { position: relative; margin: 0; }
+.minipond .pond { width: 100%; padding: 6px; border-radius: 16px; }
+.minipond .board { pointer-events: none; }
+.minipond .cell { border-radius: 24%; }
+.minipond__stamp {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  z-index: 8;
+  box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.2), 0 5px 9px rgba(0, 0, 0, 0.25);
+  animation: stamp-in 480ms cubic-bezier(0.34, 1.7, 0.64, 1) 300ms backwards;
+}
+.minipond__stamp svg { position: relative; width: 58%; height: 58%; fill: none; stroke: #fffaf3; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.minipond--good .minipond__stamp { background: radial-gradient(circle at 35% 28%, #a8e07f 0%, #5cb84a 42%, #378a33 100%); }
+.minipond--bad .minipond__stamp { background: radial-gradient(circle at 35% 28%, #f6907c 0%, #e2513f 42%, #b9352b 100%); animation-delay: 520ms; }
+.minipond--bad .pond { box-shadow: 0 0 0 3px #d9574a, 0 8px 16px rgba(60, 30, 30, 0.18); }
+.minipond--good .pond { box-shadow: 0 0 0 3px #5cb84a, 0 8px 16px rgba(30, 60, 30, 0.18); }
+@keyframes stamp-in { from { opacity: 0; transform: translateY(30%) scale(0.4); } to { opacity: 1; transform: none; } }
+.minipond__label { margin-top: 8px; font-size: 15px; font-weight: 900; color: #3e6b60; }
+.minipond--good .minipond__label { color: #128a45; }
+.minipond--bad .minipond__label { color: #d6372a; }
+
+/* the end: the frog cheering over the three rules */
+.tut2--won { align-items: center; justify-content: center; text-align: center; gap: 12px; flex: 1 1 auto; }
+.tut2__hero { width: 170px; height: 170px; object-fit: contain; animation: tut2card-in 600ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.tut2__wonTitle { margin: 0; font-size: 34px; font-weight: 900; color: #0f3d33; letter-spacing: -0.02em; }
+.tut2__recap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; max-width: 380px; }
+.tut2__recap .minipond__label { font-size: 12px; line-height: 1.2; }
+.tut2__recap .minipond__stamp { width: 26px; height: 26px; font-size: 14px; top: -7px; right: -6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tut2card, .tut2card__inner, .tut2__btn--go, .tut2card__hero, .tut2__hero, .minipond__stamp { animation: none; }
+}
+
+/* ===================================================== power-up lessons
+   Game.jsx POWER_LESSON: the hand points at a tray button from below and to
+   the right, fingertip on the icon; the frog's line carries a quiet Skip. */
+.mtool__hand {
+  left: 58%;
+  top: 46%;
+  width: 62%;
+  z-index: 3;
+  pointer-events: none;
+}
+.cbub__skip {
+  display: block;
+  margin: 6px 0 0 auto;
+  padding: 2px 4px;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: inherit;
+  opacity: 0.6;
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* during a lesson the frog speaks over the top of the board, so the tray under
+   it, where the hand points, stays in view */
+.app--game .coachslot.coachslot--lesson { top: auto; bottom: calc(100% + 8px); }

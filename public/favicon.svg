@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Domino Path">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#86DCCE"/>
+      <stop offset="1" stop-color="#5FC9BE"/>
+    </linearGradient>
+    <linearGradient id="frog" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B9EF3A"/>
+      <stop offset="0.55" stop-color="#A8E80F"/>
+      <stop offset="1" stop-color="#8CCB16"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <ellipse cx="256" cy="368" rx="156" ry="62" fill="#0B7E63" opacity="0.18"/>
+  <g transform="translate(98 96) scale(3.16)">
+    <g fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" opacity="0.92">
+      <circle cx="28" cy="28" r="20"/><circle cx="72" cy="28" r="20"/>
+      <ellipse cx="50" cy="58" rx="42" ry="38"/>
+    </g>
+    <circle cx="28" cy="28" r="20" fill="url(#frog)" stroke="#0A3B2E" stroke-width="3.5"/>
+    <circle cx="72" cy="28" r="20" fill="url(#frog)" stroke="#0A3B2E" stroke-width="3.5"/>
+    <ellipse cx="50" cy="58" rx="42" ry="38" fill="url(#frog)" stroke="#0A3B2E" stroke-width="3.5"/>
+    <circle cx="28" cy="28" r="12" fill="#ffffff"/><circle cx="72" cy="28" r="12" fill="#ffffff"/>
+    <circle cx="28" cy="30" r="6.6" fill="#0A3B2E"/><circle cx="72" cy="30" r="6.6" fill="#0A3B2E"/>
+    <circle cx="25.8" cy="27.4" r="2.6" fill="#ffffff"/><circle cx="69.8" cy="27.4" r="2.6" fill="#ffffff"/>
+    <circle cx="24" cy="63" r="8.5" fill="#FF7FB0" opacity="0.6"/>
+    <circle cx="76" cy="63" r="8.5" fill="#FF7FB0" opacity="0.6"/>
+    <circle cx="44" cy="52" r="2.3" fill="#0A3B2E"/><circle cx="56" cy="52" r="2.3" fill="#0A3B2E"/>
+    <path d="M30 60 Q50 82 70 60" fill="none" stroke="#0A3B2E" stroke-width="4.2" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,7 @@
+pad-placement-v3.mp3
+Approved by the user on 2026-11-25 and copied byte-for-byte from
+tools/audio/reference-match-v3/pad-match.mp3.
+Reference-derived spectral reconstruction of the project's Meowdoku
+mark_cat.mp3 reference; not an independently recorded original asset.
+Reconstruction script: tools/audio/build-reference-match.py.
+SHA256: B237F679F8A1DD0F86CD0585838B6A99EB6EA2116EF8ED4583B2FED890B5C662

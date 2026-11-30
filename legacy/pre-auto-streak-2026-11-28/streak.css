@@ -1,0 +1,258 @@
+/* The Daily Streak page (StreakPage.jsx): flat Pip blue like the win card, the
+   violet header bar of every screen, and one violet panel for the week.
+   Every animation runs once and stops — no loops, no filter in keyframes, all
+   movement on transform/opacity (PERFORMANCE.md). */
+
+.streakpage {
+  position: fixed;
+  inset: 0;
+  z-index: 55;                 /* over the board and the win card (50), under
+                                  the achievement toast and sheets (60), ads (80) */
+  display: flex;
+  flex-direction: column;
+  background: var(--pip);
+  color: #3c286a;
+  text-align: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: streak-in 200ms ease-out both;
+}
+@keyframes streak-in { from { opacity: 0; } to { opacity: 1; } }
+
+.streakpage__head {
+  flex: 0 0 auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(74px + var(--safe-top));
+  padding: calc(12px + var(--safe-top)) 72px 12px;
+  background: #7040d7;
+  border-bottom: 2px solid #ac79ff;
+}
+.streakpage__back { position: absolute; left: 16px; bottom: 12px; }
+.streakpage__title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  color: #ffe36b;
+  letter-spacing: .01em;
+}
+
+.streakpage__body {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 16px 8px;
+}
+
+/* the flame: dim until today's win has kept the streak */
+.streakpage__flame {
+  width: 148px;
+  height: 148px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+.streakpage__flame .uiicon { display: block; width: 100%; height: 100%; object-fit: contain; }
+.streakpage__flame:not(.streakpage__flame--lit) .uiicon { filter: grayscale(1) brightness(1.15); opacity: .45; }
+.streakpage__flame--tap { cursor: pointer; animation: streak-breathe 1100ms ease-in-out 400ms 2; }
+.streakpage__flame--lit { animation: streak-pop 520ms cubic-bezier(.2, 1.4, .4, 1) both; }
+.streakpage--main .streakpage__flame--lit { animation: none; }
+@keyframes streak-breathe { 50% { transform: scale(1.07); } }
+@keyframes streak-pop {
+  0%   { transform: scale(.82); }
+  55%  { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.streakpage__hint {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 15px;
+  font-weight: 800;
+  color: #3c286a;
+}
+
+.streakpage__num {
+  height: 88px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.streakpage__num b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 80px;
+  line-height: 1;
+  color: #ffdb38;
+  -webkit-text-stroke: 6px #5b2a9a;
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 #43207f;
+  font-variant-numeric: tabular-nums;
+  animation: streak-roll 340ms cubic-bezier(.2, .9, .3, 1) both;
+}
+.streakpage--main .streakpage__num b { animation: none; }
+@keyframes streak-roll {
+  from { transform: translateY(45%); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+.streakpage__cur { font-size: 18px; font-weight: 800; color: #332062; }
+.streakpage__best {
+  margin-top: 6px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: #7544db;
+  color: #ffe36b;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* the week: seven days by weekday, a dot until checked, Day 7 the gift */
+.streakweek {
+  width: min(100%, 360px);
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  padding: 10px 8px;
+  border: 3px solid #b78bff;
+  border-radius: 22px;
+  background: #7544db;
+  box-shadow: 0 5px 0 #3b1d80;
+}
+.sslot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 0 8px;
+  border-radius: 12px;
+  background: #a77af3;
+}
+.sslot__day { font-size: 10.5px; font-weight: 900; letter-spacing: .02em; color: #2c1858; }
+.sslot__icon { width: 28px; height: 28px; display: grid; place-items: center; font-size: 20px; line-height: 1; }
+.sslot__icon .puart, .sslot__icon img { width: 100%; height: 100%; object-fit: contain; }
+.sslot__dot { width: 12px; height: 12px; border-radius: 50%; background: #6a3fc8; }
+.sslot--gift { background: #ffcc36; }
+.sslot--done { background: #8cdd30; }
+.sslot--today { box-shadow: inset 0 0 0 3px #ffcc36; background: #fff6cf; }
+.sslot--today .sslot__dot { background: #c9a6ff; }
+.sslot--gift.sslot--today { background: #ffcc36; box-shadow: inset 0 0 0 3px #fff6cf; }
+.sslot--land { animation: streak-land 420ms cubic-bezier(.2, 1.5, .4, 1) both; }
+.sslot--land .sslot__icon { animation: streak-check 300ms 120ms cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes streak-land {
+  0%   { transform: scale(.7); }
+  60%  { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+@keyframes streak-check { from { transform: scale(0); } to { transform: scale(1); } }
+/* the Day 7 gift shakes before it opens into the chest */
+.sslot--shake .sslot__icon { animation: streak-shake 620ms ease-in-out both; }
+@keyframes streak-shake {
+  0%, 100% { transform: rotate(0) scale(1); }
+  15% { transform: rotate(-14deg) scale(1.1); }
+  35% { transform: rotate(12deg) scale(1.18); }
+  55% { transform: rotate(-9deg) scale(1.22); }
+  75% { transform: rotate(6deg) scale(1.26); }
+  90% { transform: rotate(0) scale(1.34); }
+}
+
+.streakpage__note { margin: 14px 0 0; font-size: 13px; font-weight: 700; color: #3c286a; }
+
+/* the chest, opened: a gift card over the page, as Home's gift sheet */
+.streakchest__art { animation: streak-pop 520ms cubic-bezier(.2, 1.4, .4, 1) both; }
+.streakchest__items {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.streakchest__item {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 4px 8px;
+  border-radius: 16px;
+  background: #a77af3;
+  color: #2c1858;
+}
+.streakchest__icon { width: 44px; height: 44px; display: grid; place-items: center; font-size: 30px; line-height: 1; }
+.streakchest__icon .puart, .streakchest__icon img { width: 100%; height: 100%; object-fit: contain; }
+.streakchest__item b { font-family: var(--font-display); font-size: 22px; line-height: 1.1; color: #fff; -webkit-text-stroke: 4px #5b2a9a; paint-order: stroke fill; }
+.streakchest__name { font-size: 11px; font-weight: 800; line-height: 1.2; }
+
+.streakpage__foot {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px calc(22px + var(--safe-bottom));
+}
+.streakpage__btn { width: min(100%, 340px); margin: 0; }
+.streakpage__tomorrow { margin: 0; font-size: 15px; font-weight: 800; color: #332062; }
+
+/* revive: the old streak, and what giving up leaves */
+.streakrevive__suns { display: flex; align-items: center; gap: 18px; }
+.streakrevive__sun { position: relative; width: 120px; height: 120px; }
+.streakrevive__sun .uiicon { display: block; width: 100%; height: 100%; object-fit: contain; }
+.streakrevive__sun--out .uiicon { filter: grayscale(1) brightness(1.15); opacity: .45; }
+.streakrevive__sun b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  font-family: var(--font-display);
+  font-size: 40px;
+  color: #ffdb38;
+  -webkit-text-stroke: 5px #5b2a9a;
+  paint-order: stroke fill;
+}
+.streakrevive__arrow { font-family: var(--font-display); font-size: 44px; color: #5b2a9a; }
+.streakrevive__text { margin: 26px 0 0; max-width: 320px; font-size: 17px; font-weight: 700; line-height: 1.45; color: #332062; }
+.streakrevive__text b { color: #c0420f; }
+
+/* Home's streak capsule: the flame is dim until today's win keeps the streak */
+.home__stat--unlit .home__staticon img {
+  filter: grayscale(1) brightness(1.2) drop-shadow(0 calc(6 * var(--tb)) calc(5 * var(--tb)) rgba(8, 4, 30, 0.3));
+  opacity: .6;
+}
+
+.streakpage ~ .toast, .streakpage ~ .achtoast {
+  top: max(12px, var(--safe-top));
+  bottom: auto;
+  z-index: 61;
+}
+
+/* short phones (360×640 and the like): everything fits without scrolling to
+   Continue; the flame and the number give up their height first */
+@media (max-height: 700px) {
+  .streakpage__head { min-height: calc(62px + var(--safe-top)); padding-top: calc(8px + var(--safe-top)); padding-bottom: 8px; }
+  .streakpage__back { bottom: 7px; }
+  .streakpage__body { padding-top: 6px; gap: 2px; }
+  .streakpage__flame { width: 96px; height: 96px; }
+  .streakpage__num { height: 62px; }
+  .streakpage__num b { font-size: 56px; -webkit-text-stroke-width: 5px; }
+  .streakpage__cur { font-size: 16px; }
+  .streakpage__best { margin-top: 4px; }
+  .streakweek { margin-top: 10px; }
+  .streakpage__note { margin-top: 10px; }
+  .streakpage__foot { gap: 10px; padding-bottom: calc(14px + var(--safe-bottom)); }
+  .streakrevive__sun { width: 96px; height: 96px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streakpage, .streakpage__flame--tap, .streakpage__flame--lit, .streakpage__num b,
+  .sslot--land, .sslot--land .sslot__icon, .sslot--shake .sslot__icon, .streakchest__art { animation: none; }
+}

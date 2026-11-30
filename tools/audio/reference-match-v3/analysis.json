@@ -1,0 +1,24 @@
+[
+  {
+    "event": "pad",
+    "source": "mark_cat.mp3",
+    "duration": 0.9104761904761904,
+    "relative_spectral_error": 0.10766407643155108,
+    "audition_gain": 2.5,
+    "reference_peak": 0.4748755395412445,
+    "match_peak": 0.48450347567826046,
+    "reference_rms": 0.043109867721796036,
+    "match_rms": 0.04310915717538374
+  },
+  {
+    "event": "wrong",
+    "source": "mark_wrong_1.mp3",
+    "duration": 0.9223356009070295,
+    "relative_spectral_error": 0.07675979010781363,
+    "audition_gain": 1.4919242858886719,
+    "reference_peak": 0.7200000286102295,
+    "match_peak": 0.683510340081991,
+    "reference_rms": 0.1234496533870697,
+    "match_rms": 0.12344960219984484
+  }
+]

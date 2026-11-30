@@ -1,0 +1,23 @@
+{
+  "duration": 2.8,
+  "downbeats": [
+    0,
+    0.3,
+    0.6,
+    0.9,
+    1.2
+  ],
+  "drumRms": 0.10694714171170859,
+  "backingRms": 0.04257642398411646,
+  "backingBelowDrumsDb": 8,
+  "peak": 0.82,
+  "instruments": [
+    "bass drum",
+    "marching snare",
+    "timpani",
+    "cymbal",
+    "trumpet",
+    "French horn",
+    "harp"
+  ]
+}

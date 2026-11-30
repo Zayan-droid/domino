@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pip blue, the welcome screen's colour (index.html paints it from the first frame) -->
+    <color name="pondBlue">#74D2FB</color>
+</resources>

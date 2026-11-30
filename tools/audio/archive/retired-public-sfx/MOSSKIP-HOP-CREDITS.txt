@@ -1,0 +1,12 @@
+Mosskip hop sound
+
+Source: plup.mp3, from Silly Sound Effects by EZduzziteh
+https://opengameart.org/content/silly-sound-effects
+https://opengameart.org/sites/default/files/plup.mp3
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+Retrieved: 2026-11-24
+
+Adaptation: 2800 Hz low-pass filter, 5 ms fade-in, 50 ms fade-out;
+encoded as 96 kbps MP3. Playback uses a quiet gain and the game master bus.
+Original retained at tools/audio/mosskip-hop/plup-original.mp3.

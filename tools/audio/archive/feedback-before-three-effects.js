@@ -1,0 +1,849 @@
+/* Domino Path — sound + haptic feedback.
+ * Approved reference-derived placement; original JavaScript wrong-pad bounce.
+ * All environments use the same audio paths. No animal vocalizations.
+ * Synthesized fallback cues preserve immediate feedback while files decode.
+ */
+
+import { NATIVE, PLATFORM } from './native.js';
+import { REFUSAL, scheduleRefusal } from './refusalSound.js';
+
+const KEY = 'dominopath.settings.v1';
+
+// Inside the Capacitor app. The Android app has its own haptics
+// (android/.../PondHaptics.java, injected as window.PondHaptics before the page
+// loads): a whole [gap, on, …] pattern goes to the system vibrator in ONE call,
+// so it keeps its timing however busy the page is — navigator.vibrate steps
+// through a pattern on the page's own timers, and a long frame under the win
+// screen pushed every later drum hit late — and a short tick plays as the
+// phone's crisp click primitive where it has one. Without the bridge (an older
+// APK) Android falls back to navigator.vibrate; the @capacitor/haptics package
+// is installed for the VIBRATE permission its manifest merges in, which both
+// need. iOS has no vibrate at all, so the app drives the Taptic Engine through
+// the plugin, loaded only there.
+const NATIVE_IOS = NATIVE && PLATFORM === 'ios';
+let taptic = null;   // @capacitor/haptics, once loaded
+if (NATIVE_IOS) import('@capacitor/haptics').then((m) => { taptic = m; }).catch(() => {});
+const pondHaptics = (() => {
+  try {
+    const h = typeof window !== 'undefined' ? window.PondHaptics : null;
+    return h && typeof h.play === 'function' ? h : null;
+  } catch { return null; }
+})();
+
+let ctx = null;
+let master = null;
+let echo = null;      // shared feedback-delay "pond echo" send
+let settings = load();
+let lastPaint = -1e9;  // when a drag last made its scratch (fx.paint spaces them out)
+let lastPaintBuzz = -1e9; // …and when it last ticked the motor
+
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+const hidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      return { sound: s.sound !== false, haptics: s.haptics !== false };
+    }
+  } catch { /* private mode */ }
+  return { sound: true, haptics: true };
+}
+
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* ignore */ }
+}
+
+const MASTER = 0.82;
+
+// Making the context costs a frame or more on a phone (~100 ms at a 6x CPU
+// throttle), so fx.warm() makes it while the welcome screen waits rather than
+// on the first tap. Made before any gesture it starts suspended; unlock()
+// resumes it.
+function audio() {
+  if (ctx) return ctx;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  ctx = new AC();
+  master = ctx.createGain();
+  master.gain.value = MASTER;
+  master.connect(ctx.destination);
+  return ctx;
+}
+
+// a delay with feedback — the light pond echo the panel asked for
+function makeEcho(c, out) {
+  const d = c.createDelay(0.5);
+  d.delayTime.value = 0.07;
+  const fb = c.createGain();
+  fb.gain.value = 0.25;
+  const wet = c.createGain();
+  wet.gain.value = 0.9;
+  d.connect(fb); fb.connect(d);
+  d.connect(wet); wet.connect(out);
+  return d;
+}
+
+// the live context's one shared echo
+function echoSend() {
+  const c = audio();
+  if (!c) return null;
+  if (!echo) echo = makeEcho(c, master);
+  return echo;
+}
+
+/* Where the primitives below build: the live context, or — while a cue is
+   being pre-rendered (see "pre-rendered cues") — an offline one. */
+let bus = null;   // { c, out, echo } while rendering offline
+const ctxNow = () => (bus ? bus.c : audio());
+const outNow = () => (bus ? bus.out : master);
+const echoNow = () => (bus ? bus.echo : echoSend());
+
+/** Resume/create the context — call from a real user gesture (first tap). */
+function unlock() {
+  const c = audio();
+  if (c && c.state === 'suspended' && !hidden()) c.resume().catch(() => {});
+  loadSamples();
+  // prime the iOS Safari haptic element on the first gesture (nothing else uses it)
+  if (!NATIVE_IOS && typeof navigator !== 'undefined' && typeof navigator.vibrate !== 'function') ensureHapticSwitch();
+}
+
+/* A running AudioContext keeps the phone's audio output open even when nothing
+   plays, so it is suspended while the app is in the background and resumed on
+   the way back. Capacitor sends `pause`/`resume` on the document as well as
+   the page going hidden; either is enough. */
+function sleepAudio() {
+  if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
+  cancelBuzz();
+}
+function wakeAudio() {
+  if (ctx && ctx.state === 'suspended' && settings.sound) ctx.resume().catch(() => {});
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => (hidden() ? sleepAudio() : wakeAudio()));
+  document.addEventListener('pause', sleepAudio);
+  document.addEventListener('resume', wakeAudio);
+}
+
+/* ------------------------------------------------------------------ haptics
+ * iOS Safari does NOT implement the Vibration API — navigator.vibrate is
+ * undefined on iPhone, so the old buzz() silently did nothing there. The only
+ * way to get real haptics from a mobile-Safari web page (iOS 17.4+) is a
+ * documented trick: an iOS-style "switch" checkbox fires a subtle system haptic
+ * every time it toggles. We keep one hidden switch in the DOM and .click() its
+ * <label> to emit a tick. On Android we use the Vibration API as before; this
+ * element is inert everywhere else. */
+let hapticLabel = null;
+
+function ensureHapticSwitch() {
+  if (hapticLabel || typeof document === 'undefined' || !document.body) return hapticLabel;
+  const label = document.createElement('label');
+  label.setAttribute('aria-hidden', 'true');
+  // visually hidden but kept in the layout/render tree (the haptic won't fire
+  // for a display:none control), and non-interactive to real pointers
+  label.style.cssText =
+    'position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;' +
+    'overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none;';
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.setAttribute('switch', ''); // iOS-only attribute: renders a haptic switch
+  input.tabIndex = -1;
+  label.appendChild(input);
+  document.body.appendChild(label);
+  hapticLabel = label;
+  return label;
+}
+
+// A single system tick on iOS. Fired `count` times (spaced out) so heavier
+// events read as a stronger buzz — iOS gives a fixed tick per toggle, it has no
+// pattern/intensity control like the Vibration API.
+function iosHaptic(count = 1) {
+  const label = ensureHapticSwitch();
+  if (!label) return;
+  for (let i = 0; i < count; i++) {
+    if (i === 0) { try { label.click(); } catch { /* ignore */ } }
+    else setTimeout(() => { try { label.click(); } catch { /* ignore */ } }, i * 60);
+  }
+}
+
+// Turn a Vibration-API pattern (a number of ms, or a [gap,on,gap,on…] array)
+// into an iOS tick count so both platforms feel proportional.
+function ticksFor(pattern) {
+  if (Array.isArray(pattern)) {
+    const ons = pattern.filter((v, i) => i % 2 === 1 && v > 0);
+    if (!ons.length) return 1;
+    const strongest = Math.max(...ons);
+    if (strongest >= 40 || ons.length >= 4) return 3;
+    if (strongest >= 20 || ons.length >= 2) return 2;
+    return 1;
+  }
+  const ms = Number(pattern) || 0;
+  if (ms >= 40) return 3;
+  if (ms >= 20) return 2;
+  return 1;
+}
+
+/* --------------------------------------------------------------- primitives */
+
+// One enveloped oscillator voice. `glide` bends the pitch to a second frequency;
+// `sendEcho` also feeds the pond delay.
+function voice({
+  type = 'sine', f = 440, glide = null, glideMs = null, delay = 0,
+  attack = 0.006, decay = 0.16, peak = 0.2,
+  filterType = null, filterF = 900, filterQ = 0.7, detune = 0, sendEcho = false,
+}) {
+  const c = ctxNow();
+  if (!c) return;
+  const t = c.currentTime + delay;
+  const osc = c.createOscillator();
+  osc.type = type;
+  osc.frequency.setValueAtTime(f, t);
+  if (glide) {
+    const gt = t + (glideMs != null ? glideMs / 1000 : attack + decay);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(1, glide), gt);
+  }
+  if (detune) osc.detune.setValueAtTime(detune, t);
+
+  let node = osc;
+  if (filterType) {
+    const bq = c.createBiquadFilter();
+    bq.type = filterType;
+    bq.frequency.setValueAtTime(filterF, t);
+    bq.Q.value = filterQ;
+    osc.connect(bq);
+    node = bq;
+  }
+
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+  node.connect(g);
+  g.connect(outNow());
+  if (sendEcho) { const e = echoNow(); if (e) g.connect(e); }
+  osc.start(t);
+  osc.stop(t + attack + decay + 0.08);
+}
+
+// The fading white noise a burst is cut from, made once per length rather than
+// filled sample by sample on every tap (a splash is ~11k random numbers).
+const noiseBufs = new Map();
+function noiseBuf(c, dur) {
+  const len = Math.max(1, Math.floor(c.sampleRate * dur));
+  let buf = noiseBufs.get(len);
+  if (!buf) {
+    buf = c.createBuffer(1, len, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    noiseBufs.set(len, buf);
+  }
+  return buf;
+}
+
+// A short filtered noise burst — the water "tick" / splash texture.
+function noise({ delay = 0, dur = 0.12, peak = 0.14, type = 'bandpass', freq = 1400, freqTo = null, q = 0.9 }) {
+  const c = ctxNow();
+  if (!c) return;
+  const t = c.currentTime + delay;
+  const src = c.createBufferSource();
+  src.buffer = noiseBuf(c, dur);
+  const bq = c.createBiquadFilter();
+  bq.type = type;
+  bq.frequency.setValueAtTime(freq, t);
+  if (freqTo) bq.frequency.exponentialRampToValueAtTime(Math.max(1, freqTo), t + dur);
+  bq.Q.value = q;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(bq); bq.connect(g); g.connect(outNow());
+  src.start(t);
+  src.stop(t + dur + 0.02);
+}
+
+/* ------------------------------------------------------- pre-rendered cues
+ * Building a synthesized sound is main-thread work: every voice is an
+ * oscillator, a filter and a gain, and a patch locking in on a combo is about
+ * forty nodes. Measured at a 6x CPU throttle, a patch's sound cost ~20 ms
+ * inside the tap, before the pad could be drawn. So each board cue is rendered
+ * ONCE into a buffer on an OfflineAudioContext (the rendering runs off the main
+ * thread) and every later play is a single buffer source. fx.warm() renders
+ * the common ones while the welcome screen waits; any other plays live the
+ * first time and renders in the next idle slice. The echo is linear, so baking it into each
+ * cue sounds the same as feeding the one shared delay line. */
+const renders = new Map();   // key -> AudioBuffer, or true while it renders
+const RENDER_CAP = 64;       // ~150 KB each; the oldest is dropped past this
+
+function prerender(key, seconds, build) {
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const c = audio();
+  if (!OAC || !c || renders.has(key)) return;
+  renders.set(key, true);
+  let oc;
+  try {
+    oc = new OAC(1, Math.ceil(c.sampleRate * seconds), c.sampleRate);
+    const out = oc.createGain();
+    out.gain.value = MASTER;
+    out.connect(oc.destination);
+    bus = { c: oc, out, echo: makeEcho(oc, out) };
+    build();
+  } catch {
+    renders.delete(key);
+    return;
+  } finally {
+    bus = null;
+  }
+  const done = (buf) => {
+    renders.set(key, buf);
+    while (renders.size > RENDER_CAP) renders.delete(renders.keys().next().value);
+  };
+  const p = oc.startRendering();
+  if (p && p.then) p.then(done, () => renders.delete(key));
+  else oc.oncomplete = (e) => done(e.renderedBuffer);   // old WebKit
+}
+
+// Play a cue: its buffer once rendered; before that, live, with its render
+// queued for idle time (rendering it inside the tap would build it twice there).
+const idleSlice = (fn) => (window.requestIdleCallback || ((cb) => setTimeout(cb, 40)))(fn, { timeout: 1500 });
+function cue([key, seconds, build]) {
+  const c = audio();
+  if (!c) return;
+  const buf = renders.get(key);
+  if (buf instanceof AudioBuffer) {
+    renders.delete(key);
+    renders.set(key, buf);   // most recently used last
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    src.connect(c.destination);
+    src.start();
+    return;
+  }
+  build();
+  if (!buf) idleSlice(() => prerender(key, seconds, build));
+}
+
+/* Approved placement and recorded drum-led fanfare. Refusal uses JavaScript,
+ * without a sample download. Rejected audition choices no longer affect play. */
+const SAMPLES = {
+  'pad-approved': 'approved/pad-placement-v3',
+  'win-royal': 'royal/drum-led-fanfare-v1',
+};
+function selectedSample(event) {
+  if (event === 'pad') return 'pad-approved';
+  if (event === 'win') return 'win-royal';
+  return event;
+}
+const buffers = {};
+const leads = {};     // seconds of near-silence before the sound proper
+let samplesRequested = false;
+let bytes = null;     // the files' raw bytes, fetched ahead of the first gesture
+
+// Board sounds start on their first audible sample. Victory preserves the
+// five downbeats at 300 ms intervals to match the celebration animation.
+const TRIM = new Set(Object.keys(SAMPLES).filter(key => !key.startsWith('win-')));
+
+function fetchBytes() {
+  if (!bytes) {
+    bytes = {};
+    for (const [key, file] of Object.entries(SAMPLES)) {
+      bytes[key] = fetch(`${import.meta.env.BASE_URL}sfx/${file}.mp3`)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)));
+      bytes[key].catch(() => { /* keep the synth fallback */ });
+    }
+  }
+  return bytes;
+}
+
+function leadOf(buf) {
+  const data = buf.getChannelData(0);
+  const max = Math.min(data.length, Math.floor(buf.sampleRate * 0.08));
+  for (let i = 0; i < max; i++) {
+    if (Math.abs(data[i]) > 0.004) return Math.max(0, i / buf.sampleRate - 0.002);
+  }
+  return 0;
+}
+
+function loadSamples() {
+  const c = audio();
+  if (!c || samplesRequested) return;
+  samplesRequested = true;
+  const got = fetchBytes();
+  for (const key of Object.keys(SAMPLES)) {
+    got[key]
+      .then((data) => new Promise((ok, bad) => c.decodeAudioData(data, ok, bad)))
+      .then((buf) => {
+        leads[key] = TRIM.has(key) ? leadOf(buf) : 0;
+        buffers[key] = buf;
+      })
+      .catch(() => { /* keep the synth fallback */ });
+  }
+}
+
+// A shared gain keeps assets and fallback cues on the same output bus.
+function sample(key, level = 0.85) {
+  // Match the approved audition's level exactly through the shared master bus.
+  if (key === 'pad') level = 1 / MASTER;
+  if (['pad', 'wrong', 'win'].includes(key)) key = selectedSample(key);
+  const c = audio();
+  const buf = buffers[key];
+  if (!c || !buf) return false;
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  if (level == null) src.connect(c.destination);
+  else {
+    const gain = c.createGain();
+    gain.gain.value = level;
+    src.connect(gain);
+    gain.connect(master);
+    src.onended = () => { src.disconnect(); gain.disconnect(); };
+  }
+  src.start(0, leads[key] || 0);
+  return true;
+}
+
+function play(fn) {
+  if (!settings.sound) return;
+  try { unlock(); fn(); } catch { /* never let audio break the game */ }
+}
+
+/* A new vibrate() REPLACES the pattern still playing, so a single tick landing
+   inside a patterned cue (a drag's tick just after a patch locks in) would cut
+   the felt reward short and add nothing of its own. Ticks step aside while a
+   pattern runs; every patterned cue always fires. */
+let buzzUntil = 0;
+const taptics = [];
+
+/* One tap can set off several patterned cues at once: the winning pad also
+   completes a patch and joins the trail, so the patch reward, the "it
+   connects" zip and the victory drum all arrive in one task. Each new pattern
+   replaces the one playing, so whichever came last used to win and the rest
+   were cut to their first pulse. Patterns that land together — in the same
+   task, however long it runs on a slow phone, or within TOGETHER_MS — now keep
+   the strongest (the most buzzing time) and drop the others whole. */
+const TOGETHER_MS = 50;
+let lastPattern = { t: -1e9, weight: 0 };
+let patternTask = false;   // a pattern has played in the task still running
+const weightOf = (pattern) => pattern.reduce((a, v, i) => (i % 2 === 1 ? a + (Number(v) || 0) : a), 0);
+
+/* The patterns here are written [gap, on, gap, on…] (Android's own Vibrator
+   order: the drum roll is five hits 300 ms apart). The Vibration API reads its
+   array the other way round — it starts with a buzz — so each pattern is handed
+   over with its opening gap in front of a zero-length buzz. Passed as written,
+   every pause buzzed and every hit was silent: the drum roll was four 270 ms
+   rumbles and a non-final star hit did nothing at all. */
+function toVibrate(pattern) {
+  if (!Array.isArray(pattern)) return pattern;
+  return pattern[0] === 0 ? pattern.slice(1) : [0, ...pattern];
+}
+
+function cancelBuzz() {
+  buzzUntil = 0;
+  lastPattern = { t: -1e9, weight: 0 };
+  while (taptics.length) clearTimeout(taptics.pop());
+  if (pondHaptics) try { pondHaptics.cancel(); } catch { /* ignore */ }
+}
+
+// The iOS app: each "on" stretch of the pattern becomes one Taptic impact at its
+// offset, heavier the longer it was meant to buzz.
+function tapticPattern(pattern) {
+  if (!taptic) return;
+  const { Haptics, ImpactStyle } = taptic;
+  const list = Array.isArray(pattern) ? pattern : [0, pattern];
+  let at = 0;
+  list.forEach((ms, i) => {
+    const v = Number(ms) || 0;
+    if (i % 2 === 1 && v > 0) {
+      const style = v >= 40 ? ImpactStyle.Heavy : v >= 18 ? ImpactStyle.Medium : ImpactStyle.Light;
+      const go = () => { Haptics.impact({ style }).catch(() => {}); };
+      if (at <= 0) go(); else taptics.push(setTimeout(go, at));
+    }
+    at += v;
+  });
+}
+
+function buzz(pattern) {
+  if (!settings.haptics || hidden()) return;
+  const t = now();
+  if (Array.isArray(pattern)) {
+    const weight = weightOf(pattern);
+    const together = patternTask || t - lastPattern.t < TOGETHER_MS;
+    if (together && weight <= lastPattern.weight) return;
+    lastPattern = { t, weight };
+    if (!patternTask) {
+      patternTask = true;
+      Promise.resolve().then(() => { patternTask = false; });
+    }
+    buzzUntil = t + pattern.reduce((a, v) => a + (Number(v) || 0), 0);
+  } else if (t < buzzUntil) return;
+  // The Android app: the pattern as written, played whole by the system.
+  if (pondHaptics) {
+    try { pondHaptics.play(Array.isArray(pattern) ? pattern.join(',') : `0,${pattern}`); return; } catch { /* fall back to vibrate */ }
+  }
+  if (NATIVE_IOS) {
+    while (taptics.length) clearTimeout(taptics.pop());
+    try { tapticPattern(pattern); } catch { /* never let haptics break play */ }
+    return;
+  }
+  // Android & anything with the Vibration API: rich patterns work natively.
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(toVibrate(pattern));
+      return;
+    }
+  } catch { /* fall through to the iOS path */ }
+  // iOS Safari (no Vibration API) — the switch-tick hack.
+  try { iosHaptic(ticksFor(pattern)); } catch { /* never let haptics break play */ }
+}
+
+// A water droplet "ploop": a resonant sine that bends UP as the cavity closes,
+// topped with a tiny surface tick. The signature sound of something touching the
+// pond — used every time a lilypad is set down.
+function drop({ f = 760, delay = 0, peak = 0.18, decay = 0.12, echo = false }) {
+  voice({
+    type: 'sine', f: f * 0.55, glide: f * 1.5, glideMs: 55,
+    delay, attack: 0.003, decay, peak,
+    filterType: 'lowpass', filterF: f * 2.4, filterQ: 4, sendEcho: echo,
+  });
+  noise({ delay, dur: 0.012, peak: peak * 0.4, type: 'highpass', freq: 3200 });
+}
+
+// Bright wooden mallet accent for completed patches.
+function chime({ f = 660, delay = 0, dur = 0.22, peak = 0.2 }) {
+  voice({ type: 'sine', f, delay, attack: 0.002, decay: dur, peak });
+  voice({ type: 'sine', f: f * 3, delay, attack: 0.002, decay: dur * 0.4, peak: peak * 0.22 });
+}
+
+// Rising underwater bubbles — a run of little up-chirp blips, for shimmer on a win.
+function bubbles(n = 5, delay = 0) {
+  for (let i = 0; i < n; i++) {
+    const f = 300 + i * 130 + (i % 2) * 40;
+    voice({
+      type: 'sine', f: f * 0.7, glide: f * 1.4, glideMs: 45,
+      delay: delay + i * 0.06, attack: 0.004, decay: 0.09, peak: 0.06,
+      filterType: 'bandpass', filterF: f, filterQ: 3, sendEcho: true,
+    });
+  }
+}
+
+/* --------------------------------------------------------- the board's cues
+ * The synthesized sounds the board plays again and again, each as the
+ * [key, seconds, build] that cue() takes. `seconds` covers the sound and its
+ * echo tail; the key names every variant that sounds different. */
+const CUES = {
+  // a lilypad meeting the water: a run of placements climbs in pitch
+  pad: (streak) => {
+    const s = Math.min(streak, 8);
+    return [`pad${s}`, 0.3, () => {
+      voice({ f: 1050 + s * 30, glide: 490 + s * 20, glideMs: 55, attack: 0.002, decay: 0.18, peak: 0.35 });
+      chime({ f: 1450 + s * 30, delay: 0.045, peak: 0.1, dur: 0.15 });
+    }];
+  },
+  mark: () => ['mark', 0.18, () => {
+    noise({ delay: 0,     dur: 0.06, peak: 0.1, type: 'bandpass', freq: 2800, freqTo: 1600, q: 0.7 });
+    noise({ delay: 0.055, dur: 0.06, peak: 0.09, type: 'bandpass', freq: 2500, freqTo: 1400, q: 0.7 });
+  }],
+  paint: () => ['paint', 0.1, () => noise({ dur: 0.045, peak: 0.085, type: 'bandpass', freq: 2700, freqTo: 1700, q: 0.8 })],
+  clear: () => ['clear', 0.2, () => voice({ type: 'sine', f: 520, glide: 300, glideMs: 80, attack: 0.003, decay: 0.09, peak: 0.1, filterType: 'lowpass', filterF: 1600 })],
+  // the patch's pitch rises with the patches done and the combo alike, and the
+  // combo adds up to five sparkle droplets
+  patch: (step, combo) => {
+    const pitch = Math.min(step, 10) + Math.min(combo - 1, 6);
+    const extra = Math.min(combo - 1, 5);
+    return [`patch${pitch}.${extra}`, 1, () => {
+      const k = Math.pow(2, pitch / 12);
+      chime({ f: 660 * k, dur: 0.23, peak: 0.22 });
+      drop({ f: 1150 * k, delay: 0.16, peak: 0.06, echo: true });
+      for (let i = 0; i < extra; i++) {
+        drop({ f: 1400 * k * Math.pow(2, i / 12), delay: 0.16 + (i + 1) * 0.05, peak: 0.05, echo: true });
+      }
+    }];
+  },
+  connect: () => ['connect', 0.7, () => {
+    voice({ type: 'sine', f: 520, glide: 1180, glideMs: 150, attack: 0.004, decay: 0.2, peak: 0.13, filterType: 'lowpass', filterF: 2600, sendEcho: true });
+    voice({ type: 'triangle', f: 780, glide: 1560, glideMs: 150, attack: 0.005, decay: 0.16, peak: 0.05, sendEcho: true });
+  }],
+  error: () => ['refusal-v7', REFUSAL.duration, () => {
+    const c = ctxNow();
+    if (c) scheduleRefusal(c, outNow());
+  }],
+  ui: () => ['ui', 0.18, () => voice({ type: 'triangle', f: 420, attack: 0.002, decay: 0.08, peak: 0.09, filterType: 'lowpass', filterF: 1200, filterQ: 1.5 })],
+  // ~8 Hz wingbeats, two detuned blips each, swelling across the flight
+  wings: (beats) => [`wings${beats}`, beats * 0.12 + 0.1, () => {
+    for (let i = 0; i < beats; i++) {
+      const t = i * 0.12;
+      const swell = 0.5 + 0.5 * Math.sin((i / beats) * Math.PI);
+      voice({
+        type: 'sawtooth', f: 196, delay: t, attack: 0.004, decay: 0.055,
+        peak: 0.035 * swell, filterType: 'bandpass', filterF: 620, filterQ: 5.5,
+      });
+      voice({
+        type: 'sawtooth', f: 203, delay: t + 0.012, attack: 0.004, decay: 0.05,
+        peak: 0.026 * swell, filterType: 'bandpass', filterF: 880, filterQ: 6,
+      });
+    }
+  }],
+};
+
+/* What fx.warm() renders ahead, in the order a pond needs them. A cue a sound
+   file stands in for is left out while that file is in SAMPLES. */
+function warmList() {
+  const list = [CUES.ui(), CUES.patch(0, 1), CUES.connect()];
+  if (!SAMPLES.pad) list.push(CUES.pad(0));
+  if (!SAMPLES.mark) list.push(CUES.mark(), CUES.paint());
+  if (!SAMPLES.unmark) list.push(CUES.clear());
+  if (!SAMPLES.wrong) list.push(CUES.error());
+  for (let s = 1; s <= 10; s++) list.push(CUES.patch(s, 1));
+  if (!SAMPLES.pad) for (let s = 1; s <= 8; s++) list.push(CUES.pad(s));
+  return list;
+}
+
+/* ------------------------------------------------------------------ voices
+ * Every cue buzzes before it sounds: building a live sound can take a few
+ * milliseconds, and the finger should not wait on it. */
+
+const fx = {
+  unlock,
+  // Fetch the sound files' bytes ahead of the first gesture (the context that
+  // decodes them can only start inside one), so the first pad already plays
+  // its real sound.
+  preload: fetchBytes,
+
+  /* Once the first screen is up: fetch the sound files, make the audio context
+     (on a phone that costs a frame or more, and it used to land on the first
+     tap), decode the files and pre-render the board's cues, one per idle slice
+     so none of it is a long task. */
+  warm() {
+    fetchBytes();
+    idleSlice(() => {
+      if (!audio()) return;
+      loadSamples();
+      const todo = warmList();
+      const next = () => {
+        const w = todo.shift();
+        if (!w) return;
+        try { prerender(...w); } catch { /* it will play live instead */ }
+        idleSlice(next);
+      };
+      idleSlice(next);
+    });
+  },
+
+  getSettings: () => ({ ...settings }),
+  setSound(on) { settings.sound = !!on; persist(); if (on) unlock(); },
+  setHaptics(on) { settings.haptics = !!on; persist(); if (!on) cancelBuzz(); },
+  toggleSound() { this.setSound(!settings.sound); return settings.sound; },
+
+  // The selected cartoon placement cue, with a pitched fallback while loading.
+  placePad(streak = 0) {
+    buzz(12);
+    play(() => sample('pad') || cue(CUES.pad(streak)));
+  },
+
+  // drawing the ✕ — two quick pencil scratches, timed to the two strokes of the
+  // mark drawing on (styles.css draw-x). Tight and short, with one firm tick, the
+  // feedback ends quickly so repeated marks remain distinct.
+  mark() {
+    buzz(10);
+    play(() => cue(CUES.mark()));
+  },
+
+  // One cell of a drag — a short scritch. Vibrate only for the cell under the
+  // finger. Space sounds so a quick drag reads as a run of ticks
+  // rather than one long hiss.
+  paint(current = true) {
+    const t = now();
+    // a motor needs ~40 ms to start and stop a pulse: ticks closer than that
+    // blur into one long buzz (and in the iOS app each is a bridge call)
+    if (current && t - lastPaintBuzz >= 45) {
+      lastPaintBuzz = t;
+      buzz(8);
+    }
+    if (t - lastPaint >= 32) {
+      lastPaint = t;
+      play(() => cue(CUES.paint()));
+    }
+  },
+
+  // lifting a pad back off the water — a small downward plip
+  clearCell() {
+    buzz(8);
+    play(() => cue(CUES.clear()));
+  },
+
+  // a patch just locked in — a bright mallet accent that climbs in pitch as
+  // more patches complete (the dopamine drip), with a bright water plip on top.
+  // `combo` escalates a fast streak: pitch rises further and a sparkle arpeggio
+  // of extra droplets fans out, so a run of quick completions feels euphoric.
+  regionComplete(step = 0, combo = 1) {
+    buzz(combo > 1 ? [0, 10, 20, 10, 20, 12] : [0, 12, 26, 12]);
+    play(() => cue(CUES.patch(step, combo)));
+  },
+
+  // "it connects!" — two separate stretches of trail just joined. A quick bright
+  // upward zip, like a current running down the newly-linked wire.
+  connect() {
+    buzz([0, 10, 16, 10]);
+    play(() => cue(CUES.connect()));
+  },
+
+  // A refused pad bounces off ("bwop-bip"), distinct from losing the pond. The
+  // same dry sound plays immediately and from the warm cache; no file to load.
+  error() {
+    buzz([...REFUSAL.haptics]);
+    play(() => cue(CUES.error()));
+  },
+
+  /**
+   * The victory drum — the frog beating out a solved pond from the pad it is
+   * already sitting on (see FrogDrummer). This IS the celebration, not a
+   * flourish under one, so it is written as a played phrase: five hits on the
+   * beat, alternating a low body thump and a higher one the way two paws
+   * alternate, the last accented with a warm chord and cymbal tail.
+   *
+   * Scheduled in one pass rather than driven a beat at a time, so the drawn beat
+   * and the heard beat share a start and neither can drift from the other.
+   * `gap` must stay in step with the drumbeat keyframes in styles.css.
+   */
+  drumroll(beats = 5, gap = 0.3) {
+    buzz([0, 32, 268, 22, 278, 22, 278, 22, 278, 46]);
+    play(() => {
+      // The rendered royal drums fit the default animation beat.
+      if (beats === 5 && gap === 0.3 && sample('win')) return;
+      for (let i = 0; i < beats; i++) {
+        const last = i === beats - 1;
+        const f = i % 2 === 0 ? 132 : 172; // left paw, right paw
+        voice({
+          type: 'sine', f, glide: f * 0.42, glideMs: last ? 200 : 120,
+          delay: i * gap, attack: 0.003, decay: last ? 0.44 : 0.2,
+          peak: last ? 0.34 : 0.26, filterType: 'lowpass', filterF: 900, filterQ: 1.2,
+        });
+        // the skin's slap over the shell's body
+        voice({
+          type: 'triangle', f: f * 2.4, glide: f * 1.1, glideMs: 90,
+          delay: i * gap, attack: 0.002, decay: 0.1, peak: last ? 0.11 : 0.08,
+          filterType: 'lowpass', filterF: 1400,
+        });
+        noise({ delay: i * gap, dur: last ? 0.14 : 0.07, peak: last ? 0.09 : 0.055, type: 'bandpass', freq: 2100, freqTo: 900, q: 0.9 });
+      }
+      [523, 659, 784].forEach(f => chime({ f, delay: (beats - 1) * gap, dur: 0.65, peak: 0.1 }));
+    });
+  },
+
+  // A short cartoon spring accent on character movement.
+  hop() {
+    if (hidden()) return;
+    play(() => voice({ type: 'sine', f: 380, glide: 920, glideMs: 85, attack: 0.003, decay: 0.13, peak: 0.18 }));
+  },
+
+  // a water splash — a low plop with a spray tail
+  splash() {
+    play(() => {
+      voice({ type: 'sine', f: 150, glide: 80, glideMs: 120, attack: 0.004, decay: 0.14, peak: 0.09, filterType: 'lowpass', filterF: 700 });
+      noise({ dur: 0.24, peak: 0.11, type: 'bandpass', freq: 1500, freqTo: 400, q: 1.1 });
+    });
+  },
+
+  // The same selected royal celebration in every win entry point.
+  win() { this.drumroll(); },
+
+  // a power-up fires — a bright, magical sparkle: a quick rising run of droplets
+  // with a shimmer of bubbles over the top, so an assist feels like a lift.
+  powerup() {
+    buzz([0, 10, 18, 10, 18, 12]);
+    play(() => {
+      [0, 1, 2].forEach((i) => drop({ f: 720 * Math.pow(2, i / 6), delay: i * 0.05, peak: 0.12, echo: true }));
+      bubbles(4, 0.06);
+    });
+  },
+
+  /**
+   * The frog's touchdown on the pond-cleared screen — the beat the whole
+   * celebration hangs off. A low thud with the body of a drum, a slap of water
+   * over the top, and a fast downward pitch bend so it reads as weight arriving
+   * rather than a note being played.
+   */
+  landing() {
+    buzz([0, 45, 30, 20]);
+    play(() => {
+      voice({ type: 'sine', f: 150, glide: 46, glideMs: 190, attack: 0.004, decay: 0.34, peak: 0.34 });
+      voice({ type: 'triangle', f: 320, glide: 110, glideMs: 130, attack: 0.003, decay: 0.18, peak: 0.13, filterType: 'lowpass', filterF: 900 });
+      this.splash();
+      bubbles(5, 0.05);
+    });
+  },
+
+  /**
+   * A star slamming into the pond-cleared screen. `i` is 0-based, and the pitch
+   * climbs a fourth per star so three of them land as a rising figure instead of
+   * the same hit three times — the third is the one that should feel earned, so
+   * it also gets the longest tail.
+   */
+  starHit(i = 0) {
+    const last = i >= 2;
+    buzz(last ? [0, 40, 25, 40] : [0, 22]);
+    play(() => {
+      const f = 660 * Math.pow(2, i / 2.4);
+      voice({ type: 'triangle', f, glide: f * 1.5, glideMs: 70, attack: 0.003, decay: last ? 0.4 : 0.22, peak: 0.16, sendEcho: true });
+      voice({ type: 'sine', f: f * 2, delay: 0.015, attack: 0.002, decay: last ? 0.3 : 0.16, peak: 0.08, sendEcho: true });
+      // the impact under the chime
+      voice({ type: 'sine', f: 190, glide: 80, glideMs: 90, attack: 0.003, decay: 0.16, peak: 0.14 });
+      if (last) bubbles(6, 0.04);
+    });
+  },
+
+  /**
+   * The dragonfly's wings, for as long as it is on the pond (see flyReveal).
+   *
+   * A held drone would read as a machine, so this is a fast train of very short
+   * bandpassed blips — one per wingbeat, at the same ~8Hz the wings are drawn
+   * beating — which the ear fuses into a flutter. Two slightly detuned voices per
+   * beat give it the beating-against-itself quality real wings have. Scheduled up
+   * front rather than looped, so nothing needs stopping if the flight is cut
+   * short; `ms` just says how much to schedule. Up to 48 voices, so it is a
+   * pre-rendered cue (CUES.wings): built live, that was a hitch as the
+   * dragonfly took off.
+   */
+  wings(ms = 1200) {
+    play(() => cue(CUES.wings(Math.min(24, Math.max(1, Math.round(ms / 120))))));
+  },
+
+  // Second Chance — arming or spending the shield: a soft protective "shwing", a
+  // clean bandpassed upward glide that reads as a ward going up.
+  shield() {
+    buzz([0, 12, 20, 12]);
+    play(() => {
+      voice({ type: 'triangle', f: 520, glide: 1040, glideMs: 130, attack: 0.004, decay: 0.22, peak: 0.12, filterType: 'bandpass', filterF: 1400, filterQ: 1.2, sendEcho: true });
+      voice({ type: 'sine', f: 780, glide: 1180, glideMs: 130, attack: 0.005, decay: 0.16, peak: 0.05, sendEcho: true });
+    });
+  },
+
+  // Extra Life — a lost heart restored: a warm, rounded rising two-note, gentler
+  // and cosier than the connect zip.
+  life() {
+    buzz([0, 14, 24, 16]);
+    play(() => {
+      voice({ type: 'sine', f: 440, glide: 660, glideMs: 120, attack: 0.006, decay: 0.2, peak: 0.14, filterType: 'lowpass', filterF: 1800 });
+      drop({ f: 900, delay: 0.14, peak: 0.08, echo: true });
+    });
+  },
+
+  // out of lives — the pond gets away: a slow, low sinking glug into a soft splash,
+  // sadder and more final than a single rule break, but never harsh.
+  fail() {
+    buzz([0, 50, 60, 40, 60, 30]);
+    play(() => {
+      voice({ type: 'sine', f: 300, glide: 110, glideMs: 340, attack: 0.005, decay: 0.4, peak: 0.16, filterType: 'lowpass', filterF: 640, filterQ: 2 });
+      voice({ type: 'sine', f: 200, glide: 80, glideMs: 380, detune: 5, delay: 0.05, attack: 0.006, decay: 0.42, peak: 0.11, filterType: 'lowpass', filterF: 460 });
+      noise({ delay: 0.28, dur: 0.3, peak: 0.08, type: 'lowpass', freq: 520, freqTo: 160 });
+    });
+  },
+
+  // quiet lilypad tap for buttons / navigation
+  uiTap() {
+    buzz(6);
+    play(() => cue(CUES.ui()));
+  },
+};
+
+export default fx;

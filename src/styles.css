@@ -1,0 +1,4477 @@
+/* Domino Path — Frog Pond
+   Soft pastel pond: reed patches in muted greens and blues, rounded lilypads,
+   gentle ripples. Nothing here affects the rules — this file is pure skin. */
+
+/* ---------------------------------------------------------------- the type
+ * Nunito, self-hosted. Not a CDN link: the pond has to play with no network at
+ * all, and a font fetched from fonts.gstatic.com would be the one asset the
+ * service worker could not precache. Sitting in src/ means Vite hashes it,
+ * rewrites the URL for the relative base, and drops it in dist/assets where the
+ * workbox glob picks it up with every other woff2.
+ *
+ * ONE file for every weight: the variable axis runs 400-1000, which is what
+ * makes it worth the 39KB. The design leans on 800 in two dozen places and on
+ * 900 once; Segoe UI has neither, so the browser was synthesising them —
+ * smearing Bold rather than drawing a Black, and worst exactly where the type is
+ * smallest.
+ *
+ * `swap` over `block`: the fallbacks below are rounded where the OS has one, so
+ * a flash of them is a near miss rather than a wrong-looking screen, and never
+ * an invisible one.
+ */
+/* The display face. Fredoka is a rounded geometric sans that goes genuinely
+   CHUNKY at the top of its axis — solid strokes, wide open counters — which is
+   what a headline needs to read as a game rather than a document. It is a
+   sibling in spirit to Nunito, so the two set together as one family instead of
+   arguing.
+   Self-hosted, latin subset, variable 300-700 (~29 KB). Nothing here may be
+   fetched at runtime: the game is an offline-first PWA, so a webfont over the
+   network would simply not arrive for an installed player.
+   SIL Open Font License 1.1 — see Fredoka-OFL.txt beside the file. */
+@font-face {
+  font-family: 'Fredoka';
+  src: url('./fonts/fredoka-variable-latin.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+                 U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC,
+                 U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Nunito';
+  src: url('./fonts/nunito-variable-latin.woff2') format('woff2');
+  font-weight: 400 1000;
+  font-style: normal;
+  font-display: swap;
+  /* the Latin subset only — the game ships in English, and this keeps the file
+     at a third of what the full family costs */
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+                 U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC,
+                 U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Mint-Citrus Pond, Storybook Cut — a bright, premium pond. The key move:
+     pads are DEEP TEAL and the frog is BRIGHT LIME, so the frog is separated
+     from its pad by value + hue + a dark-outline/white-halo edge sandwich. */
+  --water-deep: #5FC9BE;
+  --water-mid: #86DCCE;
+  --water-pale: #CFF6EC;
+  --surface: #F2FFFB;
+  --surface-edge: #D3EFE7;
+  --board-bg: #BFEFE4;
+
+  --ink: #0F3D33;
+  --ink-soft: #3E6B60;
+  --ink-faint: #7CA79C;
+
+  --pad: #12A582;
+  --pad-top: #45D6AD;
+  --pad-dark: #0B7E63;
+  --pad-rim: #086B54;
+  --pad-hi: rgba(214, 255, 244, 0.85);
+
+  /* the lilypad's own grass-green — a real leafy pad with radial veins (see the
+     reference image). Kept separate from --pad (the teal UI accent). */
+  --lily: #6cbe2f;
+  --lily-top: #8ad84c;
+  --lily-edge: #57a626;
+  --lily-line: #3f8a1e;
+  --lily-rim: #3c7d1c;
+
+  /* unvisited pads: the same leaf, lying low and unlit in the water */
+  --lily-dim-top: #DCEBE0;
+  --lily-dim: #C6DCCD;
+  --lily-dim-edge: #AECBBB;
+  --lily-dim-rim: #9EBEAD;
+  --lily-dim-line: #8FB2A1;
+
+  --frog: #A8E80F;
+  --frog-top: #B9EF3A;
+  --frog-shadow: #8CCB16;
+  --frog-belly: #E6FA8C;
+  --frog-dark: #6FA80A;
+  --frog-ink: #0A3B2E;
+
+  --bloom: #FF7FB0;
+  --bloom-stroke: #E8558F;
+  --bloom-hi: #FFC7DD;
+  --bloom-core: #FFD84D;
+  --bloom-core-stroke: #E0B21F;
+
+  /* The dragonfly (Reveal a Hop). Jewel azure on purpose: the frog owns lime,
+     the flower owns pink, the pond owns teal — so an electric blue is the one
+     hue left that can cross any tile and still read as its own creature. The
+     eyes borrow the pond's teal so it still belongs here. */
+  --dfly: #3D7BEA;
+  --dfly-top: #7FB0FF;
+  --dfly-dark: #2450AF;
+  --dfly-ink: #12245C;
+  --dfly-eye: #23D6C6;
+  --dfly-wing: rgba(232, 248, 255, 0.62);
+  --dfly-wing-in: rgba(255, 255, 255, 0.86);
+  --dfly-wing-line: rgba(61, 123, 234, 0.5);
+
+  --warn: #FF6B5C;
+  --warn-soft: #FFC7BE;
+  --good: #17C964;
+
+  /* the purse: a warm coin pill, the same as the streak chip — both read as
+     things you carry, not surfaces */
+  --gold-soft: #FDF0CF;
+  --gold-ink: #8A6410;
+
+  --cheek: rgba(255, 127, 176, 0.5);
+  --halo: rgba(255, 255, 255, 0.78);
+  --frame-warm-1: #E9B877;
+  --frame-warm-2: #CF9256;
+
+  /* card surfaces + text-on-water, tokenised so the chrome retints from one place */
+  --card: rgba(255, 255, 255, 0.82);
+  --card-2: rgba(255, 255, 255, 0.93);
+  --card-ghost: rgba(255, 255, 255, 0.5);
+  --node: #eef6ef;
+  --node-todo: #e9f1ea;
+  --on-water: #2f5347;
+
+  /* the app backdrop, tokenised so the whole page retints from one place */
+  --bg-glow: #ffffff;
+  --bg-a: #fbfdfb;
+  --bg-b: #eef4ec;
+  --bg-c: #e4ede0;
+
+  --r-sm: 8px;
+  /* Every button label in the game: the pause menu, the win card, the ad
+     prompt, the tutorial, the update banner. They used to run from 12px to 16px
+     and 600 to 800 depending on which screen you happened to be on, so the same
+     action looked more or less important for no reason. Set here, read by .btn,
+     and overridden nowhere. */
+  --btn-text: 17px;
+  --btn-weight: 900;
+
+  /* ------------------------------------------------------------------ TYPE
+     One scale for the whole game, so a heading is a heading wherever it lands.
+     Before this, sizes were set ad hoc at each call site and the gap between a
+     title and its body copy was 21px vs 16px — barely a step. Read as a slide
+     deck, because that is exactly the ratio a slide deck uses.
+
+     What makes type read as a GAME rather than a document, and what these
+     encode: a big jump from display to body; weight up near the top of Nunito's
+     400-1000 axis; line-height pulled tight on anything large; and a touch of
+     negative tracking so heavy display type sets solid instead of spaced out.
+     Body copy is 600, not 400 — UI text in a game is never book-weight. */
+  --fs-display: 32px;   /* the celebratory line: "You've got it." */
+  --fs-title: 23px;     /* card and panel headings */
+  --fs-lead: 17px;      /* the sentence under a heading, and coach lines */
+  --fs-body: 15px;
+  --fs-label: 12px;     /* uppercase eyebrows */
+  --fs-micro: 11px;
+
+  --fw-display: 900;
+  --fw-title: 900;
+  --fw-body: 600;
+  --fw-label: 800;
+
+  --lh-display: 1.04;
+  --lh-title: 1.14;
+  --lh-body: 1.45;
+
+  --ls-display: -0.025em;
+  --ls-title: -0.015em;
+  --ls-label: 0.14em;
+
+  --r-md: 14px;
+  --r-lg: 22px;
+  --r-xl: 30px;
+
+  --shadow-soft: 0 6px 20px rgba(15, 61, 51, 0.14);
+  --shadow-lift: 0 12px 30px rgba(15, 61, 51, 0.18);
+
+  /* Nunito first, then the rounded faces the OS might have, then plain system.
+     The old stack led with ui-rounded / SF Pro Rounded, which exist ONLY on
+     Apple platforms — so Windows fell through to Segoe UI and Android to Roboto,
+     and a game built entirely out of soft rounded shapes was set in a corporate
+     UI sans for most of the people playing it. The fallbacks are still here for
+     the moment before the file lands, and they are still in rounded-first order
+     so that moment looks as close as possible to the real thing. */
+  --font: "Nunito", ui-rounded, "SF Pro Rounded", "Segoe UI Variable", "Segoe UI",
+          system-ui, -apple-system, "Helvetica Neue", sans-serif;
+
+  /* Headlines, button labels and scoreboard numbers only — never running copy.
+     Fredoka is a shouting face; a paragraph set in it is harder to read, not
+     more fun. Falls back through the same rounded stack as the body font so the
+     swap-in moment looks as close as possible to the real thing. */
+  --font-display: "Fredoka", "Nunito", ui-rounded, "SF Pro Rounded",
+                  "Segoe UI Variable", "Segoe UI", system-ui, -apple-system,
+                  "Helvetica Neue", sans-serif;
+
+  /* The top of Fredoka's weight axis. Nunito's runs to 1000 and several display
+     surfaces asked for 900; a variable font clamps rather than synthesises, but
+     naming the real ceiling keeps the intent legible. */
+  --fw-chunky: 700;
+}
+
+/* Reed-patch tints — GENERATED by tools/colours/build_palette.mjs (src/palette.js):
+   12 hues in three tones, tint index = tone * 12 + hue: 0–11 Anchor (every board),
+   12–23 Soft (boards with more than 12 patches), 24–35 Strong (unused).
+   The art team replaces them through that tool. */
+.tint-0  { --tint: #B4A0E9; }  /* Lilac Anchor */
+.tint-1  { --tint: #F0A39C; }  /* Coral Anchor */
+.tint-2  { --tint: #9DC6EB; }  /* Blue Anchor */
+.tint-3  { --tint: #70C2C9; }  /* Teal Anchor */
+.tint-4  { --tint: #91D185; }  /* Green Anchor */
+.tint-5  { --tint: #E8C66A; }  /* Gold Anchor */
+.tint-6  { --tint: #E995BD; }  /* Pink Anchor */
+.tint-7  { --tint: #A5BC83; }  /* Sage Anchor */
+.tint-8  { --tint: #EABA92; }  /* Peach Anchor */
+.tint-9  { --tint: #C68FD8; }  /* Purple Anchor */
+.tint-10 { --tint: #C88E78; }  /* Terracotta Anchor */
+.tint-11 { --tint: #8CA8CF; }  /* Slate Blue Anchor */
+.tint-12 { --tint: #D7CEEE; }  /* Lilac Soft */
+.tint-13 { --tint: #F1CECB; }  /* Coral Soft */
+.tint-14 { --tint: #CDDFEF; }  /* Blue Soft */
+.tint-15 { --tint: #9ECCD0; }  /* Teal Soft */
+.tint-16 { --tint: #B8DAB2; }  /* Green Soft */
+.tint-17 { --tint: #E5D3A2; }  /* Gold Soft */
+.tint-18 { --tint: #EDC7D9; }  /* Pink Soft */
+.tint-19 { --tint: #BDCAAA; }  /* Sage Soft */
+.tint-20 { --tint: #EDD7C5; }  /* Peach Soft */
+.tint-21 { --tint: #D7BCE0; }  /* Purple Soft */
+.tint-22 { --tint: #D1B1A5; }  /* Terracotta Soft */
+.tint-23 { --tint: #B7C5DA; }  /* Slate Blue Soft */
+.tint-24 { --tint: #9575E9; }  /* Lilac Strong */
+.tint-25 { --tint: #F17B70; }  /* Coral Strong */
+.tint-26 { --tint: #70B1EC; }  /* Blue Strong */
+.tint-27 { --tint: #48BCC6; }  /* Teal Strong */
+.tint-28 { --tint: #6FCD5E; }  /* Green Strong */
+.tint-29 { --tint: #ECBC3B; }  /* Gold Strong */
+.tint-30 { --tint: #EB68A6; }  /* Pink Strong */
+.tint-31 { --tint: #92B261; }  /* Sage Strong */
+.tint-32 { --tint: #ECA264; }  /* Peach Strong */
+.tint-33 { --tint: #B967D4; }  /* Purple Strong */
+.tint-34 { --tint: #C37151; }  /* Terracotta Strong */
+.tint-35 { --tint: #6790C9; }  /* Slate Blue Strong */
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+/* A phone app, not a page: no rubber-band or pull-to-refresh past the edges
+   (Android 12+ answers an edge drag with a stretch that redraws the whole
+   view), and no grey flash on a tap. */
+html, body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* App chrome: a long press must not select a label or pop the callout menu.
+   Text the player types stays selectable. */
+#root {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#root input,
+#root textarea,
+#root [contenteditable] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  /* Game UI is never set at book weight. Nunito 600 is the floor here; the
+     display sizes climb to 900. */
+  font-weight: var(--fw-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  /* super-white top melting into a very soft, neutral green pastel — the calm
+     backdrop the candy grid sits on */
+  background:
+    radial-gradient(1100px 720px at 50% -8%, var(--bg-glow) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, var(--bg-a) 0%, var(--bg-b) 52%, var(--bg-c) 100%);
+  /* no background-attachment: fixed — a fixed page background is repainted on
+     every scroll frame. body is the screen's height (above), so it covers. */
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button { font-family: inherit; color: inherit; }
+
+/* Every heading in the game, set once. Each of these used to carry its own
+   font-size at its call site and inherit the browser's default 700 — which is
+   why they all read like slide titles. Call sites now only override size when a
+   surface genuinely needs a different step on the scale. */
+h1, h2, h3 {
+  font-weight: var(--fw-title);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-title);
+}
+h1 { font-size: var(--fs-display); line-height: var(--lh-display); letter-spacing: var(--ls-display); }
+h2 { font-size: var(--fs-title); }
+h3 { font-size: var(--fs-lead); }
+
+/* ------------------------------------------------------------------ shell */
+
+.app {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 10px 22px;
+  gap: 10px;
+}
+
+/* during play, sit the column hard against the top: the gamebar and then the
+   board, with nothing between them. */
+/* Two classes on purpose. The narrow-screen block near the bottom of this file
+   sets `.app { padding: ... }` as a shorthand, which is one class and comes
+   later — so a single-class `.app--game` rule here lost its padding-top on every
+   screen under 420px, silently. `.app.app--game` outranks it wherever it lands. */
+.app.app--game {
+  justify-content: flex-start;
+  /* How much lower the pond sits than the plain bar-tray-pond rhythm would put
+     it. The game bar does NOT move — it stays at the top of the screen — so all
+     of this is air added above the pond, and where it goes is the point: with a
+     tray on screen it is split in half, half above the tray and half below, so
+     the tray lands exactly on the midpoint of the band between bar and pond
+     rather than being pushed to one end of it. With no tray it is one gap. See
+     the slack spacers below, which is where the split is spent.
+
+     Either way the pond ends up --drop lower and the total above it is exactly
+     --drop, which is what lets the pond subtract this one number from its height
+     budget and still fit a short window without scrolling. */
+  /* Was 32px. Every pixel of it is air ABOVE the pond, and the pond is the
+     thing being played — so this was buying a roomy tray at the cost of pushing
+     the board down the screen. At 0 the band is just the shell gap, still equal
+     on both sides of the tray, so the tray stays centred in it. */
+  --drop: 0px;
+  /* the game bar sits down off the very top edge rather than against it, and
+     clears a notch or a status bar on the phones that have one */
+  padding-top: calc(20px + var(--safe-top));
+  padding-bottom: 14px;
+}
+
+.shell {
+  width: 100%;
+  max-width: 660px;
+  display: flex;
+  flex-direction: column;
+  /* One number for the rhythm down the game screen: game bar to tray, and tray
+     to pond, are both exactly this. Named because the slack spacers below have
+     to cancel exactly one of these and the short-screen breakpoint changes it. */
+  --shell-gap: 24px;
+  gap: var(--shell-gap);
+}
+
+/* On a tall phone the board is capped by the WIDTH of the screen — a square
+   cannot grow past it — so the height freed by moving the rules and the
+   objective bar off this screen is slack no board can absorb.
+
+   Two empty flex items share it. All of it now goes BELOW: the band between the
+   game bar and the board used to hold a share of the slack, and an empty gap
+   sitting between the two things the player looks at is the one place on this
+   screen that reads as a mistake rather than as air. The tray moved up into it
+   instead, so the top of the screen is a solid stack — bar, tray, board — and
+   the leftover collects at the bottom edge where an edge is all it looks like.
+
+   Change the two flex-grow numbers to slide the board down (raise --top) or up.
+
+   The coach line and the tray both ride INSIDE .playfield: one names the mistake
+   the board just refused and the other acts on that same board, so neither
+   should be stranded away from it. */
+.app--game .shell { flex: 1 1 auto; }
+.playfield { display: flex; flex-direction: column; gap: var(--shell-gap); }
+
+.shell__slack { display: none; }
+.app--game .shell__slack {
+  display: block;
+  flex-basis: 0;
+  min-height: 0;
+  /* each spacer sits between two shell children and so introduces one extra
+     shell gap — cancelled here, so an empty spacer costs exactly nothing and
+     the --chrome budget below still holds */
+}
+/* ALL of the *elastic* slack goes below: the top spacer never grows. What it
+   does carry is a fixed share of --drop, and the share is what centres the tray.
+
+   The band between the bar and the pond is [gap][tray][gap]. The tray sits on
+   its midpoint only while those two gaps are equal, so --drop is split down the
+   middle: half here, above the tray, and the matching half on .powerups below
+   it. Give either side the whole of it and the tray slides to one end.
+
+   Ponds 1 to 6 have no tray yet (the first assist arrives at Pond 7), so there
+   is only one gap to put it in and this spacer carries all of --drop — which
+   leaves the pond the same --drop lower either way.
+
+   Each spacer also introduces one extra shell gap by sitting between two shell
+   children; the -1 * --shell-gap cancels it, so an empty spacer still costs
+   exactly nothing and the --chrome budget below holds. */
+.app--game .shell__slack--top { flex-grow: 0; margin-bottom: calc(var(--drop, 0px) - var(--shell-gap)); }
+.app--game .shell:has(.powerups) .shell__slack--top { margin-bottom: calc(var(--drop, 0px) / 2 - var(--shell-gap)); }
+.powerups { margin-bottom: calc(var(--drop, 0px) / 2); }
+.app--game .shell__slack--bottom { flex-grow: 1; margin-top: calc(var(--shell-gap) * -1); }
+
+/* The play screen runs tighter than the rest of the game. Both bands around the
+   tray are `--shell-gap + --drop/2`, so this and --drop above are the only two
+   numbers that set them; with --drop at 0 this alone decides the rhythm
+   bar → strip → tray → pond. 24px each was generous on a phone and all of it
+   accumulated above the board. Every other screen keeps the roomier 24. */
+.app--game .shell { --shell-gap: 16px; }
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 6px;
+}
+.wordmark h1 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #33564d;
+  opacity: 0.75;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------- level bar */
+
+.levelbar {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.navbtn {
+  flex: 0 0 auto;
+  width: 46px;
+  border: none;
+  border-radius: var(--r-md);
+  background: var(--card);
+  box-shadow: var(--shadow-soft);
+  font-size: 20px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: transform 140ms ease, background 140ms ease;
+}
+.navbtn:hover:not(:disabled) { background: #fff; transform: translateY(-1px); }
+.navbtn:active:not(:disabled) { transform: translateY(1px); }
+.navbtn:disabled { opacity: 0.35; cursor: default; }
+
+.levelface {
+  flex: 1 1 auto;
+  border: none;
+  border-radius: var(--r-md);
+  background: var(--card);
+  box-shadow: var(--shadow-soft);
+  padding: 9px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: transform 140ms ease, background 140ms ease;
+}
+.levelface:hover { background: #fff; transform: translateY(-1px); }
+
+.levelface__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.levelface__sub {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* -------------------------------------------------------------- game bar
+   the slim top bar during play: Pause on the left, the pond title centred, and
+   lives + the ❔ that opens the rules on the right. No level arrows — hopping
+   between ponds happens back on the roadmap. */
+.gamebar {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  align-items: center;
+  gap: 9px;
+  background: var(--card);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-soft);
+  padding: 17px 14px 17px 11px;
+}
+
+/* Icon only, and on the right. The word "Pause" was the widest thing in the bar
+   and it labelled the one control nobody needs help finding; the aria-label and
+   the tooltip still say it. */
+.gamebar__menu {
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  /* 40 rather than 44 so the bar lands at 74px: the button plus the bar's 17px
+     of vertical padding is what sets the height now that the label is gone. */
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: var(--r-md);
+  background: var(--pad);
+  color: #fff;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 140ms ease, background 140ms ease;
+}
+.gamebar__menu:hover { background: var(--pad-dark); transform: translateY(-1px); }
+.gamebar__menu:active { transform: translateY(1px); }
+/* The pause glyph proper — two upright bars. It was three horizontal ones, the
+   hamburger, which promises a list of links rather than "stop the clock". */
+.gamebar__menuicon {
+  display: inline-flex;
+  flex-direction: row;
+  gap: 5px;
+  height: 20px;
+}
+.gamebar__menuicon i {
+  display: block;
+  width: 5.5px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+/* lives, then the ❔ — one cluster so the grid's first column stays a single
+   cell and the title keeps the true centre */
+.gamebar__lives {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gamebar__help {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 999px;
+  background: var(--card-ghost);
+  color: var(--ink-soft);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, transform 140ms ease;
+}
+.gamebar__help:hover { background: var(--pad); color: #fff; transform: scale(1.08); }
+.gamebar__help:active { transform: scale(0.94); }
+.gamebar__help:focus-visible { outline: 3px solid var(--pad); outline-offset: 2px; }
+
+.gamebar__title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+.gamebar__pond {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+/* the pond name grew; its subtitle did NOT get the same bump, because the two
+   1fr side columns keep the title in the true centre and whatever the sides
+   take is gone — an over-large subtitle just ellipsises itself away. */
+.gamebar__sub {
+  font-size: 10.5px;
+  font-weight: var(--fw-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.chip {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #dcefe2;
+  color: #3f7a5f;
+}
+.chip--hard { background: #fbdcd2; color: #b8543a; }
+.chip--peak { background: #f6d9ea; color: #a4437c; }
+.chip--breather { background: #daeaf7; color: #3d6f9c; }
+
+/* ------------------------------------------------------------ level picker */
+
+.picker {
+  background: var(--card-2);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-soft);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.picker__arc { display: flex; flex-direction: column; gap: 6px; }
+.picker__arcname {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding-left: 2px;
+}
+.picker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  gap: 6px;
+}
+.picker__cell {
+  aspect-ratio: 1;
+  border: none;
+  border-radius: var(--r-sm);
+  background: #e8f4ec;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+  transition: transform 120ms ease, background 120ms ease;
+}
+.picker__cell:hover { transform: translateY(-2px); background: #d8ecdf; }
+.picker__cell--on { background: var(--pad); color: #fff; }
+.picker__cell--done::after {
+  content: '';
+  position: absolute;
+  inset: auto 4px 4px auto;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--pad-dark);
+}
+.picker__cell--on.picker__cell--done::after { background: #fff; }
+.picker__cell--hard { box-shadow: inset 0 0 0 2px #eba894; }
+
+/* ---------------------------------------------------------- rule cards ---
+   persistent strip of the three rules, each a mini reed-grid + label. */
+
+/* ------------------------------------------------------- how to play screen
+   The three rules used to be a permanent strip above the board. They now live
+   behind the ❔ in the game bar, which hands their height back to the pond. With
+   a screen to themselves the cards can be full-width rows — grid, label, chevron
+   — instead of three squeezed columns. */
+.howto {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(31, 62, 55, 0.42);
+  z-index: 60;
+  padding: 20px;
+  animation: fade-in 180ms ease;
+}
+.howto__inner {
+  position: relative;
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lift);
+  padding: 20px 22px 18px;
+  width: 100%;
+  max-width: 360px;
+  max-height: calc(100vh - 40px);   /* a WebView older than Chrome 108 has no dvh */
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  text-align: center;
+  animation: rise 300ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.howto__eyebrow {
+  font-size: var(--fs-label);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding: 0 26px; /* symmetric, so it stays centred while clearing the ✕ */
+}
+.howto__title { margin: 6px 0 8px; padding: 0 26px; }
+.howto__lede {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  font-weight: var(--fw-body);
+  line-height: 1.45;
+  text-wrap: balance;
+  color: var(--ink-soft);
+}
+.howto__list { display: flex; flex-direction: column; gap: 8px; }
+.howto__more { width: 100%; margin-top: 12px; }
+
+/* each card is a button — tapping one plays the rule in a popup */
+.rulecard {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 11px;
+  background: var(--card);
+  border: none;
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-soft);
+  padding: 9px 12px 9px 10px;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+.rulecard:hover {
+  background: var(--card-2);
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+.rulecard:active { transform: translateY(0); box-shadow: var(--shadow-soft); }
+.rulecard:focus-visible { outline: 3px solid var(--pad); outline-offset: 2px; }
+.rulecard__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.rulecard__text b { font-size: 15px; font-weight: 900; color: var(--ink); letter-spacing: -0.015em; line-height: 1.2; }
+.rulecard__text span { font-size: 12.5px; font-weight: 600; line-height: 1.3; color: var(--ink-soft); }
+.rulecard__go { flex: 0 0 auto; font-size: 18px; color: var(--ink-faint); line-height: 1; }
+
+.minigrid {
+  position: relative;
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  width: 44px;
+  height: 44px;
+}
+.mini-cell {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--tint, #e4efe6);
+  display: grid;
+  place-items: center;
+}
+.mini-cell--bad { background: color-mix(in srgb, var(--tint) 45%, var(--warn-soft)); }
+.mini-art { width: 86%; height: 86%; }
+.mini-x { width: 52%; height: 52%; opacity: 1; color: #ffffff; filter: drop-shadow(0 0.5px 1px rgba(28, 60, 45, 0.28)); }
+.mini-forbid {
+  position: absolute;
+  left: 0; top: 0;
+  width: 66%; height: 66%;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.12));
+}
+
+/* ------------------------------------------------------------ rule popup
+   opened by tapping a rule card: the rule played out on a loop by the guiding
+   hand, closed with the ✕ (or Escape, or a tap on the backdrop). Sits above the
+   pause sheet so it is always the topmost thing when open. */
+.ruledlg {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(31, 62, 55, 0.42);
+  z-index: 70;
+  padding: 20px;
+  animation: fade-in 180ms ease;
+}
+.ruledlg__inner {
+  position: relative;
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lift);
+  padding: 20px 22px 18px;
+  width: 100%;
+  max-width: 340px;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  text-align: center;
+  animation: rise 300ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* the close ✕ — always available, so the player leaves the moment they've had
+   their refresher rather than waiting out the loop */
+.ruledlg__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 999px;
+  background: #e8f1ea;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 140ms ease, transform 140ms ease, color 140ms ease;
+}
+.ruledlg__close:hover { background: var(--pad); color: #fff; transform: scale(1.08); }
+.ruledlg__close:active { transform: scale(0.94); }
+.ruledlg__close:focus-visible { outline: 3px solid var(--pad); outline-offset: 2px; }
+
+.ruledlg__eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding: 0 26px; /* symmetric, so it stays centred while clearing the ✕ */
+}
+.ruledlg__title { margin: 6px 0 12px; font-size: 21px; padding: 0 26px; }
+.ruledlg__board { max-width: 236px; margin: 0 auto 12px; }
+.ruledlg__line {
+  margin: 0 0 10px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #40625a;
+  text-align: left;
+}
+.ruledlg__done { width: 100%; margin-top: 4px; }
+
+/* ------------------------------------------------- the learning-pond header
+   Where you are, and what the rules are — the two things a new player has to
+   hold in their head, held for them instead. Rides directly under the game bar
+   and retires at RULE_STRIP_LEVELS. */
+.learnbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: calc(var(--shell-gap) * -1 + 10px);
+}
+
+.learnbar__goal {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  color: var(--ink-soft);
+}
+.learnbar__count {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--ink-soft);
+}
+.learnbar__count b { color: var(--pad-dark); font-size: 19px; font-weight: 900; }
+.learnbar__label { flex: 1 1 auto; }
+.learnbar__route {
+  font-weight: 800;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+.learnbar__route--on { color: var(--pad-dark); }
+
+.learnbar__rules {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.rulechip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  /* Tall enough to be a comfortable tap target in its own right — these are
+     buttons that open the rule, not captions. */
+  min-height: 54px;
+  padding: 10px 10px;
+  border: none;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--shadow-soft);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 140ms ease, background 140ms ease;
+}
+.rulechip:hover { background: var(--card-2); transform: translateY(-1px); }
+.rulechip:active { transform: scale(0.97); }
+.rulechip:focus-visible { outline: 3px solid var(--pad); outline-offset: 2px; }
+.rulechip__glyph { width: 19px; height: 19px; flex: 0 0 auto; }
+.rulechip__label { min-width: 0; }
+
+/* Genuinely narrow phones only. This was 380px, which swept in the whole 375px
+   class of handset — a very common width, and one where the full-size chip fits
+   perfectly well. Now it catches 320-360 and leaves everything above alone. */
+@media (max-width: 350px) {
+  .rulechip { font-size: 10.5px; padding: 8px 7px; gap: 5px; min-height: 52px; }
+  .rulechip__glyph { width: 16px; height: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rulechip { transition: none; }
+  .rulechip:hover { transform: none; }
+}
+
+/* the early-pond coach line: a single row under the board naming the mistake the
+   player just made. Only shown for the first ponds (see COACH_LEVELS). */
+.coach {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 10px;
+  padding: 10px 13px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  color: #a2462f;
+  background: var(--warn-soft);
+  border-radius: var(--r-md);
+  animation: coach-in 240ms ease-out;
+}
+.coach__mark {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #e23b3b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+.coach__text { flex: 1 1 auto; }
+
+/* the same slot, saying something went right */
+.coach--good { color: #2c6b45; background: #e2f3e6; }
+.coach--good .coach__mark { background: var(--pad); }
+
+/* …and the same slot again, just telling the player something */
+.coach--note { color: #2d5470; background: #e3eef7; }
+.coach--note .coach__mark { background: #4d7fa8; }
+@keyframes coach-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .coach { animation: none; } }
+
+/* ------------------------------------------------------------------ board */
+
+.pond {
+  position: relative;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 85%, #ffffff) 0%, var(--surface) 100%);
+  border-radius: var(--r-xl);
+  /* tokenised: the tray subtracts this same padding to work out how big one
+     cell is (see .pu) */
+  padding: var(--pond-pad, 10px);
+  box-shadow: var(--shadow-lift), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+  /* The board takes as much height as it can (full width on phones, where a
+     square can't exceed the width). The calc() term guarantees the surrounding
+     chrome still fits so the page never scrolls, and --chrome is now measured
+     rather than guessed: page padding + game bar + the gap under it + the tray
+     and its gap comes to 134px, and the coach line on the early ponds adds 63
+     more when it is showing. 204 is that worst case with a few px to spare.
+
+     It was 226 — a leftover guess from when the rule strip and objective bar
+     still stood above the board — which was handing the pond ~25px less height
+     than it could have on every screen where height, not width, is the cap. */
+  --chrome: 204px;
+  /* --drop is the extra top padding the game screen takes (see .app--game) and
+     --tray-cost is the power-up tray below it; both are height the chrome
+     spends, so the cap has to know about them. */
+  width: min(100%, 90vh, calc(100vh - var(--chrome) - var(--drop, 0px) - var(--tray-cost, 0px)));
+  width: min(100%, 90dvh, calc(100dvh - var(--chrome) - var(--drop, 0px) - var(--tray-cost, 0px)));
+  margin-inline: auto;
+}
+
+/* The tray is NOT in the 204 above — that number is a pond with no assists yet,
+   which is every pond up to 7, and it was measured on one. Once the tray shows
+   it costs its own height plus a shell gap: 92 (the --pu-cap the tiles sit at on
+   any screen from ~500px up) + 24, and 4px of slack. Missing, a 1440x900 desktop
+   wanted 932px of a 900px window and clipped the board's bottom row — the height
+   cap could not act because it was measuring a tray that was not in the sum.
+
+   On a narrow phone the tiles are smaller than the cap, so this over-reserves
+   ~20px. That costs nothing there: the board is a square capped by the WIDTH of
+   the screen long before this budget binds. */
+.playfield:has(.powerups) { --tray-cost: 120px; }
+.pond::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 26px;
+  border: 1px dashed rgba(127, 196, 189, 0.35);
+  pointer-events: none;
+}
+
+.board {
+  display: grid;
+  gap: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  /* the tiles carry their own rounding; the gaps between them are the pond's
+     white showing through each cell's transparent border (see .cell). keeping
+     the grid gapless means the hand/dragonfly percentage overlays stay pixel-exact */
+  background: transparent;
+  /* the board reads every finger movement itself (a drag paints ✕), so the
+     browser must not take a drag for a scroll or a long press for a callout */
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  /* positioning context for absolute overlays (the tutorial hand, the hopping
+     frog) so their percentage coords map exactly onto the grid cells */
+  position: relative;
+}
+
+.cell {
+  position: relative;
+  /* the transparent border IS the gap between tiles — the pond's white shows
+     through it, and background-clip:padding-box keeps the candy fill inside it,
+     so every cell reads as a separate rounded tile (like the reference grid).
+     Its width comes from the board (see --cellgap in Board.jsx): a flat 3px
+     grew from 7.7% of a cell on a 5x5 to 12.2% on an 8x8. */
+  border: var(--cellgap, 3px) solid transparent;
+  /* A pure percentage made the corner radius drift with board size — 20.4px on
+     a 5x5 phone board, 12.7px on an 8x8, and past 30px on a wide desktop one —
+     so the same tile was drawn in three different shape languages depending on
+     the pond. Clamping holds it to a 13-20px family everywhere while still
+     letting the middle sizes scale. */
+  border-radius: clamp(13px, 26%, 20px);
+  background: var(--tint, #e9f5ee);
+  background-clip: padding-box;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  /* every cell is an identical square regardless of what it holds */
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
+  /* no filter here: nothing filters a tile any more, and a filter transition on
+     a tile re-filters every drop-shadowed pad, frog and ✕ inside it each frame.
+     Only what really changes on a tile: its fade (.cell--dim), its colour (a
+     broken rule turns it red) and the press. background-color, not the
+     background shorthand, so a tint change is the only background work. */
+  transition: opacity 320ms ease, background-color 200ms ease,
+    transform 170ms cubic-bezier(0.34, 1.6, 0.64, 1);
+  outline: none;
+}
+.cell:focus-visible { z-index: 4; box-shadow: inset 0 0 0 3px #2f7a4b; }
+/* the finger is on it: the tile gives under the press at once (fast in, a
+   springy way back out — see the transition above) */
+.cell--press { transform: scale(0.9); transition-duration: 320ms, 200ms, 60ms; }
+.cell--locked.cell--press { transform: scale(0.96); }
+@media (prefers-reduced-motion: reduce) {
+  .cell, .cell--press { transform: none; transition: opacity 320ms ease, background-color 200ms ease; }
+}
+
+/* regions are told apart by colour + the gaps between tiles now, so the old
+   thick reed borders between patches are gone (the .cell--t/b/l/r classes are
+   still emitted by Board.jsx but intentionally draw nothing). */
+
+.cell--locked { cursor: default; }
+
+/* ------------------------------------------------------- one bloom per lily
+   Every bloom rides its own lilypad at one size (see .cell__art--bloom below),
+   whether it is the goal's or not — they are the same object, so they are drawn
+   the same. The cells they sit on are anchors, so the pad under a bud is a real
+   placed pad and not paint.
+
+   Nothing rings, pulses or nags a patch here, and there is no rule left that
+   would want to: a bud opens when the route reaches it, so a shut bud is already
+   pointing at itself, in its own cell, without the board raising its voice. */
+
+/* the big flower blooming is the pond's finale — same spring, but it is a centred
+   rider on its own pad, so it gets keyframes without the nudge */
+.cell__art--blooming { animation: bloom-open 560ms cubic-bezier(0.2, 1.5, 0.4, 1); }
+@keyframes bloom-open {
+  0%   { transform: scale(0.5) rotate(-30deg); }
+  55%  { transform: scale(1.15) rotate(8deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+/* the closed bud sits a little smaller than the open flower, so opening reads as
+   the pond gaining something rather than merely swapping a shape */
+.bloom-art--bud { transform: scale(0.88); transform-origin: 50% 50%; }
+/* the painted bud fills its box; it stands on the pad, so its sway pivots at
+   its base and it carries the same soft contact shadow as the pad */
+.bloom-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(60, 20, 40, 0.28));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* the flower closing again (see the WILT_MS note in Game.jsx). Blooms
+   are read off the board every frame, so breaking a route shuts one immediately —
+   and a silent snap to a bud reads as the pond confiscating progress rather than
+   as a consequence of the pad just lifted, which may be nowhere near it.
+   The small recoil first is what makes it legible: the eye catches the flower
+   growing before it folds, so it is found even in peripheral vision. */
+.cell__art--wilting {
+  animation: wilt 300ms cubic-bezier(0.45, 0, 0.7, 0.5) both;
+  transform-origin: 50% 60%; /* folds down onto its pad, not into thin air */
+}
+@keyframes wilt {
+  0%   { transform: scale(1) rotate(0); opacity: 1; }
+  22%  { transform: scale(1.09) rotate(-5deg); opacity: 1; }
+  100% { transform: scale(0.5) rotate(16deg); opacity: 0; }
+}
+/* ...and the bud it folds into arrives rather than appearing, so the hand-off at
+   the end of the wilt isn't a pop. Also plays on a fresh board, which is fine. */
+.cell__art--budding { animation: bud-settle 260ms cubic-bezier(0.2, 1.4, 0.5, 1) both; }
+@keyframes bud-settle {
+  0%   { transform: scale(0.5) rotate(10deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell__art--blooming,
+  .cell__art--wilting,
+  .cell__art--budding { animation: none; }
+  /* with the wilt suppressed the held-open flower must not linger invisibly */
+  .cell__art--wilting { opacity: 0; }
+}
+
+
+.cell__art { width: 86%; height: 86%; display: block; overflow: visible; pointer-events: none; }
+/* the painted lily pad, wherever it is used: a soft contact shadow so it sits
+   ON whatever is under it (the drawn pad carried its own) */
+.lilypad {
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(20, 40, 30, 0.3));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* the board's pads carry the same shadow painted in (Lilypad baked): no filter */
+.lilypad.lilypad--baked { filter: none; }
+.mark, .lock-dot { pointer-events: none; }
+
+/* the frog and the flower ride on top of their pad — big and front-and-centre.
+   the frog face nearly fills the whole tile. */
+.cell__art--rider {
+  position: absolute;
+  width: 94%;
+  height: 94%;
+  top: 3%;
+  left: 3%;
+  filter: drop-shadow(0 2px 2px rgba(40, 80, 60, 0.22));
+}
+/* EVERY bloom, the goal's included, at one size on its own pad. The goal used to
+   get .cell__art--goalbloom: 116% with a golden halo, a sparkle ring and a lifted
+   tile, which made one object read as two different things depending on which
+   lily it sat on. There is no size class left to pick between. */
+.cell__art--bloom { width: 80%; height: 80%; top: 10%; left: 10%; }
+
+/* the X memory mark — bold and white, sitting on the candy tile like the
+   reference grid; a soft dark shadow keeps it legible on the paler tints */
+.mark {
+  width: 52%;
+  height: 52%;
+  opacity: 1;
+  color: #ffffff;
+  filter: drop-shadow(0 1px 1.5px rgba(28, 60, 45, 0.3));
+}
+
+/* the ✕ draws itself on, one stroke then the other — like a hand marking the
+   cell. The cell button is keyed on its state, so the mark remounts (and this
+   replays) every time a cross is placed. Length ~74 (see XMark); a touch over
+   fully hides the stroke before it's revealed. dash-reveal only on the board
+   mark, not the static rule-card mini ✕. */
+.mark .xstroke {
+  stroke-dasharray: 78;
+  stroke-dashoffset: 78;
+  animation: draw-x 90ms ease-out forwards;
+}
+.mark .xstroke:nth-child(2) { animation-delay: 55ms; }
+@keyframes draw-x { to { stroke-dashoffset: 0; } }
+/* …and the whole mark lands with a small pop, so a drag across water reads as
+   a run of crisp stamps rather than a slow scribble. Timed with fx.mark(). */
+.mark { animation: mark-in 170ms cubic-bezier(0.34, 1.6, 0.64, 1); }
+@keyframes mark-in {
+  0%   { transform: scale(0.55); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark .xstroke { animation: none; stroke-dashoffset: 0; }
+  .mark { animation: none; }
+}
+
+/* a REJECTED-pad cross: a soft, bright red ✕ where the player tried (and failed)
+   to drop a lilypad. No halo or outline — clean and bold, a little larger so it
+   pops against the tile. */
+.mark--wrong {
+  width: 56%;
+  height: 56%;
+  color: #ff5b5b;
+  filter: none;
+}
+
+/* a placed lilypad drops in with a small ripple */
+@keyframes pad-in {
+  0%   { transform: scale(0.5); opacity: 0; }
+  60%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes ripple-out {
+  0%   { transform: scale(0.4); opacity: 0.55; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+.cell__art--pad { animation: pad-in 260ms cubic-bezier(0.34, 1.4, 0.64, 1); }
+.ripple {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  border: 2px solid rgba(78, 157, 92, 0.5);
+  animation: ripple-out 620ms ease-out forwards;
+  pointer-events: none;
+}
+
+/* a patch just locked in — a big, happy celebration: the pads spring, a warm
+   gold glow flashes behind them, a gold ring blooms outward, and sparkles fly
+   off (the sparkle dots come from .cellspark in Board.jsx). */
+@keyframes pop-bounce {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.28); }
+  55%  { transform: scale(0.94); }
+  78%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+@keyframes pop-glow {
+  0%   { opacity: 0;    transform: scale(0.6); }
+  30%  { opacity: 0.85; }
+  100% { opacity: 0;    transform: scale(1.3); }
+}
+@keyframes pop-ring {
+  0%   { opacity: 0.95; transform: scale(0.5); }
+  100% { opacity: 0;    transform: scale(1.45); }
+}
+.cell--pop { z-index: 3; }
+.cell--pop .cell__art--pad { animation: pop-bounce 560ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+/* warm glow, behind the pad (negative z-index sits above the tile, below art) */
+.cell--pop::before {
+  content: '';
+  position: absolute;
+  inset: -10%;
+  z-index: -1;
+  border-radius: 40%;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 216, 74, 0.8) 0%, rgba(255, 216, 74, 0) 68%);
+  animation: pop-glow 600ms ease-out forwards;
+  pointer-events: none;
+}
+/* bright gold ring */
+.cell--pop::after {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 3px solid var(--bloom-core);
+  box-shadow: 0 0 12px rgba(255, 216, 74, 0.65);
+  animation: pop-ring 600ms ease-out forwards;
+  pointer-events: none;
+}
+
+/* per-cell sparkle burst on a completed patch — six dots flung outward */
+.cellspark { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.cellspark i {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 15%; height: 15%;
+  margin: -7.5% 0 0 -7.5%;
+  border-radius: 50%;
+  background: var(--bloom-core);
+  /* translateY is a % of the dot's OWN height (15% of the cell), so -280% ≈ 42%
+     of the cell — enough for the dots to fly clear of the pad and out to the tile
+     edge in six directions */
+  transform: rotate(calc(var(--s) * 60deg)) translateY(-20%) scale(0);
+  animation: cellspark 640ms ease-out forwards;
+}
+.cellspark i:nth-child(even) { background: #ffffff; }
+@keyframes cellspark {
+  0%   { opacity: 0; transform: rotate(calc(var(--s) * 60deg)) translateY(-20%) scale(0.2); }
+  40%  { opacity: 1; }
+  100% { opacity: 0; transform: rotate(calc(var(--s) * 60deg)) translateY(-280%) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cellspark { display: none; }
+}
+
+/* the "it connects!" pulse — a teal ring of light blooming at each pad along the
+   newly-joined trail, staggered by distance so it travels like a signal */
+.connectpulse {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 3px solid var(--pad);
+  box-shadow: 0 0 10px rgba(18, 165, 130, 0.6);
+  opacity: 0;
+  z-index: 4;
+  pointer-events: none;
+  animation: connectpulse 460ms ease-out both;
+}
+@keyframes connectpulse {
+  0%   { opacity: 0;    transform: translate(-50%, -50%) scale(0.3); }
+  35%  { opacity: 0.95; }
+  100% { opacity: 0;    transform: translate(-50%, -50%) scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .connectpulse { display: none; }
+}
+
+/* the floating "×N combo!" badge that pops above the board on a fast streak */
+.combo {
+  position: fixed;
+  left: 50%;
+  top: 34%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  z-index: 45;
+  pointer-events: none;
+  animation: combo-pop 1100ms cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+}
+.combo__n {
+  font-size: 46px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--bloom-core);
+  -webkit-text-stroke: 3px var(--frog-ink);
+  paint-order: stroke fill;
+  text-shadow: 0 4px 10px rgba(11, 60, 45, 0.35);
+}
+.combo__label {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--frog-ink);
+  background: var(--bloom-core);
+  padding: 2px 10px;
+  border-radius: 999px;
+  box-shadow: 0 3px 8px rgba(11, 60, 45, 0.25);
+}
+@keyframes combo-pop {
+  0%   { opacity: 0; transform: translate(-50%, -30%) scale(0.4) rotate(-8deg); }
+  25%  { opacity: 1; transform: translate(-50%, -55%) scale(1.15) rotate(3deg); }
+  45%  { transform: translate(-50%, -55%) scale(1) rotate(0deg); }
+  75%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -85%) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .combo { animation: none; opacity: 1; }
+}
+
+/* a rule break: the pads wobble and dip, they never flash red */
+@keyframes sink {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25%      { transform: translateY(3%) rotate(-3deg); }
+  60%      { transform: translateY(5%) rotate(3deg); }
+}
+.cell--sinking .cell__art { animation: sink 900ms ease-in-out infinite; }
+.cell--sinking { background: color-mix(in srgb, var(--tint) 60%, var(--warn-soft)); }
+
+/* ---- the frog is alive: idle bob + blink, and reactions per mood ---------- */
+
+/* gentle idle bob (only when calm — moods drive their own motion) */
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6%); }
+}
+.frog--idle .frog-art,
+.frog--look .frog-art { animation: bob 2600ms ease-in-out infinite; transform-origin: 50% 100%; }
+
+/* the face is a painted image (art.jsx Frog), the eyes-shut face stacked on
+   it; zero specificity so every size class still wins */
+:where(.frog) { display: block; width: 100%; height: 100%; }
+.frog-art { display: grid; width: 100%; height: 100%; }
+.frog-face {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* occasional blink — the eyes-shut face flashes in for a moment */
+@keyframes blink {
+  0%, 93%, 98%, 100% { opacity: 0; }
+  94%, 97%           { opacity: 1; }
+}
+.frog-blink { opacity: 0; }
+.frog--idle .frog-blink { animation: blink 4.6s linear infinite; }
+.frog--look .frog-blink { animation: blink 3.4s linear infinite; }
+
+/* the whole face reacts — transforms on the svg, composing with the inner bob */
+.frog { transform-origin: 50% 92%; }
+
+/* look: lean in toward the pond, eager */
+@keyframes frogLean { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(-7deg) translateY(-3%); } }
+.frog--look { animation: frogLean 2200ms ease-in-out infinite; }
+
+/* happy: one excited hop with a little squash-and-stretch */
+@keyframes frogHop {
+  0%   { transform: translateY(0) scale(1, 1); }
+  22%  { transform: translateY(0) scale(1.12, 0.88); }
+  48%  { transform: translateY(-26%) scale(0.92, 1.12); }
+  72%  { transform: translateY(0) scale(1.06, 0.94); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+.frog--happy { animation: frogHop 620ms cubic-bezier(0.3, 1.3, 0.5, 1); }
+
+/* cheer: a joyful repeating bounce with a happy wiggle */
+@keyframes frogCheer {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25%      { transform: translateY(-18%) rotate(-6deg); }
+  50%      { transform: translateY(0) rotate(0deg); }
+  75%      { transform: translateY(-18%) rotate(6deg); }
+}
+.frog--cheer { animation: frogCheer 900ms ease-in-out infinite; }
+
+/* worried: a quick nervous shimmy, then still */
+@keyframes frogShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  15%      { transform: translateX(-6%) rotate(-3deg); }
+  40%      { transform: translateX(5%) rotate(3deg); }
+  65%      { transform: translateX(-3%) rotate(-2deg); }
+  85%      { transform: translateX(2%) rotate(1deg); }
+}
+.frog--worried { animation: frogShake 520ms ease-in-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .frog--idle .frog-art, .frog--look .frog-art,
+  .frog--idle .frog-blink, .frog--look .frog-blink,
+  .frog--look, .frog--happy, .frog--cheer, .frog--worried { animation: none; }
+}
+
+/* ================================================== THE VICTORY DRUM ========
+   The pond is solved and the frog celebrates ON ITS OWN PAD (see FrogDrummer).
+   It used to walk itself pad-by-pad to the flower — an overlay frog with a
+   left/top transition and a leap arc per step — which replayed a route the
+   player had only just built and left the start pad standing empty to do it.
+
+   Two painted beats, one paw down on the drum each, flipped every 300ms so a
+   paw lands on every hit — the same beat fx.drumroll() schedules its hits on.
+   The whole kit gives a little thump on each one. */
+/* Sized so the drum sits on the frog's tile and only the frog's crown
+   overhangs it. Every frog's drummer is drawn on one 360 x 400 canvas with the
+   drum's rim at the same place (tools/cast/paint-cast.mjs, DRUM), so this box
+   keeps that shape: 122% wide, 135.6% tall. */
+.cell__art--drummer {
+  position: absolute;
+  width: 122%;
+  height: 135.6%;
+  left: -11%;
+  top: -27.8%;
+  z-index: 3;
+}
+/* the tile lifts over its neighbours so nothing clips the frog or its drum */
+.cell--drumming { z-index: 6; }
+/* ---- Mosskip (art.jsx MossFrog) ----------------------------------------
+   Layers on one square canvas: his pad, then his body on it. The pad covers
+   about 68% of the canvas, which puts it one tile wide; the box overhangs the
+   tile so his crown can clear the board's edge. The pad never moves. The body
+   moves from his feet: the toes sit at 52% across, 82.5% down the canvas. */
+.cell.cell--frog { z-index: 6; overflow: visible; }  /* Board.jsx: the frog's tile, resting or drumming */
+.cell__art--rider.frog--mosskip,
+.cell__art--drummer.drummer--mosskip {
+  width: 150%; height: 150%; left: -25%; top: auto; bottom: -12%;
+  filter: none; animation: none; transform: none;
+}
+.frog.frog--mosskip { display: grid; animation: none; }
+.frog--mosskip > .frog-art,
+.frog--mosskip > .mosskip__pad,
+.frog--mosskip > .mosskip__shadow { grid-area: 1 / 1; }
+.frog--mosskip > .frog-art { transform-origin: 52% 82.5%; }
+.mosskip__pad { width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+/* where his toes meet the pad; it shrinks while he is in the air */
+.mosskip__shadow {
+  align-self: start;
+  justify-self: start;
+  width: 56%;
+  height: 8%;
+  margin: 77% 0 0 24%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(38, 88, 24, 0.3), rgba(38, 88, 24, 0));
+}
+/* off the board (the coach, Home, the map...) there is no pad: frame the body */
+.frog--mosskip:not(.frog--onpad) > .frog-art { position: relative; width: 122%; height: 122%; left: -13.7%; top: -4.7%; }
+
+/* resting: a slow breath, down into his feet */
+@keyframes mosskipBreathe {
+  0%, 100% { transform: none; }
+  50%      { transform: scale(1.025, 0.975); }
+}
+.frog--mosskip.frog--idle > .frog-art { animation: mosskipBreathe 2600ms ease-in-out infinite; }
+/* nearly there: he leans toward the flower (--lean is -1, 0 or 1) */
+@keyframes mosskipLean {
+  0%, 100% { transform: rotate(calc(var(--lean, 0) * 3deg)); }
+  50%      { transform: rotate(calc(var(--lean, 0) * 6deg)) scale(1.02, 0.98); }
+}
+.frog--mosskip.frog--look > .frog-art { animation: mosskipLean 2200ms ease-in-out infinite; }
+
+/* happy: crouch, jump, land. The body lifts here; the crouch and in-air
+   frames are stepped in over the happy face. */
+@keyframes mosskipHop {
+  0%   { transform: none; }
+  18%  { transform: scale(1.03, 0.97); }
+  45%  { transform: translateY(-20%); }
+  68%  { transform: none; }
+  80%  { transform: scale(1.04, 0.96); }
+  100% { transform: none; }
+}
+@keyframes mosskipHopFace   { 0% { opacity: 0; } 84% { opacity: 1; } }
+@keyframes mosskipHopCrouch { 0% { opacity: 1; } 18% { opacity: 0; } 68% { opacity: 1; } 84% { opacity: 0; } }
+@keyframes mosskipHopAir    { 0% { opacity: 0; } 18% { opacity: 1; } 68% { opacity: 0; } }
+@keyframes mosskipHopShadow { 45% { transform: scale(0.55); opacity: 0.45; } }
+.mosskip__hop { opacity: 0; }
+.frog--mosskip.frog--happy > .frog-art { animation: mosskipHop 620ms cubic-bezier(0.3, 0.9, 0.4, 1) both; }
+.frog--mosskip.frog--happy .frog-art > .frog-face:first-child { animation: mosskipHopFace 620ms step-end both; }
+.mosskip__hop--crouch { animation: mosskipHopCrouch 620ms step-end both; }
+.mosskip__hop--air { animation: mosskipHopAir 620ms step-end both; }
+.frog--mosskip.frog--happy > .mosskip__shadow { animation: mosskipHopShadow 620ms ease-in-out; }
+
+.frog--mosskip.frog--worried > .frog-art { animation: frogShake 520ms ease-in-out; }
+@keyframes mosskipCheer {
+  0%, 100% { transform: none; }
+  25%      { transform: translateY(-8%) rotate(-4deg); }
+  50%      { transform: scale(1.04, 0.96); }
+  75%      { transform: translateY(-8%) rotate(4deg); }
+}
+.frog--mosskip.frog--cheer > .frog-art { animation: mosskipCheer 900ms ease-in-out infinite; }
+
+/* the blink: half-shut, shut, half-shut, each frame swapped whole (never two
+   faces showing), on a period of his own (--blink, set by MossFrog) */
+@keyframes mosskipEyesOpen  { 0% { opacity: 1; } 93% { opacity: 0; } 98% { opacity: 1; } }
+@keyframes mosskipBlinkHalf { 0% { opacity: 0; } 93% { opacity: 1; } 94.5% { opacity: 0; } 96.5% { opacity: 1; } 98% { opacity: 0; } }
+@keyframes mosskipBlinkShut { 0% { opacity: 0; } 94.5% { opacity: 1; } 96.5% { opacity: 0; } }
+.mosskip__blink { opacity: 0; }
+.frog--mosskip .frog-art:has(.mosskip__blink) > .frog-face:first-child { animation: mosskipEyesOpen var(--blink, 4.6s) step-end infinite; }
+.mosskip__blink--half { animation: mosskipBlinkHalf var(--blink, 4.6s) step-end infinite; }
+.mosskip__blink--shut { animation: mosskipBlinkShut var(--blink, 4.6s) step-end infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .frog--mosskip.frog--idle > .frog-art,
+  .frog--mosskip.frog--look > .frog-art,
+  .frog--mosskip.frog--happy > .frog-art,
+  .frog--mosskip.frog--worried > .frog-art,
+  .frog--mosskip.frog--cheer > .frog-art,
+  .frog--mosskip.frog--happy .frog-art > .frog-face:first-child,
+  .frog--mosskip.frog--happy > .mosskip__shadow,
+  .frog--mosskip .frog-art:has(.mosskip__blink) > .frog-face:first-child,
+  .mosskip__hop, .mosskip__blink { animation: none; }
+}
+
+/* NB: .drummer sits on the same element as .cell__art--drummer, so it must not
+   set position — the absolute box above is what the stacked beats fill. */
+.drummer {
+  display: grid;
+  filter: drop-shadow(0 3px 3px rgba(40, 80, 60, 0.28));
+  transform-origin: 50% 100%;
+  animation: drumthump 300ms ease-out infinite;
+}
+.drummer__beat {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* the beats take turns: each is shown for half the 600ms cycle and hidden for
+   the other half (B half a cycle behind A), so the paw that is down on one
+   beat never shows through around the other */
+.drummer__beat { animation: drumflip 600ms steps(1, end) -300ms infinite; }
+.drummer__beat--b { animation-delay: 0ms; }
+@keyframes drumflip {
+  0%   { opacity: 0; }
+  50%  { opacity: 1; }
+}
+@keyframes drumthump {
+  0%   { transform: scale(1.03, 0.97); }
+  45%  { transform: scale(0.995, 1.005); }
+  100% { transform: none; }
+}
+
+/* Mosskip's drum: the pad stays put and only he thumps */
+.drummer--mosskip > .mosskip__pad,
+.drummer__body { grid-area: 1 / 1; }
+.drummer__body {
+  display: grid;
+  transform-origin: 52% 82.5%;
+  animation: drumthump 300ms ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* still: the first beat alone, a paw resting on the drum */
+  .drummer, .drummer__body, .drummer__beat { animation: none; }
+  .drummer__beat--b { opacity: 0; }
+}
+
+/* ================================================== THE DRAGONFLY ========== */
+/* Reveal a Hop's courier (see Dragonfly in art.jsx).
+
+   Each wing's PLACEMENT and its beat live in the same keyframes. That looks
+   redundant until you try it the other way: a CSS rotate on a wing REPLACES the
+   transform attribute that positioned it, and pivoting at the wing root instead
+   of the sprite's centre otherwise needs transform-box, which is exactly the
+   property that used to be unreliable. Writing the whole transform here, with
+   transform-origin at the SVG's own origin, makes the pivot the wing root by
+   construction. The roots below must match the thorax in art.jsx. Mirrored
+   wings scale(-1,1) BEFORE rotating, so one positive sweep angle means the same
+   thing on both sides. */
+.dfly { overflow: visible; }
+.dfly-wing { transform-origin: 0 0; }
+.dfly-wing--fr { transform: translate(56.5px, 27px) rotate(-22deg); }
+.dfly-wing--fl { transform: translate(43.5px, 27px) scale(-1, 1) rotate(-22deg); }
+.dfly-wing--hr { transform: translate(55.5px, 38px) rotate(16deg); }
+.dfly-wing--hl { transform: translate(44.5px, 38px) scale(-1, 1) rotate(16deg); }
+
+/* at rest — a slow shimmer, enough that the tray icon reads as alive */
+.dfly .dfly-wing--fr { animation: dfly-rest-fr 2.4s ease-in-out infinite; }
+.dfly .dfly-wing--fl { animation: dfly-rest-fl 2.4s ease-in-out infinite; }
+.dfly .dfly-wing--hr { animation: dfly-rest-hr 2.4s ease-in-out infinite 180ms; }
+.dfly .dfly-wing--hl { animation: dfly-rest-hl 2.4s ease-in-out infinite 180ms; }
+@keyframes dfly-rest-fr {
+  0%, 100% { transform: translate(56.5px, 27px) rotate(-22deg); }
+  50%      { transform: translate(56.5px, 27px) rotate(-15deg); }
+}
+@keyframes dfly-rest-fl {
+  0%, 100% { transform: translate(43.5px, 27px) scale(-1, 1) rotate(-22deg); }
+  50%      { transform: translate(43.5px, 27px) scale(-1, 1) rotate(-15deg); }
+}
+@keyframes dfly-rest-hr {
+  0%, 100% { transform: translate(55.5px, 38px) rotate(16deg); }
+  50%      { transform: translate(55.5px, 38px) rotate(22deg); }
+}
+@keyframes dfly-rest-hl {
+  0%, 100% { transform: translate(44.5px, 38px) scale(-1, 1) rotate(16deg); }
+  50%      { transform: translate(44.5px, 38px) scale(-1, 1) rotate(22deg); }
+}
+
+/* in flight — a real beat. 120ms is ~8 cycles a second, fast enough to smear on
+   a 60Hz screen the way wings should, and the hind pair runs a half-cycle late
+   because that is how a dragonfly actually flies (and it stops the four wings
+   reading as one big pair of them). */
+.dfly--flying .dfly-wing--fr { animation: dfly-fly-fr 120ms linear infinite; }
+.dfly--flying .dfly-wing--fl { animation: dfly-fly-fl 120ms linear infinite; }
+.dfly--flying .dfly-wing--hr { animation: dfly-fly-hr 120ms linear infinite 60ms; }
+.dfly--flying .dfly-wing--hl { animation: dfly-fly-hl 120ms linear infinite 60ms; }
+@keyframes dfly-fly-fr {
+  0%, 100% { transform: translate(56.5px, 27px) rotate(-33deg); opacity: 0.72; }
+  50%      { transform: translate(56.5px, 27px) rotate(-8deg);  opacity: 1; }
+}
+@keyframes dfly-fly-fl {
+  0%, 100% { transform: translate(43.5px, 27px) scale(-1, 1) rotate(-33deg); opacity: 0.72; }
+  50%      { transform: translate(43.5px, 27px) scale(-1, 1) rotate(-8deg);  opacity: 1; }
+}
+@keyframes dfly-fly-hr {
+  0%, 100% { transform: translate(55.5px, 38px) rotate(5deg);  opacity: 0.72; }
+  50%      { transform: translate(55.5px, 38px) rotate(27deg); opacity: 1; }
+}
+@keyframes dfly-fly-hl {
+  0%, 100% { transform: translate(44.5px, 38px) scale(-1, 1) rotate(5deg);  opacity: 0.72; }
+  50%      { transform: translate(44.5px, 38px) scale(-1, 1) rotate(27deg); opacity: 1; }
+}
+
+/* the courier crossing the pond. A translate in whole cells is set per leg of
+   the flight and the transition does the travelling — so the coordinates can
+   sit outside 0..n to fly it in from off the board and away again. (It used to
+   transition left/top, which re-ran layout on every frame of the flight.) */
+.dflyfly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  z-index: 6;
+  pointer-events: none;
+  transition: transform var(--dfly-leg, 520ms) cubic-bezier(0.32, 0.02, 0.22, 1),
+              opacity 220ms ease;
+}
+.dflyfly--gone { opacity: 0; }
+/* nose into the turn: the sprite points up, so this is its heading */
+.dflyfly__turn {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  transform: rotate(var(--dfly-turn, 0deg));
+  transition: transform 260ms ease-out;
+}
+.dflyfly__bob {
+  width: 86%;
+  height: 86%;
+  animation: dfly-bob 700ms ease-in-out infinite;
+}
+.dflyfly__art {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 3px 4px rgba(24, 60, 96, 0.32));
+}
+@keyframes dfly-bob {
+  0%, 100% { transform: translateY(-2.5%) scale(1); }
+  50%      { transform: translateY(2.5%) scale(0.985); }
+}
+/* the two pads it drops — a quick ring of light so the delivery has a landing */
+.dflydrop {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  z-index: 5;
+  pointer-events: none;
+}
+.dflydrop::after {
+  content: '';
+  width: 58%;
+  height: 58%;
+  border-radius: 50%;
+  /* a bright rim over a dark hairline, so it reads on the pale tints (gold,
+     lime) as well as the saturated ones, not just the saturated tints */
+  border: 3.5px solid var(--dfly-eye);
+  box-shadow: 0 0 0 1.5px rgba(18, 36, 92, 0.35), 0 0 12px var(--dfly-eye);
+  animation: dfly-drop 560ms ease-out forwards;
+}
+@keyframes dfly-drop {
+  0%   { transform: scale(0.35); opacity: 0.95; }
+  100% { transform: scale(1.9);  opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* the flight is skipped entirely in Game.jsx, so only the resting sprite is
+     left to quiet down */
+  .dfly .dfly-wing--fr, .dfly .dfly-wing--fl,
+  .dfly .dfly-wing--hr, .dfly .dfly-wing--hl,
+  .dflyfly__bob, .dflydrop::after { animation: none; }
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50%      { transform: rotate(3deg); }
+}
+.bloom-art { animation: sway 4200ms ease-in-out infinite; transform-origin: 50% 90%; }
+
+.lock-dot {
+  position: absolute;
+  right: 8%;
+  bottom: 8%;
+  width: 16%;
+  height: 16%;
+  min-width: 5px;
+  min-height: 5px;
+  border-radius: 50%;
+  background: rgba(45, 90, 70, 0.35);
+}
+
+/* the guiding hand that demonstrates each rule in the tutorial. it lives inside
+   the grid area, in a one-cell .handspot that a translate moves from tile to
+   tile (art.jsx handSpot: transform runs on the compositor, where the left/top
+   it used to transition re-ran layout every frame). the fingertip sits at
+   ~(32%, 7%) of the art, so we anchor and scale about that point, and the hand
+   is 1.1 cells wide. */
+.handspot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  pointer-events: none;
+  transition: transform 520ms cubic-bezier(0.4, 0.08, 0.2, 1);
+}
+.handspot > .handcursor { width: 110%; }
+.handcursor {
+  position: absolute;
+  transform: translate(-32%, -7%);
+  transform-origin: 32% 7%;
+  transition: transform 150ms ease;
+  pointer-events: none;
+  z-index: 6;
+  filter: drop-shadow(0 4px 5px rgba(40, 70, 55, 0.28));
+}
+.handcursor--tap { transform: translate(-32%, -7%) scale(0.84); }
+.handcursor__art { display: block; width: 100%; }
+
+/* In the coached walkthrough the hand POINTS and waits — the tap belongs to the
+   player. A slow bob keeps it alive without ever looking like it pressed. */
+@keyframes hand-bob {
+  0%, 100% { transform: translate(-32%, -7%) scale(1); }
+  50%      { transform: translate(-32%, 1%) scale(0.97); }
+}
+.handcursor--rest { animation: hand-bob 1500ms ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .handcursor--rest { animation: none; } }
+
+/* the hint spotlight, also used by the tutorial */
+@keyframes spotlight {
+  0%, 100% { box-shadow: inset 0 0 0 3px rgba(246, 176, 92, 0.95); }
+  50%      { box-shadow: inset 0 0 0 6px rgba(246, 176, 92, 0.55); }
+}
+.cell--spot { animation: spotlight 1200ms ease-in-out infinite; z-index: 3; }
+
+/* A cell the coach has taken off the table. Dimming is the whole safety net of
+   the walkthrough: when only the right cells are lit, a first move CANNOT be a
+   wrong one, so nothing on that screen ever has to be punished. */
+/* A FADE, not a recolour. This used to be brightness(0.44) saturate(0.5), which
+   works on a pastel board and is a disaster on this one: the patch tints are
+   fully saturated, so darkening them turned a bright red into mud and a violet
+   into brown, and the board changed palette every time a step advanced.
+   Dropping the opacity instead lets every dimmed cell wash out toward the same
+   pale pond surface behind it — one consistent, quiet colour, and the tint each
+   patch owns is still recognisable underneath. */
+.cell--dim {
+  opacity: 0.26;
+  transition: opacity 260ms ease;
+}
+@media (prefers-reduced-motion: reduce) { .cell--dim { transition: none; } }
+
+/* ---------------------------------------------------------------- controls */
+
+.controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn {
+  flex: 1 1 auto;
+  min-width: 96px;
+  border: none;
+  border-radius: var(--r-md);
+  padding: 11px 14px;
+  background: var(--card);
+  box-shadow: var(--shadow-soft);
+  font-size: var(--btn-text);
+  font-weight: var(--btn-weight);
+  /* was +0.02em. Loose tracking on a heavy label is what makes a button read as
+     a web form's Submit; at this weight it wants to set solid. */
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 140ms ease, background 140ms ease;
+}
+.btn:hover { background: #fff; transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); }
+.btn--primary { background: var(--pad); color: #fff; }
+.btn--primary:hover { background: var(--pad-dark); }
+.btn--ghost { background: var(--card-ghost); }
+
+/* compact square toggle (sound on/off) — sits in the controls row without
+   stretching like the text buttons */
+.btn--icon {
+  flex: 0 0 auto;
+  min-width: 0;
+  width: 46px;
+  padding: 11px 0;
+  font-size: 17px;
+  line-height: 1;
+}
+.btn--icon[aria-pressed="true"] { background: rgba(255, 255, 255, 0.42); opacity: 0.75; }
+
+/* ------------------------------------------------------------------ panels */
+
+.panel {
+  background: var(--card-2);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-soft);
+  padding: 16px 18px;
+}
+.panel h2 {
+  margin: 0 0 10px;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.rule {
+  display: flex;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid rgba(127, 196, 189, 0.25);
+  align-items: flex-start;
+}
+.rule:first-of-type { border-top: none; }
+.rule__num {
+  flex: 0 0 auto;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: #dcefe2;
+  color: #3f7a5f;
+  font-size: 12px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+}
+.rule__txt { font-size: 13.5px; font-weight: var(--fw-body); line-height: 1.45; color: #40625a; }
+.rule__txt b { color: var(--ink); font-weight: 900; }
+
+/* ------------------------------------------------------------------- win */
+
+.wincard {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(31, 62, 55, 0.35);
+  z-index: 40;
+  padding: 20px;
+  animation: fade-in 260ms ease;
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise {
+  from { transform: translateY(18px) scale(0.96); opacity: 0; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+.wincard__inner {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lift);
+  padding: 26px 24px 20px;
+  max-width: 360px;
+  width: 100%;
+  text-align: center;
+  animation: rise 340ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.wincard__inner h2 { margin: 10px 0 6px; }
+.wincard__inner p { margin: 0 0 18px; font-size: 13px; color: var(--ink-soft); line-height: 1.55; }
+.wincard__inner .wincard__reward {
+  margin: -8px 0 16px;
+  padding: 9px 12px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--pad) 12%, var(--surface));
+  color: var(--pad-dark);
+  font-weight: 600;
+}
+.wincard__inner .wincard__reward b { color: var(--pad-dark); }
+.wincard__frog { position: relative; width: 92px; height: 92px; margin: 0 auto; }
+
+/* ============================================ POND CLEARED =================
+   The celebration. Not a card — a takeover: the pond is finished, so the pond
+   gets out of the way.
+
+   Every delay here reads a --t-* custom property set by Game.jsx (WIN_BEATS), so
+   the timeline has exactly one home. The shape is a LANDING: the frog is already
+   in the air when the screen opens, it hits at --t-land, and everything after
+   that is the impact resolving outward — title, stars, numbers, then the way out.
+   Nothing fades in on its own schedule; it all hangs off the thud. */
+
+.winover {
+  position: fixed;
+  inset: 0;
+  z-index: 50;                 /* under the achievement toast (60), which should
+                                  still be able to land on top of this */
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: max(16px, var(--safe-top)) 18px max(16px, var(--safe-bottom));
+  /* the whole screen takes the hit, which is what makes it land */
+  animation: wo-shake 420ms cubic-bezier(0.3, 0.1, 0.2, 1) var(--t-land) both;
+}
+@keyframes wo-shake {
+  0%   { transform: translate(0, 0); }
+  12%  { transform: translate(0, 9px) scale(1.012); }
+  28%  { transform: translate(-5px, -4px); }
+  44%  { transform: translate(4px, 3px); }
+  60%  { transform: translate(-3px, -2px); }
+  78%  { transform: translate(2px, 1px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* --- backdrop: the wash, the landing flash, the falling petals ----------- */
+
+/* a warm sunlit wash that floods in from the middle */
+.winover__wash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 33%, rgba(255, 244, 205, 0.95) 0%,
+                                       color-mix(in srgb, var(--bloom-core) 42%, transparent) 20%,
+                                       transparent 44%),
+    linear-gradient(180deg, color-mix(in srgb, var(--water-mid) 55%, #ffffff) 0%,
+                            var(--water-mid) 46%,
+                            var(--water-deep) 100%);
+  /* a vignette pulls the eye to the middle, which is where the frog is */
+  box-shadow: inset 0 0 min(38vh, 220px) rgba(9, 52, 40, 0.42);
+  animation: wo-flood 520ms ease-out both;
+}
+/* the impact flash — one frame of white, gone before it registers as a layer */
+.winover__flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  animation: wo-flash 320ms ease-out var(--t-land) both;
+}
+@keyframes wo-flash {
+  0%   { opacity: 0; }
+  6%   { opacity: 0.72; }
+  100% { opacity: 0; }
+}
+@keyframes wo-flood {
+  from { opacity: 0; transform: scale(1.08); }
+  to   { opacity: 1; transform: scale(1); }
+}
+/* petals, pads and droplets coming down over everything. Each piece derives its
+   column, size, hue, speed and spin from --i, so 22 of them look scattered
+   without a line of per-piece CSS. */
+/* Clip falling particles here so their 116vh travel cannot enlarge the
+   scrollable results screen. Content and buttons can still scroll normally. */
+.winover__fall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  contain: paint;
+  pointer-events: none;
+}
+.winover__fall i {
+  position: absolute;
+  top: -9%;
+  left: calc(var(--i) * 4.545%);
+  width: 11px;
+  height: 12px;
+  border-radius: 42% 58% 46% 54%;
+  background: var(--bloom);
+  opacity: 0;
+  animation: wo-fall calc(2400ms + var(--i) * 84ms) linear
+             calc(var(--t-land) + var(--i) * 24ms) infinite;
+}
+.winover__fall i:nth-child(4n+2) { animation-delay: calc(var(--t-land) + var(--i) * 24ms + 660ms); }
+.winover__fall i:nth-child(4n+3) { animation-delay: calc(var(--t-land) + var(--i) * 24ms + 250ms); }
+.winover__fall i:nth-child(4n)   { animation-delay: calc(var(--t-land) + var(--i) * 24ms + 980ms); }
+.winover__fall i:nth-child(2n)   { width: 8px; height: 9px; }
+.winover__fall i:nth-child(3n+1) { width: 15px; height: 16px; }
+.winover__fall i:nth-child(3n)   { background: var(--bloom-core); border-radius: 50%; }
+.winover__fall i:nth-child(4n)   { background: var(--frog); border-radius: 46% 54% 50% 50%; }
+.winover__fall i:nth-child(5n+2) { background: var(--dfly); border-radius: 50%; }
+.winover__fall i:nth-child(7n+3) { background: #ffffff; border-radius: 50%; }
+@keyframes wo-fall {
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+  8%   { opacity: 0.95; }
+  85%  { opacity: 0.95; }
+  100% { opacity: 0; transform: translate3d(calc(var(--i) * 3.4px - 36px), 116vh, 0) rotate(540deg); }
+}
+
+/* --- the stage ------------------------------------------------------------ */
+
+.winover__stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* --- the frog, who is the point ------------------------------------------ */
+
+.winover__hero {
+  position: relative;
+  width: min(74vw, 284px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  margin-bottom: 2px;
+}
+.winover__frog { width: 100%; height: 100%; display: block; overflow: visible; }
+/* the full-body frog is a painted render: fit it, never stretch it */
+.froghero { object-fit: contain; user-select: none; -webkit-user-drag: none; }
+/* the leap: stretched on the way up, squashed flat on the hit, then settling.
+   The arc overshoots the top so the fall into the landing is real. */
+.winover__hop {
+  width: 100%;
+  height: 100%;
+  animation:
+    wo-leap var(--t-land) cubic-bezier(0.36, 0.02, 0.5, 1) var(--t-leap) both,
+    wo-settle 2600ms ease-in-out calc(var(--t-land) + 420ms) infinite;
+  filter: drop-shadow(0 10px 14px rgba(20, 66, 44, 0.28));
+}
+@keyframes wo-leap {
+  0%   { opacity: 0; transform: translateY(78%) scale(0.68, 1.22) rotate(-16deg); }
+  22%  { opacity: 1; }
+  52%  { transform: translateY(-19%) scale(1.02, 1.04) rotate(7deg); }
+  74%  { transform: translateY(2%) scale(1.06, 0.96) rotate(0deg); }
+  86%  { transform: translateY(4%) scale(1.2, 0.8); }        /* the squash */
+  94%  { transform: translateY(-5%) scale(0.94, 1.09); }     /* the rebound */
+  100% { transform: translateY(0) scale(1, 1); }
+}
+/* `translate` and `scale` rather than `transform`: the leap's last frame stays
+   on `transform`, and two animations on one property cannot run on the
+   compositor, so the settle kept the main thread restyling the whole win
+   screen every frame. These two sit in front of the (identity) leap transform,
+   which draws the same. */
+@keyframes wo-settle {
+  0%, 100% { translate: 0 0; scale: 1 1; }
+  50%      { translate: 0 -2.5%; scale: 0.99 1.01; }
+}
+/* the pad it lands on, thrown out flat by the impact */
+.winover__pad {
+  position: absolute;
+  bottom: 2%;
+  width: 76%;
+  z-index: -1;
+  filter: drop-shadow(0 8px 14px rgba(18, 60, 36, 0.34));
+  animation: wo-pad 460ms cubic-bezier(0.2, 1.4, 0.4, 1) var(--t-land) both;
+  transform-origin: 50% 100%;
+}
+/* The same pad the player has been tapping all game, laid flat in perspective.
+   The squash pivots on the BOTTOM edge — from the centre it would float the pad
+   up to the frog's waist, because the artwork's box is square. */
+.winover__pad-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: scaleY(0.3);
+  transform-origin: 50% 100%;
+}
+@keyframes wo-pad {
+  0%   { opacity: 0; transform: scaleX(0.4) scaleY(1.5); }
+  55%  { opacity: 1; transform: scaleX(1.12) scaleY(0.8); }
+  100% { opacity: 1; transform: scaleX(1) scaleY(1); }
+}
+/* the shockwave — one hard ring off the point of impact */
+.winover__shock {
+  position: absolute;
+  bottom: -6%;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 5px solid rgba(255, 255, 255, 0.9);
+  animation: wo-shock 760ms cubic-bezier(0.1, 0.7, 0.2, 1) var(--t-land) both;
+}
+@keyframes wo-shock {
+  0%   { opacity: 0.95; transform: scale(0.2); }
+  100% { opacity: 0; transform: scale(3.4); }
+}
+/* and the spray it kicks up, thrown out along 14 spokes */
+.winover__spray { position: absolute; inset: 0; bottom: 0; pointer-events: none; }
+.winover__spray i {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border-radius: 50%;
+  background: var(--water-pale);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.65);
+  animation: wo-spray 800ms cubic-bezier(0.15, 0.75, 0.25, 1) var(--t-land) both;
+}
+.winover__spray i:nth-child(odd)  { background: var(--bloom-core); width: 8px; height: 8px; }
+.winover__spray i:nth-child(3n+1) { background: var(--frog); }
+@keyframes wo-spray {
+  0%   { opacity: 0; transform: rotate(calc(var(--i) * 18deg - 90deg)) translateX(8px) scale(0.35); }
+  20%  { opacity: 1; }
+  100% { opacity: 0; transform: rotate(calc(var(--i) * 18deg - 90deg)) translateX(calc(120px + var(--i) * 4.5px)) scale(1.15); }
+}
+
+/* --- type ---------------------------------------------------------------- */
+
+.winover__eyebrow {
+  margin: 6px 0 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(14, 58, 44, 0.78);
+  animation: wo-up 420ms ease-out var(--t-title) both;
+}
+/* the headline lands rather than appears: overshoot in, then snap back */
+.winover__title {
+  margin: 2px 0 0;
+  font-size: clamp(30px, 9vw, 42px);
+  line-height: 1.06;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-shadow: 0 3px 16px rgba(9, 52, 40, 0.42);
+  animation: wo-slam 460ms cubic-bezier(0.16, 1.5, 0.36, 1) var(--t-title) both;
+}
+/* zoom and fade only: it used to come in through blur(6px), and a filter in
+   keyframes re-rasterises the line on every frame of the slam */
+@keyframes wo-slam {
+  0%   { opacity: 0; transform: scale(1.55) translateY(-8px); }
+  55%  { opacity: 1; }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.winover__line {
+  margin: 12px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0.6;
+  animation: wo-up 420ms ease-out var(--t-chips) both;
+}
+.winover__reward {
+  margin: 12px 0 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 6px 16px rgba(16, 60, 44, 0.14);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pad-dark);
+  animation: wo-up 420ms ease-out calc(var(--t-chips) + 90ms) both;
+}
+@keyframes wo-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --- stars -------------------------------------------------------------- */
+
+.winover__stars {
+  display: flex;
+  justify-content: center;
+  gap: clamp(6px, 3vw, 16px);
+  margin: 14px 0 2px;
+}
+.winover__star {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(56px, 18vw, 76px);
+  aspect-ratio: 1;
+  /* each star reads its own slot off --n, so the row stays one rule */
+  animation: wo-star 520ms cubic-bezier(0.14, 1.7, 0.3, 1)
+             calc(var(--t-star) + var(--n) * var(--t-star-gap)) both;
+}
+.winover__star-art { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 8px rgba(120, 78, 6, 0.45)); }
+/* the ring each earned star drives into the screen behind it */
+.winover__star::before {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.92);
+  animation: wo-shock 620ms cubic-bezier(0.1, 0.7, 0.2, 1)
+             calc(var(--t-star) + var(--n) * var(--t-star-gap)) both;
+}
+/* a warm glow under it, so three earned stars visibly light the screen */
+.winover__star::after {
+  content: '';
+  position: absolute;
+  inset: -34%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 216, 77, 0.75) 0%, transparent 68%);
+  z-index: -1;
+  animation: wo-star-glow 1400ms ease-out
+             calc(var(--t-star) + var(--n) * var(--t-star-gap)) both;
+}
+@keyframes wo-star {
+  0%   { opacity: 0; transform: scale(2.6) rotate(-28deg); }
+  60%  { opacity: 1; }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes wo-star-glow {
+  0%   { opacity: 0; transform: scale(0.4); }
+  22%  { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0.45; transform: scale(1); }
+}
+/* a star not earned: present, obviously empty, and not celebrating */
+.winover__star--off { animation-name: wo-star-off; }
+.winover__star--off .winover__star-art { filter: none; opacity: 0.85; }
+.winover__star--off::before, .winover__star--off::after { display: none; }
+@keyframes wo-star-off {
+  from { opacity: 0; transform: scale(1.3); }
+  to   { opacity: 1; transform: scale(0.86); }
+}
+
+/* --- run badges --------------------------------------------------------- */
+
+.winover__chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 12px;
+  min-height: 1px;
+}
+.wochip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 13px 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 4px 12px rgba(16, 60, 44, 0.13), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #123B31;
+  animation: wo-chip 420ms cubic-bezier(0.2, 1.5, 0.4, 1) var(--t-chips) both;
+}
+.wochip i { font-style: normal; font-size: 13px; opacity: 0.9; }
+.wochip:nth-child(2) { animation-delay: calc(var(--t-chips) + 80ms); }
+.wochip:nth-child(3) { animation-delay: calc(var(--t-chips) + 160ms); }
+.wochip:nth-child(4) { animation-delay: calc(var(--t-chips) + 240ms); }
+.wochip--flawless { color: #9A5B00; background: rgba(255, 240, 200, 0.94); }
+.wochip--combo { color: var(--dfly-dark); background: rgba(226, 238, 255, 0.94); }
+@keyframes wo-chip {
+  from { opacity: 0; transform: translateY(10px) scale(0.9); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* --- the way out ------------------------------------------------------- */
+
+.winover__actions {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  margin-top: 22px;
+  animation: wo-up 460ms ease-out var(--t-actions) both;
+}
+/* the two secondary ways out share a row, so the stack stays three rows tall
+   whether or not there is a next pond to go to */
+.winover__row { display: flex; gap: 14px; }
+.winover__row .btn { flex: 1 1 0; min-width: 0; padding: 11px 8px; }
+/* On the narrowest phones "Back to the map" no longer fits beside "Restart
+   pond" at the shared button size, and a wrapped label next to an unwrapped one
+   leaves the row lopsided. They stack instead — the type spec is the thing that
+   stays fixed, not the number of columns. */
+@media (max-width: 360px) {
+  .winover__row { flex-direction: column; }
+}
+
+.btn--hero {
+  padding: 16px 20px;
+  border-radius: 18px;
+  box-shadow: 0 6px 0 var(--pad-rim), 0 12px 24px rgba(11, 126, 99, 0.34);
+}
+.btn--hero:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--pad-rim), 0 16px 28px rgba(11, 126, 99, 0.38); }
+.btn--hero:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--pad-rim), 0 6px 14px rgba(11, 126, 99, 0.3); }
+
+/* While the celebration owns the screen the toasts move to the TOP. At the
+   bottom they land on "Stay a moment", and on a short screen they cover it
+   outright — an achievement should read as a banner over the win, not as
+   something sitting on the way out. (Both are DOM siblings after .winover, which
+   is what makes this a plain sibling selector rather than more state.) */
+.winover ~ .achtoast,
+.winover ~ .toast {
+  top: max(12px, var(--safe-top));
+  bottom: auto;
+  z-index: 61;
+  animation: wo-drop 320ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes wo-drop {
+  from { opacity: 0; transform: translate(-50%, -16px) scale(0.96); }
+  to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* Short screens: the frog gives up room first, because the stars and the way out
+   are the parts that have to stay reachable. */
+@media (max-height: 700px) {
+  .winover__hero { width: min(40vw, 150px); }
+  .winover__stars { margin-top: 8px; }
+  .winover__actions { margin-top: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* the celebration still happens, it just stops moving: no shake, no leap, no
+     spin, no falling petals — everything holds its landed state */
+  .winover { animation: none; }
+  .winover__wash, .winover__hop, .winover__pad, .winover__eyebrow,
+  .winover__title, .winover__line, .winover__reward, .winover__star, .wochip,
+  .winover__actions {
+    animation-duration: 1ms;
+    animation-iteration-count: 1;
+  }
+  .winover__fall, .winover__spray, .winover__shock, .winover__flash,
+  .winover__star::before, .winover__star::after { display: none; }
+}
+
+/* -------------------------------------------------------- pause sheet
+   the bottom HUD moved here: a proper paused menu with every control stacked. */
+.sheet {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(31, 62, 55, 0.42);
+  z-index: 60;
+  padding: 20px;
+  animation: fade-in 180ms ease;
+}
+.sheet__inner {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lift);
+  padding: 22px 22px 20px;
+  width: 100%;
+  max-width: 320px;
+  text-align: center;
+  animation: rise 300ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.sheet__inner h2 { margin: 0 0 4px; }
+.sheet__inner p {
+  margin: 0 0 16px;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.sheet__actions { display: flex; flex-direction: column; gap: 8px; }
+.sheet__actions .btn { width: 100%; min-width: 0; padding: 13px 12px; }
+
+
+/* ------------------------------------------------------------- tutorial */
+
+.tut {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tut__progress {
+  display: flex;
+  gap: 4px;
+  padding: 0 2px;
+}
+.tut__tick {
+  flex: 1 1 0;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--card-ghost);
+}
+.tut__tick--on { background: var(--pad); }
+.tut__tick--now { background: var(--pad-dark); }
+
+/* ---------------------------------------------- the coached walkthrough
+   Two bubbles, never one: the RULE sits above the board and the GESTURE below
+   it. Sharing a bubble is what turned the old walkthrough into a paragraph, and
+   a paragraph is the thing a player skips. Each stays to one idea. */
+.tut--play { position: relative; justify-content: center; }
+
+.tutsay {
+  background: var(--card-2);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-soft);
+  padding: 15px 18px;
+  margin: 0 6px;
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink);
+  min-height: 24px;
+  animation: tutsay-in 260ms ease-out;
+}
+.tutsay b { color: var(--pad-dark); font-weight: 900; }
+.tutsay--praise { background: #e2f3e6; color: #2c6b45; }
+.tutsay--praise b { color: #1f5c38; }
+.tutsay--nudge { background: #fdeee0; color: #8a5320; }
+.tutsay--nudge b { color: #7a4715; }
+
+.tutact {
+  text-align: center;
+  text-wrap: balance;
+  font-size: var(--fs-body);
+  font-weight: 800;
+  letter-spacing: -0.005em;
+  color: var(--ink-soft);
+  margin: 0 6px;
+  animation: tutsay-in 260ms ease-out 80ms backwards;
+}
+.tutact b { color: var(--pad-dark); font-weight: 900; }
+
+@keyframes tutsay-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tutsay, .tutact { animation: none; }
+}
+
+/* .shell is only as tall as its contents, so centring needs something to centre
+   inside. `flex: 1` claims the app's whole remaining height, which is what puts
+   the card in the middle of the PHONE rather than the middle of an arbitrary
+   fraction of it. */
+.tut--won {
+  flex: 1 1 auto;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  gap: 18px;
+}
+.app--tutorial { justify-content: stretch; }
+.app--tutorial .shell { flex: 1 1 auto; }
+
+/* The frog is the reason any of this is charming. A text card alone reads as a
+   dialog box; the character landing on it is what makes it a curtain call. */
+.tut__hero {
+  width: 132px;
+  height: 132px;
+  animation: tut-hero-in 520ms cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+}
+@keyframes tut-hero-in {
+  from { opacity: 0; transform: translateY(26px) scale(0.7) rotate(-8deg); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tut__hero { animation: none; } }
+/* The payoff screen. It was a slide: a 21px title over 16px/1.6 body in a white
+   box. A game shouts here — the line goes to display size and weight, sets tight
+   and solid, and takes the pond's own green rather than document ink. */
+.tut__card--won {
+  text-align: center;
+  max-width: 330px;
+  padding: 24px 22px 22px;
+}
+.tut__card--won h2 {
+  padding-right: 0;
+  margin: 0 0 10px;
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  letter-spacing: var(--ls-display);
+  color: var(--pad-dark);
+}
+.tut__card--won p {
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--ink-soft);
+}
+/* .btn is `flex: 1 1 auto` so a row of them shares the width evenly. This one is
+   the lone child of a COLUMN, where that same grow ate every pixel of the
+   min-height and turned the button into a green wall. */
+.tut__go { flex: 0 0 auto; min-width: 210px; padding: 15px 26px; }
+
+.tut__confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.tut__confetti i {
+  position: absolute;
+  top: -12px;
+  left: calc(6% + (var(--k) * 6.6%));
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--pad);
+  opacity: 0;
+  animation: tut-fall 1500ms ease-in calc(var(--k) * 90ms) forwards;
+}
+.tut__confetti i:nth-child(3n)   { background: #f6b05c; }
+.tut__confetti i:nth-child(3n+1) { background: #ef6f8b; }
+@keyframes tut-fall {
+  0%   { opacity: 0; transform: translateY(0) rotate(0deg); }
+  12%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(70vh) rotate(540deg); }
+}
+@media (prefers-reduced-motion: reduce) { .tut__confetti { display: none; } }
+
+.tut__card {
+  position: relative;   /* the ✕ hangs off this corner */
+  background: var(--card-2);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-soft);
+  padding: 18px 20px;
+}
+.tut__eyebrow {
+  padding-right: 38px;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.tut__card h2 { margin: 6px 0 10px; padding-right: 38px; }
+.tut__card p {
+  margin: 0 0 11px;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-body);
+  line-height: var(--lh-body);
+  color: #40625a;
+}
+.tut__card p:last-child { margin-bottom: 0; }
+.tut__card b { color: var(--ink); font-weight: 900; }
+.tut__card code {
+  background: #e8f4ec;
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 14px;
+}
+
+.tut__task {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff5e2;
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #8a5a1c;
+}
+.tut__task--done { background: #e2f3e6; color: #35704a; }
+.tut__taskicon {
+  flex: 0 0 auto;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #f6b05c;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.tut__task--done .tut__taskicon { background: var(--pad-dark); }
+
+.tut__hint {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #6b7f6f;
+  background: #f2f7f0;
+  border-left: 3px solid var(--pad);
+  border-radius: 0 8px 8px 0;
+  padding: 9px 12px;
+}
+
+/* small inline diagram used in the tutorial copy */
+.diagram {
+  display: grid;
+  gap: 3px;
+  margin: 10px 0;
+  justify-content: start;
+}
+.diagram__c {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: #e4efe6;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+.diagram__c--pad { background: var(--pad); }
+.diagram__c--bad { background: var(--warn); }
+
+/* -------------------------------------------------------------- start menu */
+
+.menu { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.menu__hero {
+  text-align: center;
+  padding: 10px 0 0;
+}
+.menu__hero h1 {
+  margin: 8px 0 4px;
+  font-size: 30px;
+  letter-spacing: 0.02em;
+}
+.menu__hero p {
+  margin: 0;
+  font-size: 13px;
+  color: #3d635a;
+  opacity: 0.85;
+}
+.menu__frog { width: 108px; height: 108px; margin: 0 auto; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  background: rgba(31, 62, 55, 0.92);
+  color: #eafaf2;
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 12.5px;
+  z-index: 50;
+  animation: rise 220ms ease;
+  pointer-events: none;
+  max-width: 90vw;
+  text-align: center;
+}
+
+/* the "a new version is ready" refresh banner (see UpdatePrompt.jsx) */
+.update-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+  padding: 9px 10px 9px 14px;
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lift), inset 0 0 0 1px var(--surface-edge);
+  animation: rise 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.update-toast__frog { font-size: 20px; line-height: 1; }
+.update-toast__text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.update-toast__btn {
+  border: none;
+  border-radius: 11px;
+  padding: 9px 14px;
+  font: inherit;
+  font-size: var(--btn-text);
+  font-weight: var(--btn-weight);
+  color: #fff;
+  background: var(--pad);
+  box-shadow: 0 4px 12px rgba(8, 107, 84, 0.3);
+  cursor: pointer;
+  transition: transform 120ms ease, background 120ms ease;
+}
+.update-toast__btn:hover { background: var(--pad-dark); }
+.update-toast__btn:active { transform: translateY(1px); }
+.update-toast__x {
+  border: none;
+  background: none;
+  color: var(--ink-faint);
+  font-size: 13px;
+  line-height: 1;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+.update-toast__x:hover { color: var(--ink-soft); }
+@media (prefers-reduced-motion: reduce) {
+  .update-toast { animation: none; }
+}
+
+
+/* =========================================================== SPLASH ===== */
+
+.app--splash, .app--map, .app--stats, .app--customize { padding: 0; gap: 0; justify-content: flex-start; }
+
+.splash {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  background:
+    radial-gradient(900px 620px at 50% 12%, #ffffff 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(180deg, #fbfdfb 0%, #eef4ec 52%, #e4ede0 100%);
+}
+.splash__inner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  animation: splash-rise 700ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes splash-rise {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.splash__frog { width: 128px; height: 128px; margin: 0 auto 6px; }
+.splash__title {
+  margin: 0;
+  font-size: 46px;
+  font-weight: 900;
+  /* was +0.01em. A 46px logotype set with positive tracking reads as a
+     letterhead; the game wants it packed. */
+  letter-spacing: -0.03em;
+  color: var(--on-water);
+}
+.splash__tag {
+  margin: 10px 0 0;
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--on-water);
+  opacity: 0.8;
+}
+.splash__hint {
+  position: absolute;
+  bottom: 42px;
+  left: 0; right: 0;
+  text-align: center;
+  z-index: 2;
+  font-size: 12px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--on-water);
+  opacity: 0.6;
+  animation: pulse-soft 1800ms ease-in-out infinite;
+}
+@keyframes pulse-soft { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.7; } }
+
+.splash__pads { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.splash__pad { position: absolute; opacity: 0.5; animation: float-pad 6s ease-in-out infinite; }
+.splash__pad--1 { width: 90px; height: 90px; top: 12%; left: 12%; animation-delay: 0s; }
+.splash__pad--2 { width: 64px; height: 64px; top: 22%; right: 14%; animation-delay: 1.4s; opacity: 0.4; }
+.splash__pad--3 { width: 110px; height: 110px; bottom: 12%; right: 18%; animation-delay: 0.7s; opacity: 0.45; }
+@keyframes float-pad {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(6deg); }
+}
+
+/* ============================================================= MAP ======= */
+
+.map {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+  /* THE POND. The map used to sit on the app's near-white paper backdrop, which
+     is why a game about a frog crossing water read as a flowchart. It gets the
+     same --water-* tokens the board tints its cells with.
+
+     Three layers, shallow to deep: a bright sunlit shelf at the top, the body of
+     the water below it, and two soft pools where the light gets through. */
+  background:
+    radial-gradient(120% 60% at 18% 12%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 55%),
+    radial-gradient(90% 45% at 86% 62%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--water-pale) 78%, #fff) 0%,
+      var(--water-pale) 26%,
+      var(--water-mid) 74%,
+      var(--water-deep) 100%);
+}
+
+/* The surface: slow, very faint bands so the water has a grain and reads as a
+   plane rather than a wash. Non-interactive, behind everything. */
+.map::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    174deg,
+    rgba(255, 255, 255, 0.07) 0px,
+    rgba(255, 255, 255, 0.07) 3px,
+    rgba(255, 255, 255, 0) 3px,
+    rgba(255, 255, 255, 0) 46px);
+  opacity: 0.7;
+}
+
+.map__head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--card-2);
+  box-shadow: 0 2px 14px rgba(47, 74, 68, 0.08);
+  z-index: 5;
+}
+.map__brand { display: flex; flex-direction: column; gap: 2px; }
+.map__logo { font-size: 18px; font-weight: 700; letter-spacing: 0.01em; color: var(--ink); }
+.map__count { font-size: 12px; color: var(--ink-soft); letter-spacing: 0.02em; }
+.map__help { flex: 0 0 auto; min-width: 0; }
+
+.map__scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.map__track {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.map__trail { position: absolute; inset: 0; pointer-events: none; }
+.map__trailBack {
+  fill: none;
+  /* a paler lane of shallow water: the route ahead, readable but not yet walked */
+  stroke: rgba(255, 255, 255, 0.52);
+  stroke-width: 17;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.map__trailFront {
+  fill: none;
+  stroke: var(--pad);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke-dasharray 600ms ease;
+}
+
+.map__arc {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  white-space: nowrap;
+  /* above the nodes: where an arc begins right after a HARD pond, the arc name
+     and that pond's tier chip land in the same 104px gap, and the name of the
+     stretch you are entering matters more than the badge */
+  z-index: 5;
+  /* --card-2 (0.93) a touch denser, standing in for the backdrop blur it had:
+     a blur under it was recomputed on every frame the map scrolled */
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 999px;
+  padding: 5px 16px;
+  box-shadow: var(--shadow-soft);
+}
+.map__arc span {
+  display: block;
+  font-size: 12px;
+  font-weight: var(--fw-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: #3f7a5f;
+}
+.map__arc small { font-size: 11px; font-weight: 700; color: var(--ink-faint); }
+
+.map__goal {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 60px; height: 60px;
+  z-index: 2;
+}
+
+/* nodes ------------------------------------------------------------------ */
+/* A node is a LILYPAD — the same drawn pad the board is built from. The button
+   is only a hit target and a positioner; everything visible is art. */
+.node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 62px; height: 62px;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  z-index: 3;
+  font-weight: 800;
+  transition: transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.node:hover { transform: translate(-50%, -50%) scale(1.08); }
+.node:active { transform: translate(-50%, -50%) scale(0.95); }
+.node__pad { position: absolute; inset: 0; pointer-events: none; }
+.node__padart { width: 100%; height: 100%; display: block; }
+
+/* the pond number rides ON the pad, so it has to hold against leaf green */
+.node__num {
+  position: relative;
+  z-index: 2;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(30, 62, 22, 0.55);
+}
+
+/* solved: the flower this pond's route opened, sitting on its pad */
+.node__bloom {
+  position: relative;
+  z-index: 2;
+  width: 62%; height: 62%;
+  filter: drop-shadow(0 2px 2px rgba(40, 70, 55, 0.22));
+}
+.node__bloomart { width: 100%; height: 100%; display: block; }
+
+/* the grade, small, under the pad — the reason to come back to a solved pond */
+.node__star { width: 11px; height: 11px; display: block; }
+
+/* Unvisited water: the pad is there, but pale and low in it — the ONE painted
+   pad, washed out with a filter, so there is no second sprite to keep in sync. */
+.node--todo { opacity: 0.9; }
+.node--todo .lilypad { filter: saturate(0.25) brightness(1.18) contrast(0.85); }
+.node--todo .node__num { color: var(--ink-soft); text-shadow: none; }
+
+/* the pond the player is standing on: bigger, and rippling the water round it */
+.node--current {
+  width: 78px; height: 78px;
+  z-index: 4;
+}
+.node--current .node__pad::after,
+.node--current .node__pad::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  animation: node-ripple 2600ms ease-out infinite;
+}
+.node--current .node__pad::before { animation-delay: 1300ms; }
+@keyframes node-ripple {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5); }
+  70%  { box-shadow: 0 0 0 20px rgba(255, 255, 255, 0); }
+  100% { box-shadow: 0 0 0 20px rgba(255, 255, 255, 0); }
+}
+
+/* the frog SITS on its pad rather than hovering above the node */
+.node__frog {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -62%);
+  width: 44px; height: 44px;
+  z-index: 3;
+  filter: drop-shadow(0 3px 3px rgba(40, 70, 55, 0.3));
+}
+
+/* HARD / PEAK markers */
+.node__tier {
+  position: absolute;
+  bottom: -13px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.node__tier--hard { background: #fbdcd2; color: #b8543a; }
+.node__tier--peak { background: #f6d9ea; color: #a4437c; }
+/* HARD / PEAK ponds get a ringed pad rather than a ringed circle */
+.node--hard:not(.node--current) .node__pad::before,
+.node--peak:not(.node--current) .node__pad::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2.5px solid #eba894;
+  opacity: 0.9;
+  animation: none;
+}
+.node--peak:not(.node--current) .node__pad::before { border-color: #dd93c0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* 421-520px: the fixed chrome is 149px here, but the longest coach note
+   (COACH_NOTES.count, 70 chars) wraps to two lines below ~520px, which is 53px
+   instead of 38 — 149 + 53 + a 10px gap = 212, so budget 216. Above 520px the
+   note fits on one line and the base 204 covers it.
+
+   These are measured, not guessed: re-run the viewport sweep if a coach note
+   ever gets longer, because a third line would need another ~18px here. */
+@media (max-width: 520px) {
+  .pond { --chrome: 216px; }
+}
+
+@media (max-width: 420px) {
+  .app { padding: 10px 8px 26px; }
+  .pond { padding: 10px; border-radius: 24px; --chrome: 236px; }
+  .btn { min-width: 72px; padding: 11px 10px; }
+  .wordmark { padding-top: 2px; }
+  .wordmark h1 { font-size: 17px; }
+}
+
+/* Phones and small tablets: the board is capped by the screen's WIDTH here, so
+   every pixel of side padding comes straight off the grid — and because the
+   board is square, off its height too. Trim the page gutters and the pond's own
+   frame; worth ~12px of grid on a 430px screen.
+
+   680px is where this stops mattering: above it the shell's 660px max-width is
+   what binds, and the gutters cost the board nothing. Game screens only — the
+   roadmap has no square fighting for room. */
+@media (max-width: 680px) {
+  .app--game { padding-left: 6px; padding-right: 6px; }
+  .playfield { --pond-pad: 8px; }
+}
+
+/* very small phones: let the board keep as much room as possible */
+@media (max-width: 340px) {
+  .btn { min-width: 60px; padding: 9px 8px; }
+}
+
+/* short / landscape windows: the viewport-height cap does the work on its own.
+   This used to shave --chrome to 186px to buy back room for the rule strip it
+   also compacted; with the strip gone that was simply an under-count, and a
+   1200x600 window scrolled whenever the coach line appeared. */
+@media (max-height: 620px) {
+  .app { padding-top: 8px; gap: 8px; }
+  /* No height to spare here, so the stack goes back to hugging the top.
+     Two classes: --drop is set on .app.app--game, and specificity beats source
+     order, so a single-class rule in here would lose silently. */
+  .app.app--game { --drop: 0px; }
+  /* `.app--game .shell` sets 16px up in the play-screen block, and specificity
+     beats source order — so this needs to match it or a short window would
+     silently keep the roomier gap it has no height for. */
+  .shell, .app--game .shell { --shell-gap: 8px; }
+  .wordmark { display: none; }
+}
+
+/* ===================================================== COLLECTION: SKINS ===
+   Each skin only retints the frog vars, so every frog on every screen follows. */
+.skin-lagoon   { --frog: #13C7B0; --frog-top: #45E4CF; --frog-shadow: #0FA894; --frog-belly: #CFF7EF; --frog-dark: #0A8877; --frog-ink: #063D34; }
+.skin-gold     { --frog: #FFC53D; --frog-top: #FFDA78; --frog-shadow: #E8A81E; --frog-belly: #FFF1C6; --frog-dark: #C98A12; --frog-ink: #6B4A08; }
+.skin-coral    { --frog: #FF7E6B; --frog-top: #FF9E8C; --frog-shadow: #E85D49; --frog-belly: #FFD9CF; --frog-dark: #C7442F; --frog-ink: #5E1E14; }
+.skin-violet   { --frog: #B98CFF; --frog-top: #CFAAFF; --frog-shadow: #9E6BE8; --frog-belly: #EADCFF; --frog-dark: #7A4AC7; --frog-ink: #3A1E63; }
+.skin-midnight { --frog: #38E0B0; --frog-top: #63F0C8; --frog-shadow: #1FBF94; --frog-belly: #C6F7E7; --frog-dark: #159C78; --frog-ink: #06392C; }
+/* prism — the gradient stops become three different hues for a rainbow frog */
+.skin-prism    { --frog: #B98CFF; --frog-top: #7FCBEE; --frog-shadow: #FF7FB0; --frog-belly: #FFF6D6; --frog-dark: #7A6BC7; --frog-ink: #2A2340; }
+
+/* ===================================================== HOME TOOLBAR ======== */
+.map__actions { display: flex; gap: 6px; align-items: center; }
+.hubbtn {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 42px; height: 42px;
+  border: none;
+  border-radius: var(--r-md);
+  background: var(--card);
+  box-shadow: var(--shadow-soft);
+  font-size: 18px;
+  cursor: pointer;
+  transition: transform 140ms ease, background 140ms ease;
+  position: relative;
+}
+.hubbtn:hover { transform: translateY(-1px); background: var(--card-2); }
+.hubbtn:active { transform: translateY(1px); }
+.hubbtn__dot {
+  position: absolute;
+  top: 5px; right: 5px;
+  min-width: 15px; height: 15px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--warn);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  display: grid; place-items: center;
+  box-shadow: 0 0 0 2px var(--card);
+}
+
+/* ===================================================== STARS =============== */
+.stars { display: inline-flex; gap: 3px; }
+.star { color: #E6C24A; filter: drop-shadow(0 1px 1px rgba(120, 90, 10, 0.25)); }
+.star--off { color: var(--ink-faint); opacity: 0.35; filter: none; }
+.node__stars {
+  position: absolute;
+  bottom: -9px; left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 1px;
+  z-index: 4;
+  padding: 1px 3px;
+  border-radius: 999px;
+  background: var(--card-2);
+  box-shadow: var(--shadow-soft);
+}
+
+/* ===================================================== DAILY BANNER ======== */
+.daily {
+  border: none;
+  font: inherit;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 14px 8px;
+  padding: 12px 14px;
+  border-radius: var(--r-lg);
+  background: var(--card-2);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+.daily:hover { transform: translateY(-1px); }
+.daily:active { transform: translateY(1px); }
+.daily__icon { font-size: 30px; flex: 0 0 auto; }
+.daily__body { flex: 1 1 auto; min-width: 0; text-align: left; }
+.daily__title { display: block; font-size: 14px; font-weight: 800; color: var(--ink); }
+.daily__sub { display: block; font-size: 12px; color: var(--ink-soft); }
+.daily__streak {
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: center;
+  padding: 4px 12px; border-radius: 999px; background: var(--warn-soft); color: #b8452f;
+}
+.daily__streak b { font-size: 18px; line-height: 1; }
+.daily__streak span { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; }
+.daily--done { opacity: 0.9; }
+.daily--done .daily__streak { background: #d9f0df; color: #2f7a4b; }
+
+/* ===================================================== SCREENS (hub) ====== */
+.screen { width: 100%; height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+.screen__head {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; background: var(--card-2);
+  box-shadow: 0 2px 14px rgba(15, 61, 51, 0.08); z-index: 5;
+}
+.screen__back {
+  flex: 0 0 auto; width: 40px; height: 40px; border: none; border-radius: var(--r-md);
+  background: var(--card); box-shadow: var(--shadow-soft); font-size: 18px; color: var(--ink-soft); cursor: pointer;
+}
+.screen__back:hover { background: var(--card-2); }
+.screen__title { font-size: 18px; font-weight: 800; color: var(--ink); }
+.screen__body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px; }
+.screen__inner { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+.panelcard { background: var(--card-2); border-radius: var(--r-lg); box-shadow: var(--shadow-soft); padding: 16px; }
+.panelcard h3 {
+  margin: 0 0 12px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint);
+}
+
+/* stats tiles */
+.statgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.stat {
+  background: var(--card); border-radius: var(--r-md); padding: 14px; text-align: center;
+}
+.stat b {
+  display: block;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  line-height: 1.05;
+}
+.stat span {
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.stat--wide { grid-column: 1 / -1; }
+
+.progbar { height: 10px; border-radius: 999px; background: var(--card); overflow: hidden; margin-top: 8px; }
+.progbar__fill { height: 100%; border-radius: 999px; background: var(--pad); transition: width 400ms ease; }
+
+.arcrow { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+.arcrow__name { flex: 0 0 40%; font-size: 12.5px; color: var(--ink); font-weight: 800; letter-spacing: -0.01em; }
+.arcrow .progbar { flex: 1 1 auto; margin: 0; }
+.arcrow__n { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--ink-soft); min-width: 42px; text-align: right; }
+
+/* achievements */
+.achgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+.ach {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+  padding: 12px 6px; border-radius: var(--r-md); background: var(--card);
+}
+.ach__icon { font-size: 30px; line-height: 1; }
+.ach__name { font-size: 10.5px; font-weight: 700; color: var(--ink); line-height: 1.15; }
+.ach--locked { opacity: 0.55; }
+.ach--locked .ach__icon { filter: grayscale(1); opacity: 0.5; }
+
+/* customize (the frog cast) */
+.pickgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; }
+.pick {
+  position: relative; border: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px 6px 8px; border-radius: var(--r-md); background: var(--card);
+  box-shadow: inset 0 0 0 2px transparent; transition: transform 120ms ease;
+}
+.pick:hover:not(:disabled) { transform: translateY(-2px); }
+.pick--on { box-shadow: inset 0 0 0 3px var(--pad); }
+.pick:disabled { cursor: default; opacity: 0.6; }
+.pick__swatch { width: 46px; height: 46px; border-radius: 50%; box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.18), 0 2px 5px rgba(0, 0, 0, 0.12); }
+.pick__swatch--frog { display: grid; place-items: center; }
+.pick__swatch--frog .frog { width: 100%; height: 100%; }
+.pick__name { font-size: 11px; font-weight: 700; color: var(--ink); }
+.pick__lock { position: absolute; inset: 0; display: grid; place-items: center; border-radius: var(--r-md); background: rgba(15, 61, 51, 0.28); color: #fff; }
+.pick__lock span { font-size: 10px; font-weight: 700; background: rgba(0, 0, 0, 0.4); padding: 2px 7px; border-radius: 999px; }
+.pick__on { position: absolute; top: 5px; right: 6px; color: var(--pad); font-weight: 800; font-size: 13px; }
+
+/* settings rows */
+.setrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--surface-edge); }
+.setrow:first-of-type { border-top: none; }
+.setrow__label { font-size: 14px; color: var(--ink); font-weight: 600; }
+.toggle {
+  flex: 0 0 auto; width: 50px; height: 30px; border: none; border-radius: 999px; cursor: pointer;
+  background: var(--ink-faint); position: relative; transition: background 160ms ease;
+}
+.toggle--on { background: var(--pad); }
+.toggle::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+  background: #fff; transition: transform 160ms ease; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.toggle--on::after { transform: translateX(20px); }
+
+/* achievement unlock toast */
+.achtoast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 60;
+  display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px);
+  padding: 10px 16px 10px 12px; background: var(--card-2); border-radius: 16px;
+  box-shadow: var(--shadow-lift), inset 0 0 0 1px var(--surface-edge);
+  animation: rise 300ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.achtoast__icon { font-size: 26px; }
+.achtoast__text b { display: block; font-size: 13px; color: var(--ink); }
+.achtoast__text span { font-size: 11px; color: var(--ink-soft); }
+.achtoast__eyebrow { font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pad-dark); font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .achtoast { animation: none; } }
+
+/* ============================================================ lives + power-ups
+   The 3-heart lives system and the power-up tray, all token-driven. */
+
+/* hearts HUD — the third gamebar column, right-aligned. The container is keyed
+   by a nonce in Game.jsx so remounting replays the loss/gain flourish. */
+.hearts {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.heart {
+  font-size: 24px;
+  line-height: 1;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+.heart--gone { opacity: 0.5; filter: grayscale(0.25); transform: scale(0.92); }
+.hearts--loss { animation: hearts-shake 520ms ease; }
+.hearts--gain { animation: hearts-pop 520ms ease; }
+@keyframes hearts-shake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-3px); }
+  30% { transform: translateX(3px); }
+  45% { transform: translateX(-2px); }
+  60% { transform: translateX(2px); }
+  75% { transform: translateX(-1px); }
+}
+@keyframes hearts-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* the power-up tray — three vertical pills between the status bar and the pond */
+.powerups {
+  display: flex;
+  /* space-evenly with no gap of its own: the leftover width is split into four
+     equal parts, so the space at each end matches the space between the tiles
+     and the row reads as one evenly-spaced set rather than three tiles huddled
+     in the middle with air at the edges. */
+  justify-content: space-evenly;
+  gap: 0;
+  /* exactly as wide as the pond beside it, which is what lets a tile work out
+     the board's cell size from its own 100% */
+  width: 100%;
+}
+/* Square tiles, never bigger than one cell of the pond they sit above.
+   `(100% - the pond's padding) / columns` IS the cell size: the tray is exactly
+   as wide as the pond, so its own 100% is the same number the board divides up.
+   A tile used to be a flat 92px, which was bigger than a cell on every board
+   from 5x5 up — nearly twice a cell on an 8x8 — and read as the tray belonging
+   to some other, chunkier game. --pu-cap keeps a ceiling for the small boards,
+   where a cell is bigger than a tile wants to be. */
+.pu {
+  position: relative;
+  /* fixed basis, allowed to shrink but never to grow — growing would eat the
+     free space that space-evenly needs to distribute */
+  flex: 0 1 min(var(--pu-cap, 92px), calc((100% - 2 * var(--pond-pad, 10px)) / var(--n, 5)));
+  min-width: 0;
+  aspect-ratio: 1;
+  /* its own container, so what is inside can answer to the tile's size rather
+     than the screen's — a tile is one cell wide, and a cell on an 8x8 is half
+     what it is on a 4x4 */
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: none;
+  border-radius: var(--r-md);
+  padding: 8px 6px;
+  background: var(--card);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  transition: transform 140ms ease, background 140ms ease, box-shadow 160ms ease, opacity 160ms ease;
+}
+.pu:hover:not(:disabled) { background: #fff; transform: translateY(-1px); }
+.pu:active:not(:disabled) { transform: translateY(1px); }
+.pu:disabled { cursor: default; opacity: 0.42; }
+.pu__icon { font-size: clamp(19px, 40cqw, 29px); line-height: 1; }
+/* Drawn power-up art (the dragonfly) standing in for an emoji. Sized in `em` so
+   the one class works at every scale an emoji did — 29px in the tray, 34px on
+   the tutorial badge, ~13px in the daily-streak strip — with no per-site rule. */
+.puart {
+  width: 1.3em;
+  height: 1.3em;
+  display: inline-block;
+  vertical-align: -0.24em;
+  overflow: visible;
+}
+.pu__name {
+  max-width: 100%;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.15;
+}
+.pu__stock {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--pad);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+  box-shadow: 0 1px 4px rgba(15, 61, 51, 0.25);
+}
+/* Extra Life while hearts are full — dimmed but still tappable (it just reports
+   "already full"), so it reads as "held in reserve" rather than broken. */
+.pu--full:not(:disabled) { opacity: 0.6; }
+/* an armed Second Chance, and the tutorial's pointed-at button — both override
+   the disabled dimming so the lit state is unmistakable. */
+.pu--armed, .pu--spotlight { opacity: 1 !important; }
+.pu--armed {
+  background: var(--water-pale);
+  box-shadow: 0 0 0 2px var(--pad), var(--shadow-soft);
+  animation: pu-armed 1.8s ease-in-out infinite;
+}
+.pu--armed .pu__name { color: var(--pad-dark); }
+.pu--armed .pu__stock { background: var(--pad-dark); }
+.pu--spotlight {
+  box-shadow: 0 0 0 2px var(--bloom), var(--shadow-lift);
+  animation: pu-spotlight 1.5s ease-in-out infinite;
+}
+@keyframes pu-armed {
+  0%, 100% { box-shadow: 0 0 0 2px var(--pad), var(--shadow-soft); }
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--pad) 45%, transparent), var(--shadow-soft); }
+}
+@keyframes pu-spotlight {
+  0%, 100% { transform: translateY(0); box-shadow: 0 0 0 2px var(--bloom), var(--shadow-lift); }
+  50% { transform: translateY(-2px); box-shadow: 0 0 0 5px color-mix(in srgb, var(--bloom) 40%, transparent), var(--shadow-lift); }
+}
+
+/* the out-of-lives card — the win card's frame in a cooler, sunk-in key */
+.wincard--fail .wincard__inner {
+  box-shadow: var(--shadow-lift), inset 0 0 0 2px var(--warn-soft);
+}
+.wincard--fail .wincard__frog { filter: saturate(0.85); }
+
+
+/* the one-time power-up tutorial popup (reuses .sheet's backdrop + card) */
+.putut { z-index: 70; }
+.putut__badge {
+  width: 66px;
+  height: 66px;
+  margin: 2px auto 8px;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  border-radius: 50%;
+  background: var(--water-pale);
+  box-shadow: inset 0 0 0 2px var(--surface-edge);
+  animation: pu-badge 2.6s ease-in-out infinite;
+}
+@keyframes pu-badge {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-4px) rotate(3deg); }
+}
+.putut__eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--pad-dark);
+  font-weight: 800;
+}
+.putut .sheet__inner h2 { margin: 3px 0 8px; }
+.putut .putut__blurb {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-soft);
+}
+.putut .putut__hint {
+  margin: 0 0 16px;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hearts--loss, .hearts--gain,
+  .pu--armed, .pu--spotlight, .putut__badge { animation: none; }
+}
+
+/* ---------------------------------------------------- rewarded-ad revive
+   The fail card's "watch an ad for +1 life" path and its placeholder ad modal.
+   Swap the modal's house promo for a real ad unit when wiring an ad network. */
+.reward-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 13px 16px;
+  background: linear-gradient(120deg, var(--pad), var(--pad-dark));
+  color: #fff;
+}
+.reward-btn:hover { background: linear-gradient(120deg, var(--pad-top), var(--pad)); }
+.reward-btn__play {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.24);
+  font-size: 9px;
+  padding-left: 2px;
+}
+.reward-btn__text b { font-weight: 800; }
+
+.admodal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 33, 29, 0.72);
+  padding: 20px;
+  animation: fade-in 200ms ease;
+}
+.admodal__inner {
+  width: 100%;
+  max-width: 340px;
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lift);
+  padding: 14px;
+  animation: rise 280ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.admodal__bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.admodal__tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--ink-soft);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.admodal__count { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.admodal__count--ready { color: var(--pad-dark); }
+.admodal__x {
+  margin-left: auto;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: var(--card-ghost);
+  color: var(--ink-soft);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+.admodal__x:hover { background: var(--surface-edge); }
+.admodal__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 16px 16px;
+  margin-bottom: 12px;
+  background: linear-gradient(180deg, var(--water-pale), var(--surface));
+  border-radius: var(--r-lg);
+}
+.admodal__frog { width: 84px; height: 84px; }
+.admodal__promo { text-align: center; }
+.admodal__promo b { display: block; font-size: 18px; color: var(--ink); }
+.admodal__promo span { font-size: 12.5px; color: var(--ink-soft); }
+.admodal__progress {
+  width: 100%;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--card-ghost);
+  overflow: hidden;
+}
+/* filled by a scaleX from the left (Game.jsx), not by width: a width transition
+   re-ran layout every frame of every one-second tick */
+.admodal__progress i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--pad);
+  transform-origin: 0 50%;
+  transition: transform 1s linear;
+}
+.admodal .btn { width: 100%; }
+
+/* ============================================ map: settings menu + bottom nav
+   The three hub icons moved to a bottom bar; the header's right side now holds a
+   single settings gear that opens a small sound/haptics menu. */
+/* the top row — no bar, just a floating streak chip (left) and settings gear
+   (right) over the map backdrop */
+/* No stacking context here (no z-index): the streak/settings popovers anchor to
+   the inner wrappers and must render ABOVE the fixed .menuscrim (z-index 20) so
+   their contents stay clickable. A z-index on this row would trap them beneath. */
+.map__top {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(12px + var(--safe-top)) 16px 6px;
+}
+.map__streak { position: relative; flex: 0 0 auto; }
+.streak-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px 8px 11px;
+  border: none;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: #b8452f;
+  box-shadow: var(--shadow-soft);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.streak-chip:hover { transform: translateY(-1px); }
+.streak-chip:active { transform: translateY(1px); }
+.streak-chip--on { box-shadow: inset 0 0 0 2px #e0916f, var(--shadow-soft); }
+.streak-chip__fire { font-size: 17px; line-height: 1; }
+.streak-chip b { font-size: 18px; font-weight: 800; line-height: 1; }
+
+/* the daily-reward calendar that drops from the streak button */
+.streakpop {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  width: min(320px, calc(100vw - 24px));
+  padding: 14px;
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lift);
+  animation: rise 200ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.streakpop__head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.streakpop__fire { font-size: 30px; line-height: 1; }
+.streakpop__headtext b { display: block; font-size: 16px; color: var(--ink); }
+.streakpop__headtext span { font-size: 12px; color: var(--ink-soft); }
+
+.streakdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 10px; }
+.sday {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 2px 6px;
+  border-radius: 10px;
+  background: var(--card-ghost);
+  min-width: 0;
+}
+.sday__label { font-size: 9px; font-weight: 800; color: var(--ink-faint); }
+.sday__icon { font-size: 18px; line-height: 1; }
+.sday--done { background: color-mix(in srgb, var(--pad) 16%, var(--surface)); }
+.sday--done .sday__label { color: var(--pad-dark); }
+.sday--today { background: var(--water-pale); box-shadow: inset 0 0 0 2px var(--pad); }
+.sday--today .sday__label { color: var(--pad-dark); }
+.sday--big { background: color-mix(in srgb, var(--bloom) 15%, var(--surface)); }
+.sday--big.sday--done { background: color-mix(in srgb, var(--pad) 16%, var(--surface)); }
+.sday__check {
+  position: absolute;
+  top: -4px;
+  right: -3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--pad);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.streakpop__note { margin: 0 0 12px; font-size: 11px; color: var(--ink-faint); text-align: center; line-height: 1.4; }
+.streakpop__play { width: 100%; }
+.streakpop__play:disabled { opacity: 0.55; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) { .streakpop { animation: none; } }
+
+.map__settings { position: relative; flex: 0 0 auto; }
+.hubbtn--on { background: var(--card-2); box-shadow: inset 0 0 0 2px var(--pad), var(--shadow-soft); }
+
+/* transparent full-screen catcher so a tap anywhere closes the open menu */
+.menuscrim { position: fixed; inset: 0; z-index: 20; background: transparent; }
+
+.settingsmenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  width: 236px;
+  padding: 10px 14px 12px;
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lift);
+  animation: rise 200ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.settingsmenu h4 {
+  margin: 2px 0;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* the bottom hub — icon-only, no surrounding bar, big round tappable buttons
+   floating over the map, clear of the home indicator */
+.mapnav {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding: 6px 18px calc(14px + var(--safe-bottom));
+  background: transparent;
+  z-index: 5;
+}
+.mapnav__btn {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--card-2);
+  box-shadow: var(--shadow-soft);
+  font-size: 30px;
+  cursor: pointer;
+  transition: transform 140ms ease, background 140ms ease;
+}
+.mapnav__btn:hover { transform: translateY(-1px); background: var(--card-2); }
+.mapnav__btn:active { transform: translateY(1px); }
+
+@media (prefers-reduced-motion: reduce) { .settingsmenu { animation: none; } }
+
+
+/* ---------------------------------------------------------- coins + the shop
+   The purse rides beside the streak: the two things you carry from pond to
+   pond, in the same corner, shaped the same way. */
+.map__streak { display: flex; align-items: center; gap: 8px; }
+.coin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px 8px 11px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  box-shadow: var(--shadow-soft);
+}
+.coin-chip__coin { font-size: 16px; line-height: 1; }
+.coin-chip b { font-size: 18px; font-weight: 800; line-height: 1; }
+
+/* the out-of-assists sheet: the ad on top as the free way through, the coin
+   price under it, and the purse spelled out so the "not yet" is never a
+   mystery */
+.refillsheet .putut__badge { animation: none; }
+.refillsheet .reward-btn { margin-bottom: 8px; }
+.btn--buy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+.btn--buy:hover:not(:disabled) { background: #fff6e2; }
+.btn--buy:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.btn__coin { font-size: 15px; line-height: 1; }
+.refillsheet__purse {
+  margin: 12px 0 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold-ink);
+}
+.refillsheet__short { font-weight: 600; color: var(--ink-soft); }
+.refillsheet__earn {
+  margin: 0 0 4px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* The refill sheet's copy is prose, not a HUD label: the pause sheet uppercases
+   its one short line, but an assist's blurb and the coin maths need reading. */
+.refillsheet .sheet__inner > p,
+.refillsheet .refillsheet__purse,
+.refillsheet .refillsheet__earn {
+  letter-spacing: 0;
+  text-transform: none;
+}
+.refillsheet .sheet__inner > p {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+/* Spent, but not dead: an empty tray button is how the player asks for another
+   one, so it reads as faded rather than disabled and still takes a tap. */
+.pu--empty:not(:disabled) { opacity: 0.5; }
+.pu--empty:not(:disabled):hover { opacity: 0.72; }
+.pu--empty .pu__stock { background: var(--ink-faint); }
+
+
+/* ==================================================== THE POND, ARC BY ARC ==
+   Eighteen named stretches of water (see ARCS in levels.js) that until now were
+   a caption on a pill. Each one washes the pond with its own colour, so the
+   scroll from "Still shallows" to "The cold deep" actually goes somewhere.
+
+   A translucent WASH over the water rather than a swap of --water-*, so the
+   water keeps its own colour under every arc. background-color is interpolable,
+   so the crossfade is free. */
+.map__wash {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--arc-wash, transparent);
+  transition: background-color 900ms linear;
+}
+/* the water and its wash sit under everything the player touches */
+.map__top, .map__scroll, .map__actions { position: relative; z-index: 1; }
+
+.map--arc-0  { --arc-wash: rgba(255, 246, 205, 0.20); }  /* still shallows  — warm, sunlit, safe */
+.map--arc-1  { --arc-wash: rgba(150, 214, 130, 0.16); }  /* reed margins    — green creeping in */
+.map--arc-2  { --arc-wash: rgba(190, 222, 110, 0.18); }  /* duckweed drift  — yellow-green skin */
+.map--arc-3  { --arc-wash: rgba(120, 226, 208, 0.14); }  /* lily flats      — clear and open */
+.map--arc-4  { --arc-wash: rgba(58, 122, 92, 0.22); }    /* willow shade    — shadow on the water */
+.map--arc-5  { --arc-wash: rgba(86, 180, 226, 0.16); }   /* open water      — sky, nothing to hold */
+.map--arc-6  { --arc-wash: rgba(122, 148, 66, 0.22); }   /* tangled reeds   — olive, choked */
+.map--arc-7  { --arc-wash: rgba(132, 156, 176, 0.20); }  /* heron's crossing— cold grey-blue */
+.map--arc-8  { --arc-wash: rgba(154, 172, 158, 0.20); }  /* slack water     — still, colourless */
+.map--arc-9  { --arc-wash: rgba(50, 116, 176, 0.22); }   /* deep channels   — depth */
+.map--arc-10 { --arc-wash: rgba(64, 96, 128, 0.26); }    /* the narrows     — tight and dim */
+.map--arc-11 { --arc-wash: rgba(150, 116, 70, 0.20); }   /* otter runs      — churned bank mud */
+.map--arc-12 { --arc-wash: rgba(122, 82, 44, 0.26); }    /* peat shallows   — tea-brown water */
+.map--arc-13 { --arc-wash: rgba(86, 104, 70, 0.26); }    /* backwaters      — murky green */
+.map--arc-14 { --arc-wash: rgba(96, 128, 84, 0.24); }    /* drowned meadow  — grass under water */
+.map--arc-15 { --arc-wash: rgba(52, 74, 92, 0.28); }     /* sunken hollows  — going down */
+.map--arc-16 { --arc-wash: rgba(30, 56, 96, 0.34); }     /* the cold deep   — cold, and deep */
+.map--arc-17 { --arc-wash: rgba(126, 226, 214, 0.20); }  /* the source      — it opens up, lit */
+
+/* ============================================================= POND LIFE ==
+   Reeds on the banks and dragonflies over the water. All of it decorative and
+   pointer-transparent; none of it moves if the player asked for less motion. */
+.map__life {
+  position: absolute;
+  inset: 0;
+  /* under the trail and the pads: reeds are scenery the route passes, not
+     something the route goes behind */
+  z-index: 0;
+  pointer-events: none;
+}
+.map__reed {
+  position: absolute;
+  left: -6px;
+  display: block;
+  transform-origin: 50% 100%;
+  animation: reed-sway 7s ease-in-out infinite;
+}
+.map__reed--right { left: auto; right: -6px; }
+.map__reed--flip { transform: scaleX(-1); animation-duration: 9s; animation-delay: -3s; }
+.map__reedart { width: 100%; height: 100%; display: block; }
+@keyframes reed-sway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50%      { transform: rotate(2.5deg); }
+}
+.map__reed--flip { animation-name: reed-sway-flip; }
+@keyframes reed-sway-flip {
+  0%, 100% { transform: scaleX(-1) rotate(-2.5deg); }
+  50%      { transform: scaleX(-1) rotate(2.5deg); }
+}
+
+/* the dragonflies are fixed to the viewport, not the track: they work the water
+   in front of you rather than being pinned to one pond 40 screens back */
+.map__flies {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+.map__fly {
+  position: absolute;
+  width: 34px; height: 34px;
+  opacity: 0;
+}
+.map__flyart { width: 100%; height: 100%; display: block; }
+.map__fly--a { animation: fly-cross-a 26s linear infinite; }
+.map__fly--b { animation: fly-cross-b 34s linear infinite; animation-delay: -14s; }
+@keyframes fly-cross-a {
+  0%   { transform: translate(-12vw, 26vh) rotate(8deg); opacity: 0; }
+  8%   { opacity: 0.85; }
+  50%  { transform: translate(52vw, 16vh) rotate(-6deg); opacity: 0.85; }
+  92%  { opacity: 0; }
+  100% { transform: translate(112vw, 30vh) rotate(6deg); opacity: 0; }
+}
+@keyframes fly-cross-b {
+  0%   { transform: translate(110vw, 68vh) rotate(-6deg); opacity: 0; }
+  10%  { opacity: 0.7; }
+  50%  { transform: translate(44vw, 78vh) rotate(7deg); opacity: 0.7; }
+  90%  { opacity: 0; }
+  100% { transform: translate(-14vw, 62vh) rotate(-8deg); opacity: 0; }
+}
+
+/* ========================================================= THE ARRIVAL ====
+   Walking back from a solved pond used to be silent. Now the pad you cleared
+   opens its flower, and the frog hops onto the next one instead of already
+   being sat on it. Both are one-shot: the map only knows about it on the trip
+   back (see takeJustSolved in progress.js). */
+.node--fresh .node__bloom {
+  animation: fresh-bloom 900ms cubic-bezier(0.2, 1.3, 0.4, 1) 260ms both;
+}
+@keyframes fresh-bloom {
+  0%   { transform: scale(0.1) rotate(-40deg); opacity: 0; }
+  60%  { transform: scale(1.16) rotate(6deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.node--fresh .node__pad::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  animation: fresh-ripple 1400ms ease-out 200ms 2;
+}
+@keyframes fresh-ripple {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.8); }
+  100% { box-shadow: 0 0 0 26px rgba(255, 255, 255, 0); }
+}
+.node--fresh .node__stars {
+  animation: fresh-stars 600ms cubic-bezier(0.2, 1.2, 0.4, 1) 780ms both;
+}
+@keyframes fresh-stars {
+  0%   { transform: translateX(-50%) scale(0.4); opacity: 0; }
+  100% { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+
+/* the hop itself: start over the pad just cleared, arc across, land. --hop-dx
+   and --hop-dy are the offset back to that pad, set inline by the map. */
+.node__frog--hop {
+  animation: frog-hop 1000ms cubic-bezier(0.3, 0, 0.2, 1) 300ms both;
+}
+@keyframes frog-hop {
+  0%   { transform: translate(calc(-50% + var(--hop-dx)), calc(-62% + var(--hop-dy))) scale(0.92); }
+  45%  { transform: translate(calc(-50% + var(--hop-dx) * 0.45), calc(-62% + var(--hop-dy) * 0.45 - 34px)) scale(1.06); }
+  100% { transform: translate(-50%, -62%) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map__reed,
+  .map__fly,
+  .node--fresh .node__bloom,
+  .node--fresh .node__pad::after,
+  .node--fresh .node__stars,
+  .node__frog--hop { animation: none; }
+  /* the flies would sit frozen mid-screen with no animation to place them */
+  .map__flies { display: none; }
+}
+
+/* Short screens: the square tray is the tallest thing under the board, so it
+   gives room back before the pond does. Has to live AFTER the .pu rule it
+   overrides — same specificity, so source order decides. */
+@media (max-height: 700px) {
+  .pu { --pu-cap: 76px; }
+  .pu__icon { font-size: 25px; }
+}
+
+
+/* The armed Second Chance, held up on the frog's own pad. It sits low and to the
+   front so it overlaps the frog's chin rather than its eyes — the frog still has
+   to be able to react while the shield is up. */
+.cell__art--shield {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  width: 62%;
+  height: 62%;
+  transform: translateX(-50%) rotate(-7deg);
+  transform-origin: 50% 100%;
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(20, 50, 40, 0.32));
+  animation: shield-raise 320ms cubic-bezier(0.2, 1.4, 0.4, 1) both,
+             shield-hold 2.4s ease-in-out 320ms infinite;
+}
+@keyframes shield-raise {
+  0%   { transform: translateX(-50%) translateY(38%) rotate(-24deg) scale(0.6); opacity: 0; }
+  100% { transform: translateX(-50%) translateY(0) rotate(-7deg) scale(1); opacity: 1; }
+}
+@keyframes shield-hold {
+  0%, 100% { transform: translateX(-50%) rotate(-7deg); }
+  50%      { transform: translateX(-50%) rotate(-2deg) translateY(-3%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell__art--shield { animation: none; }
+}
+
+
+/* Below about a 6x6 the tile is too narrow to hold its name — "Reveal a Hop"
+   needs 69px and a cell on an 8x8 is 49. The name goes rather than shrinking to
+   an unreadable size or spilling over the edges; the icons are the things the
+   tutorial taught, the count stays, and the full name is still on the button for
+   screen readers, in the tooltip, and in the pause sheet. */
+@container (max-width: 72px) {
+  .pu__name { display: none; }
+  .pu__stock {
+    top: 3px;
+    right: 4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+  }
+}
+
+/* The walkthrough's close button. Same object as the rule popup's ✕ — same size,
+   same colours, same hover — because it does the same job on the same rules. */
+.tut__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 999px;
+  background: #e8f1ea;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 140ms ease, transform 140ms ease, color 140ms ease;
+}
+.tut__close:hover { background: var(--pad); color: #fff; transform: scale(1.08); }
+.tut__close:active { transform: scale(0.94); }
+.tut__close:focus-visible { outline: 3px solid var(--pad); outline-offset: 2px; }
+
+/* ====================================================================== *
+ * THE DISPLAY FACE
+ *
+ * Which surfaces shout. Deliberately a short list: headlines, button labels,
+ * the pond name, and the numbers on the scoreboard and the map. Everything a
+ * player READS rather than glances at — coach lines, rule copy, the
+ * walkthrough's instructions, stat captions — stays in Nunito, because Fredoka
+ * is a face for four words at a time.
+ *
+ * Set here, at the end, rather than at each call site: several of these already
+ * carry a font-weight of 900 for Nunito's 1000-stop axis, and this is the one
+ * place that can put every one of them on Fredoka's real ceiling without
+ * hunting them down individually.
+ * ====================================================================== */
+h1, h2,
+.btn,
+.splash__title,
+.winover__title,
+.wincard__inner h2,
+.sheet__inner h2,
+.gamebar__pond,
+.stat b,
+.node__num,
+.learnbar__count,
+.combo__n {
+  font-family: var(--font-display);
+  font-weight: var(--fw-chunky);
+  /* Fredoka stops at 700. Nothing may fake the rest by smearing the outline —
+     synthetic bold on a face this heavy turns counters into mud. */
+  font-synthesis-weight: none;
+}
+
+/* Fredoka sets wider and rounder than Nunito at the same size, so the display
+   sizes that were tuned against Nunito want a touch more negative tracking to
+   hold together. */
+h1, .splash__title, .winover__title { letter-spacing: -0.035em; }
+h2, .gamebar__pond, .stat b { letter-spacing: -0.025em; }
+.btn { letter-spacing: -0.005em; }
+
+/* ===========================================================================
+   THE POND TYPES — the presentation layer the plateau rests on.
+   ---------------------------------------------------------------------------
+   Past about pond 52 the difficulty stops climbing: a normal pond at 1,800 is
+   statistically the one you met at 80. What keeps that from feeling flat is
+   that the ponds which ARE different say so. These are those labels.
+   =========================================================================== */
+
+.chip--super  { background: #f4cfc6; color: #9c3b22; font-weight: 800; }
+.chip--variety { background: #e4dcf7; color: #5b4a92; }
+.chip--fish   { background: #ffeab8; color: #8a6210; font-weight: 800; }
+
+/* A shaped pond shades the water inside its figure. Deliberately subtle: it is
+   scenery, not information — no rule reads it, and it must never compete with
+   the patch borders, which ARE information. */
+.cell--inshape::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--pond-deep, #1d6b63) 11%, transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* The pre-pad arrives rather than simply being there. Meowdoku animates its
+   pre-cat in (wave, spotlight, cat appear, row sweep) for the same reason: a pad
+   that is just present looks like a board that was dealt wrong. */
+.cell--prepad .cell__art--pad { animation: prepadIn 620ms cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes prepadIn {
+  0%   { opacity: 0; transform: scale(.4) translateY(-14%); }
+  60%  { opacity: 1; transform: scale(1.09); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* The golden-fish offer, on the pond-cleared card. */
+.winover__fish {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fff4d6, #ffe6a8);
+  box-shadow: inset 0 0 0 2px rgba(180, 130, 20, .25);
+  text-align: center;
+}
+.winover__fish p { margin: 0 0 10px; color: #6d4e07; }
+
+/* ------------------------------------------------------------- the league */
+.league__tier { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.league__tiericon { font-size: 34px; line-height: 1; }
+.league__tier b { display: block; font-size: 18px; }
+.league__stars { font-size: 14px; opacity: .75; }
+.league__note { font-size: 13px; line-height: 1.45; opacity: .78; margin: 8px 0 0; }
+
+.league__table { list-style: none; margin: 0; padding: 0; }
+.league__row {
+  display: grid;
+  grid-template-columns: 2.1rem 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.league__row:nth-child(odd) { background: rgba(0, 0, 0, .035); }
+/* The player's own row is pinned out visually — the whole point of the table is
+   knowing where you stand in it at a glance. */
+.league__row--you {
+  background: var(--accent-soft, #d8f3ec);
+  box-shadow: inset 0 0 0 2px var(--accent, #13c7b0);
+  font-weight: 800;
+}
+.league__rank { opacity: .6; text-align: right; }
+.league__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.league__score { font-weight: 700; }
+
+/* SUPER HARD and the variety ponds on the map. HARD and SUPER HARD are the only
+   two that get a written label — Meowdoku badges those and leaves the variety
+   levels to be a surprise when you open them, which is the better reveal. */
+.node--super:not(.node--current) .node__pad::before { border-color: #d4705a; border-width: 3px; }
+.node--variety:not(.node--current) .node__pad::before { border-color: #a99ad8; }
+.node__tier--super { background: #f4cfc6; color: #9c3b22; }
+
+/* the testers' jump box on the map (Roadmap.jsx, only while UNLOCK_ALL) */
+.map__jump { flex: 1 1 auto; display: flex; justify-content: flex-start; gap: 6px; min-width: 0; }
+.map__jump input {
+  width: 76px;
+  font-size: 14px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 999px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: var(--shadow-soft);
+}
+.map__jump .btn { flex: 0 0 auto; width: auto; padding: 8px 18px; min-height: 0; }
+
+/* testers only: the questions on the win and fail cards (Game.jsx TesterAsk,
+   written into the play log — playlog.js). One line each, question then
+   answers, so the card's own buttons stay on a phone screen; small on purpose:
+   the player can walk straight past them. */
+.testerask { display: grid; gap: 5px; }
+.wincard__inner .testerask { margin-top: 14px; }
+.rateask { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 3px 8px; }
+.rateask__q { font-size: 11.5px; font-weight: 700; opacity: 0.9; }
+.winover .rateask__q { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+.rateask__row { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+.rateask__btn {
+  border: none;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink);
+  box-shadow: 0 2px 0 rgba(10, 30, 60, 0.25);
+}
+.rateask__btn--on { background: var(--pad); color: #fff; }
+
+/* testers only: the strict-mode / play-log sheet on Home (Home.jsx) */
+.testersheet .sheet__inner { text-align: left; }
+.testersheet .sheet__inner h2 { text-align: center; }
+.testersheet .setrow__label small { display: block; font-size: 11px; font-weight: 500; opacity: 0.75; }
+.testersheet__name {
+  width: 140px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 999px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: var(--shadow-soft);
+}
+.testersheet .sheet__inner .testersheet__count { margin: 10px 0 12px; text-align: center; }
+
+/* testers: "Where were you most stuck?" — the win card steps aside (kept
+   mounted, so its entrance does not replay) and a see-through layer over the
+   pond takes the one tap that answers it */
+.winover--away { visibility: hidden; }
+.stuckpick { position: fixed; inset: 0; z-index: 55; cursor: crosshair; }
+.stuckpick__bar {
+  position: absolute;
+  left: 50%;
+  top: max(12px, var(--safe-top));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 8px 8px 8px 14px;
+  border-radius: 999px;
+  background: var(--card, #fff);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(10, 30, 60, 0.25);
+  cursor: default;
+}
+
+/* the tester sheet's note about what is recorded */
+.testersheet .sheet__inner .testersheet__note {
+  margin: 10px 0 0;
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.45;
+}
+
+/* testers only: the bar under the hearts (Game.jsx TesterBar) — strict mode
+   and Easy / Medium / Hard. One short row; it takes its height out of the air
+   around it, never out of the board or the tray. */
+.mtester {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px auto 0;
+  max-width: calc(100% - 16px);
+  font-size: 11px;
+  font-weight: 700;
+}
+.mtester__strict,
+.mtester__btn {
+  border: none;
+  font: inherit;
+  line-height: 1.3;
+  cursor: pointer;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 0 rgba(10, 30, 60, 0.18);
+}
+.mtester__strict { padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.mtester__strict--on { background: #e2604f; color: #fff; }
+.mtester__strict--swap { background: var(--pad); color: #fff; }
+.mtester__rate { display: flex; border-radius: 999px; overflow: hidden; box-shadow: 0 2px 0 rgba(10, 30, 60, 0.18); }
+.mtester__btn { padding: 4px 10px; border-radius: 0; box-shadow: none; }
+.mtester__btn + .mtester__btn { border-left: 1px solid rgba(10, 30, 60, 0.12); }
+.mtester__btn--on { background: var(--pad); color: #fff; }
+/* the same Easy / Medium / Hard on the win and fail cards */
+.mtester--card .mtester__btn { font-size: 11.5px; font-weight: 700; }
+/* with the testers' questions on it, the win card tightens its spacing so its
+   own buttons stay on a 375×812 phone */
+.winover__actions:has(.testerask) { margin-top: 12px; gap: 10px; }
+.winover .testerask { gap: 3px; }
+.winover .testerask .rateask__btn,
+.winover .testerask .mtester__btn { padding-top: 3px; padding-bottom: 3px; }
+
+/* ------------------------------------------------------- the guided opening
+   guidance.js / guide.js. Three marks, all temporary and none of them board
+   state: the lit patch (where to look), the faint ✕ (the water the guide ruled
+   out on the way to its answer), and the hand on the tile itself (the Tutorial's
+   .handcursor, reused). */
+@keyframes guide-focus {
+  /* the ring only: a brightness() filter here re-filtered the whole tile and its
+     drop-shadowed art on every frame for as long as the hand was up */
+  0%, 100% { box-shadow: inset 0 0 0 3px rgba(255, 214, 102, 0.95); }
+  50%      { box-shadow: inset 0 0 0 5px rgba(255, 214, 102, 0.55); }
+}
+.cell--focus { animation: guide-focus 1400ms ease-in-out infinite; z-index: 2; }
+.cell .mark--ghost {
+  opacity: 0.42;
+  animation: ghost-in 360ms ease-out;
+}
+@keyframes ghost-in {
+  from { opacity: 0; transform: scale(0.7); }
+  to   { opacity: 0.42; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell--focus { animation: none; box-shadow: inset 0 0 0 4px rgba(255, 214, 102, 0.9); }
+  .cell .mark--ghost { animation: none; }
+}
+
+/* the guide's line under the board: the same speech card, with a bulb */
+.coach--guide .coach__mark { background: #f2b33d; }
+
+/* =============================================================== LITE ======
+   html.lite is set at startup on touch devices and in the Android app
+   (main.jsx; ?lite=1 / ?lite=0 force it). An Android WebView cannot redraw
+   just the part of the screen that changed: while ANY animation runs it
+   re-composites the whole view every frame, at ~3x density. So on a phone
+   nothing loops forever. A loop plays a few times when its screen or state
+   appears, then rests. Where a loop's last frame is not the element's own
+   style, `forwards` holds that frame, so nothing snaps when it stops.
+   Count lists line up with the `animation` shorthand they cap: a one-shot
+   entrance first, then the loop.
+
+   Every `infinite` in styles.css, toon.css and guide.css is capped here,
+   except two that only run inside a moment that ends by itself: the
+   dragonfly's flight (.dfly--flying wings, .dflyfly__bob) and a broken pad's
+   shake in a lesson (.cell--bad, cleared after 1.5-1.8 s). Desktop (no .lite)
+   keeps every loop. */
+
+/* idle life: a beat or two when the screen appears, then still */
+html.lite .frog--idle .frog-art,
+html.lite .frog--look .frog-art,
+html.lite .dfly:not(.dfly--flying) .dfly-wing--fr,
+html.lite .dfly:not(.dfly--flying) .dfly-wing--fl,
+html.lite .dfly:not(.dfly--flying) .dfly-wing--hr,
+html.lite .dfly:not(.dfly--flying) .dfly-wing--hl,
+html.lite .winover__fall i,
+html.lite .node--current .node__pad::before,
+html.lite .node--current .node__pad::after,
+html.lite .home__frog,
+html.lite .home__playbtn,
+html.lite .homenav__slot--on .homenav__btn .glyph { animation-iteration-count: 2; }
+/* one blink each time the frog settles */
+html.lite .frog--idle .frog-blink,
+html.lite .frog--look .frog-blink { animation-iteration-count: 1; }
+html.lite .frog--mosskip .frog-art:has(.mosskip__blink) > .frog-face:first-child,
+html.lite .mosskip__blink { animation-iteration-count: 1; }
+html.lite .frog--mosskip.frog--look > .frog-art { animation-fill-mode: forwards; }
+html.lite .frog--mosskip.frog--cheer > .frog-art,
+html.lite .frog--cheer,
+html.lite .homenav__dot,
+html.lite .splash__hint { animation-iteration-count: 3; }
+/* long, slow drifts: one pass */
+html.lite .splash__pad,
+html.lite .map__fly--a,
+html.lite .map__fly--b { animation-iteration-count: 1; }
+/* these end on a frame that is not their resting style (the look lean, the
+   bud's sway, the badge's tilt...): hold it rather than snap */
+html.lite .frog--look,
+html.lite .putut__badge { animation-iteration-count: 2; animation-fill-mode: forwards; }
+html.lite .bloom-art,
+html.lite .home__fly,
+html.lite .map__reed { animation-iteration-count: 1; animation-fill-mode: forwards; }
+/* alternate loops end back on their first frame after an even count */
+html.lite .rwalker--win .rwalker__hop,
+html.lite .tut2card__hero { animation-iteration-count: 4; }
+/* an entrance, then the loop */
+html.lite .wbanner__ch,
+html.lite .winover__hop,
+html.lite .wardrobe__frog,
+html.lite .cell__art--shield { animation-iteration-count: 1, 2; }
+
+/* The victory drum keeps beating under the win screen's opaque wash for as
+   long as the screen is up. Here it stops a second after the wash has covered
+   it (Game.jsx DRUM_MS 1500, then the 520 ms wo-flood), resting on one paw as
+   it does under reduced motion. */
+html.lite .drummer,
+html.lite .drummer__body { animation-iteration-count: 10; }  /* 10 x 300 ms */
+html.lite .drummer__beat { animation-iteration-count: 5; }   /* 5 x 600 ms */
+html.lite .drummer__beat--b { opacity: 0; }
+
+/* Cues the player needs: about six times, then they rest switched on. The
+   hand stays on its tile, the button keeps its size, the lit tile and the
+   spotlit tool keep their ring (forwards: their last frame is the ring), the
+   broken tile stays red. */
+html.lite .handcursor--tapping,
+html.lite .handcursor--tapping::after,
+html.lite .handcursor--double,
+html.lite .handcursor--double::before,
+html.lite .handcursor--double::after,
+html.lite .handcursor--rest,
+html.lite .handcursor--rest::after,
+html.lite .handspot--swipe,
+html.lite .handcursor--swipe,
+html.lite .tut2__btn--go,
+html.lite .cell--sinking .cell__art { animation-iteration-count: 6; }
+html.lite .rhops__dot { animation-iteration-count: 1, 6; }
+html.lite .cell--focus,
+html.lite .cell--spot,
+html.lite .pu--armed,
+html.lite .pu--spotlight { animation-iteration-count: 6; animation-fill-mode: forwards; }
+/* the missing pad: its ripple fades out for good (the faint lily is the cue
+   that stays), and the lily itself ends on its brightest frame */
+html.lite .rmissing__ripple { animation-iteration-count: 6; animation-fill-mode: forwards; }
+html.lite .rmissing__pad { animation-iteration-count: 7; animation-fill-mode: forwards; }

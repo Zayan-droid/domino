@@ -1,0 +1,47 @@
+{
+  "results": [
+    {
+      "id": "classic",
+      "decodedFrames": 30,
+      "checkedStates": 18,
+      "hero": "/src/assets/mosskip-cast/classic/hero.webp?t=1795680846996"
+    },
+    {
+      "id": "lagoon",
+      "decodedFrames": 30,
+      "checkedStates": 18,
+      "hero": "/src/assets/mosskip-cast/lagoon/hero.webp?t=1795680855578"
+    },
+    {
+      "id": "gold",
+      "decodedFrames": 30,
+      "checkedStates": 18,
+      "hero": "/src/assets/mosskip-cast/gold/hero.webp?t=1795680864839"
+    },
+    {
+      "id": "coral",
+      "decodedFrames": 30,
+      "checkedStates": 18,
+      "hero": "/src/assets/mosskip-cast/coral/hero.webp?t=1795680874293"
+    },
+    {
+      "id": "violet",
+      "decodedFrames": 30,
+      "checkedStates": 18,
+      "hero": "/src/assets/mosskip-cast/violet/hero.webp?t=1795680882983"
+    },
+    {
+      "id": "midnight",
+      "decodedFrames": 30,
+      "checkedStates": 18,
+      "hero": "/src/assets/mosskip-cast/midnight/hero.webp?t=1795680892533"
+    },
+    {
+      "id": "prism",
+      "decodedFrames": 30,
+      "checkedStates": 18,
+      "hero": "/src/assets/mosskip-cast/prism/hero.webp?t=1795680903117"
+    }
+  ],
+  "errors": []
+}

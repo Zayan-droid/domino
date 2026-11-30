@@ -1,0 +1,187 @@
+/* Domino Path — the LAB (LabGame.jsx, behind ?lab=1). Loaded only with the lab.
+   Sizes are in the play screen's unit (--u, toon.css: 1/1080 of the stage width),
+   so the list and the play screen scale together. Plain on purpose: this is a
+   test bench, not a screen of the game. */
+
+/* dry ground: the cells of a patch the route never crosses, blanked under the
+   new rule. Doubled class: styles.css sets .cell's background at one class. */
+.cell.cell--dry {
+  background: #EFE9E4;
+  box-shadow: none;
+  cursor: default;
+}
+
+/* ------------------------------------------------------------------ the list */
+.lab {
+  width: calc(1080 * var(--u));
+  margin: 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  padding: calc(36 * var(--u)) calc(36 * var(--u)) calc(80 * var(--u));
+  box-sizing: border-box;
+  color: var(--ref-text, #935A5A);
+  font-size: calc(30 * var(--u));
+  line-height: 1.4;
+}
+.lab__top {
+  display: flex;
+  align-items: center;
+  gap: calc(28 * var(--u));
+  margin-bottom: calc(28 * var(--u));
+}
+.lab__top .mbtn { flex: 0 0 auto; width: calc(100 * var(--u)); height: calc(100 * var(--u)); }
+.lab__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: calc(54 * var(--u));
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.lab__sub { margin: calc(6 * var(--u)) 0 0; font-size: calc(28 * var(--u)); font-weight: 700; opacity: 0.8; }
+
+.lab__panel {
+  background: #ffffff;
+  border-radius: calc(32 * var(--u));
+  padding: calc(28 * var(--u));
+  box-shadow: 0 calc(5 * var(--u)) 0 rgba(147, 90, 90, 0.14);
+  margin-bottom: calc(36 * var(--u));
+}
+.lab__panel--note p { margin: calc(12 * var(--u)) 0 0; font-size: calc(28 * var(--u)); font-weight: 600; }
+.lab__rules { margin: calc(22 * var(--u)) 0 0; padding-left: calc(40 * var(--u)); font-size: calc(28 * var(--u)); font-weight: 600; }
+.lab__rules li + li { margin-top: calc(10 * var(--u)); }
+
+.lab__section { margin-bottom: calc(40 * var(--u)); }
+.lab__h { margin: 0; font-family: var(--font-display); font-size: calc(40 * var(--u)); letter-spacing: -0.01em; }
+.lab__note { margin: calc(4 * var(--u)) 0 calc(18 * var(--u)); font-size: calc(26 * var(--u)); font-weight: 600; opacity: 0.8; }
+.lab__grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(20 * var(--u)); }
+
+.lab__card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: calc(20 * var(--u));
+  row-gap: calc(6 * var(--u));
+  padding: calc(22 * var(--u)) calc(24 * var(--u));
+  border: none;
+  border-radius: calc(28 * var(--u));
+  background: #ffffff;
+  box-shadow: 0 calc(5 * var(--u)) 0 rgba(147, 90, 90, 0.16);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+.lab__card:hover { transform: translateY(-1px); }
+.lab__card:active { transform: translateY(2px); }
+.lab__num {
+  grid-row: span 2;
+  width: calc(84 * var(--u));
+  height: calc(84 * var(--u));
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ref-page, #F7F2EF);
+  font-family: var(--font-display);
+  font-size: calc(40 * var(--u));
+  font-weight: 800;
+}
+.lab__size { font-family: var(--font-display); font-size: calc(36 * var(--u)); font-weight: 800; line-height: 1; }
+.lab__rank { font-size: calc(26 * var(--u)); font-weight: 700; }
+.lab__rank i { font-style: normal; margin: 0 calc(8 * var(--u)); opacity: 0.6; }
+.lab__rank b { opacity: 0.55; }
+.lab__rank b.lab__rank--on { opacity: 1; color: #12A582; }
+.lab__won {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: calc(12 * var(--u));
+  margin-top: calc(8 * var(--u));
+  font-size: calc(22 * var(--u));
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.lab__won > span { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); }
+.lab__dim { opacity: 0.45; }
+.lab__foot { grid-column: 1 / -1; font-size: calc(22 * var(--u)); font-weight: 700; opacity: 0.75; }
+
+.lab__stars { gap: calc(2 * var(--u)); }
+.lab__stars .star,
+.lab__stars svg { width: calc(38 * var(--u)); height: calc(38 * var(--u)); }
+.lab__stars--big { justify-content: center; margin: 4px 0 10px; }
+.lab__stars--big .star,
+.lab__stars--big svg { width: 38px; height: 38px; }
+
+.lab__clear { display: block; margin: 0 auto; font-size: calc(28 * var(--u)); padding: calc(20 * var(--u)) calc(40 * var(--u)); }
+
+/* ----------------------------------------------- the switch between rule sets */
+.lab__switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(8 * var(--u));
+  padding: calc(8 * var(--u));
+  border-radius: 999px;
+  background: var(--ref-page, #F7F2EF);
+  box-shadow: inset 0 0 0 calc(3 * var(--u)) rgba(147, 90, 90, 0.14);
+}
+.lab__switchbtn {
+  height: calc(76 * var(--u));
+  padding: 0 calc(30 * var(--u));
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ref-text, #935A5A);
+  font: inherit;
+  font-size: calc(30 * var(--u));
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.lab__switchbtn--on {
+  background: #12A582;
+  color: #ffffff;
+  box-shadow: 0 calc(4 * var(--u)) 0 rgba(10, 90, 70, 0.35);
+}
+
+/* ------------------------------------------------------------ the play screen */
+/* the rule chips are a caption here, not buttons that open the rule */
+.app--lab .mrules .rulechip { cursor: default; }
+.app--lab .mrules .rulechip:hover,
+.app--lab .mrules .rulechip:active { transform: none; }
+
+.lab__again { font-size: calc(52 * var(--u)); font-weight: 800; line-height: 1; color: var(--ref-text, #935A5A); }
+
+.app--lab .mtools.lab__tools {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(12 * var(--u));
+  padding: 0;
+}
+.lab__tools .lab__switch { width: calc(700 * var(--u)); background: #ffffff; }
+.lab__caption {
+  font-size: calc(27 * var(--u));
+  font-weight: 800;
+  color: var(--ref-text, #935A5A);
+  opacity: 0.85;
+  text-align: center;
+}
+.lab__caption--open { color: #12A582; opacity: 1; }
+
+/* ------------------------------------------------------------- the win card */
+.lab__numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 18px;
+  margin: 0 0 12px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+}
+.lab__numbers > div { display: flex; justify-content: space-between; gap: 8px; }
+.lab__numbers dt { opacity: 0.75; }
+.lab__numbers dd { margin: 0; font-weight: 800; }
+.lab__other { width: 100%; margin-bottom: 8px; }

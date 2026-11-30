@@ -1,0 +1,50 @@
+{
+  "mode": "built-in image_gen",
+  "reference": "../mosskip_level_24_puzzle_adventure.png",
+  "prompts": [
+    {
+      "name": "mosskip-board-idle",
+      "prompt": "Use case: background-extraction. Create a production transparent PNG game sprite by faithfully isolating and enlarging ONLY Mosskip seated on the green circular starting pad in the TOP LEFT BOARD CELL of the supplied Level 24 image (not the character in the instruction banner). Preserve this specific character exactly: squat pear-shaped turquoise green body, cream yellow belly, dark teal spots at left side, pink cheeks, huge cream eyes looking up and to viewer right, dark brown glossy pupils, happy little open mouth with pink tongue, single bright lime leaf curling to viewer right on head, tiny lime toes, yellow accent at right cheek. Preserve exact original seated body silhouette, forward-facing slight three-quarter view, original soft polished illustrated mobile game shading, and original foreshortened lime pad with cream rim underneath. Do not redesign as a different frog, do not make tall, do not add limbs or clothing. Remove ALL board tiles, path, UI, lettering and surrounding scenery. Actual transparent alpha background. One complete seated character WITH its pad, centered on square canvas with generous 10% clear margin, no cropping. This is the master idle sprite: match the reference's board occupant as closely as possible, not a new interpretation."
+    },
+    {
+      "name": "blink",
+      "prompt": "Use case: identity-preserve. Edit target: supplied Mosskip master game sprite. Output one standalone transparent PNG of the SAME single skin. Change only eyes: gently closed eyelids in a natural blink, same happy mouth. Everything else pixel-consistent in position. Preserve turquoise pear body, cream belly, pink cheek, dark teal spots at left, two yellow marks at right, lime leaf, tiny toes and cream-rimmed lime pad EXACTLY. Preserve same camera, proportions, shading, canvas, scale, center and pad baseline. No board, UI, letters, background, extra props or extra characters. Actual transparent alpha background. Entire character and pad visible. Do not redesign."
+    },
+    {
+      "name": "look",
+      "prompt": "Use case: identity-preserve. Edit target: supplied Mosskip master game sprite. Output one standalone transparent PNG of the SAME single skin. Change only pupils and mouth: curious attentive sideways glance to viewer right toward puzzle path, small happy smile. Keep eye whites and head unchanged. Preserve turquoise pear body, cream belly, pink cheek, dark teal spots at left, two yellow marks at right, lime leaf, tiny toes and cream-rimmed lime pad EXACTLY. Preserve same camera, proportions, shading, canvas, scale, center and pad baseline. No board, UI, letters, background, extra props or extra characters. Actual transparent alpha background. Entire character and pad visible. Do not redesign."
+    },
+    {
+      "name": "happy",
+      "prompt": "Use case: identity-preserve. Edit target: supplied Mosskip master game sprite. Output one standalone transparent PNG of the SAME single skin. Change only expression: delighted broad open smile and bright happy eyes, celebrating a correct move. Remain fully SEATED with feet planted on same pad. Preserve turquoise pear body, cream belly, pink cheek, dark teal spots at left, two yellow marks at right, lime leaf, tiny toes and cream-rimmed lime pad EXACTLY. Preserve same camera, proportions, shading, canvas, scale, center and pad baseline. No board, UI, letters, background, extra props or extra characters. Actual transparent alpha background. Entire character and pad visible. Do not redesign."
+    },
+    {
+      "name": "worried",
+      "prompt": "Use case: identity-preserve. Edit supplied master into one transparent PNG gameplay state. Change only expression to worried: pupils looking forward, raised inner brows, small round oh mouth, gentle concern, no tears. EXACT same single Mosskip skin, pear-shaped turquoise body, pale cream belly, dark teal left spots, pink cheek, two yellow right cheek marks, lime head leaf and toes. Preserve master camera, silhouette except described changes, proportions, soft shading, square framing, size and pad baseline. Preserve original cream-rimmed raised lime circular pad. No board, background, UI, text or other characters. Full sprite visible with transparent margins. Actual alpha transparency."
+    },
+    {
+      "name": "cheer",
+      "prompt": "Use case: identity-preserve. Edit supplied master into one transparent PNG gameplay state. Joyful seated victory pose: eyes squeezed closed happily, big beaming mouth, two tiny rounded turquoise forearms raised at sides. Body stays seated firmly, toes on the pad. EXACT same single Mosskip skin, pear-shaped turquoise body, pale cream belly, dark teal left spots, pink cheek, two yellow right cheek marks, lime head leaf and toes. Preserve master camera, silhouette except described changes, proportions, soft shading, square framing, size and pad baseline. Preserve original cream-rimmed raised lime circular pad. No board, background, UI, text or other characters. Full sprite visible with transparent margins. Actual alpha transparency."
+    },
+    {
+      "name": "shield",
+      "prompt": "Use case: identity-preserve. Edit supplied master into one transparent PNG gameplay state. Second Chance gameplay pose: Mosskip stays seated on its original pad and holds a small leaf-shaped green shield with a cream rim in front of lower belly using two tiny rounded turquoise paws. Keep face and leaf visible and original happy expression. EXACT same single Mosskip skin, pear-shaped turquoise body, pale cream belly, dark teal left spots, pink cheek, two yellow right cheek marks, lime head leaf and toes. Preserve master camera, silhouette except described changes, proportions, soft shading, square framing, size and pad baseline. Preserve original cream-rimmed raised lime circular pad. No board, background, UI, text or other characters. Full sprite visible with transparent margins. Actual alpha transparency."
+    },
+    {
+      "name": "drum-a",
+      "prompt": "Use case: identity-preserve. Edit target: supplied Mosskip master sprite. Mosskip seated on the SAME pad, celebrating with a small warm wooden hand drum with cream drumhead in front of belly, two short turquoise paws: viewer left paw raised ready to strike, viewer right paw on drumhead. Happy closed eyes and open smiling mouth. Preserve body and pad placement, leaf, toes, skin markings. One transparent PNG asset, actual alpha. Same single skin, same camera angle, same soft polished shading and proportions. Do not redesign or add clothes. No board or UI or text or background. Entire asset visible."
+    },
+    {
+      "name": "pad",
+      "prompt": "Use case: identity-preserve. Edit target: supplied Mosskip master sprite. Remove ONLY Mosskip and its feet, revealing the empty complete raised lime circular starting pad with cream ring. Preserve pad EXACT original location, width, perspective and baseline in same square canvas, upper area transparent. No character, no feet, no shadow from absent character. A separately usable pad layer. One transparent PNG asset, actual alpha. Same single skin, same camera angle, same soft polished shading and proportions. Do not redesign or add clothes. No board or UI or text or background. Entire asset visible."
+    },
+    {
+      "name": "portrait",
+      "prompt": "Use case: identity-preserve. Edit target: supplied Mosskip master sprite. Create a standalone UI portrait of this exact Mosskip skin, happy original upward gaze. Full head leaf and entire pear-shaped body visible, keep tiny toes, remove only green base pad. Center the character with transparent margins, no crop, no badge, no circle, no text. Keep original illustration style and all markings. One transparent PNG asset, actual alpha. Same single skin, same camera angle, same soft polished shading and proportions. Do not redesign or add clothes. No board or UI or text or background. Entire asset visible."
+    },
+    {
+      "name": "drum-b",
+      "prompt": "Use case: precise-object-edit. Edit supplied Mosskip drum animation frame A into frame B. Change ONLY the two paw positions: viewer LEFT paw now rests down on the drumhead striking it, viewer RIGHT paw is raised above drum ready to strike. Preserve drum itself, happy closed-eye face, leaf, body, spots, yellow cheek markings, toes and pad exactly in same positions, same camera and scale and canvas. Do NOT mirror the entire character. Same single skin. Entire sprite on actual transparent alpha background, no lettering or extra objects. Keep original seated pose and original pad baseline. This must be a matching alternating drum animation frame."
+    }
+  ]
+}
