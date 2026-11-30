@@ -50,7 +50,12 @@ and `tools/late/build_standard.mjs` (ponds 51+) are the old builders; `tools/bui
 --recipe <name> [--ranks 3,4]` is the v4 one (see below). The code before v4 is in `legacy/v3-code/`.
 
 **Python does not run on this machine.** `tools/*.py` and `dominogen.py` are legacy; new
-tooling goes in Node under `tools/`. This is not a git repository.
+tooling goes in Node under `tools/`.
+
+Git since 2026-11-30: `main` on https://github.com/Zayan-droid/domino (a **public** repository).
+Other games' files stay out of it for good (`.gitignore`): `meowdoku_assets/`, `meodoku level
+decode/`, `art_reference/`, `tools/audio/meowdoku-local/`; so do tester play logs
+(`tools/playtest/.inbox/`, `.data/`), `.agent-logs/` and local settings. Never add them.
 
 Deploy is Vercel: `vercel --prod --yes --archive=tgz` from the repo root. **Ask before
 deploying.**
