@@ -43,10 +43,11 @@ function seenTutorial() {
 }
 
 export default function App() {
-  // First visit opens the playable tutorial immediately; returning players see the splash.
+  // Every launch opens on the splash and waits for a tap; a first visit's tap
+  // starts the tutorial, a returning player's goes home (leaveSplash)
   // (and, while UNLOCK_ALL, home -> map: the testers' chart of every pond).
   // Switching developer mode reloads the app; that reload goes straight home.
-  const [screen, setScreen] = useState(() => !seenTutorial() ? 'tutorial' : DEV_SWITCHED ? 'home' : 'splash');
+  const [screen, setScreen] = useState(() => seenTutorial() && DEV_SWITCHED ? 'home' : 'splash');
   const [level, setLevel] = useState(() => loadProgress().last);
   const [daily, setDaily] = useState(false);
   const [playtest, setPlaytest] = useState(false);
